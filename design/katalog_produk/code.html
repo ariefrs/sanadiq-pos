@@ -1,0 +1,573 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_tab" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&amp;family=Inter:wght@400;500;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {darkMode: "class", theme: {extend: {colors: {"on-surface": "#0B1749", outline: "#DCE1EE", "inverse-primary": "#FFFFFF", error: "#960807", secondary: "#525F75", surface: "#F6F7FB", "surface-container-highest": "#DCE1EE", "on-tertiary": "#FFFFFF", "on-primary-container": "#FFFFFF", "on-secondary-fixed": "#0B1749", "surface-bright": "#FFFFFF", "on-tertiary-fixed-variant": "#0B1749", "primary-container": "#960807", "primary-fixed-dim": "#DCE1EE", "outline-variant": "#DCE1EE", "on-tertiary-container": "#960807", "tertiary-container": "#FCEAEA", "on-tertiary-fixed": "#0B1749", "tertiary-fixed-dim": "#DCE1EE", "on-surface-variant": "#475569", "secondary-fixed": "#E8ECF7", primary: "#0B1749", "surface-container-lowest": "#FFFFFF", "surface-tint": "#0B1749", tertiary: "#0B1749", "on-background": "#0B1749", "surface-variant": "#E8ECF7", "secondary-fixed-dim": "#DCE1EE", "surface-dim": "#DCE1EE", "on-error-container": "#960807", "on-primary-fixed-variant": "#0B1749", background: "#F6F7FB", "on-primary-fixed": "#0B1749", "surface-container-high": "#E8ECF7", "surface-container": "#E8ECF7", "on-secondary-container": "#0B1749", "on-secondary-fixed-variant": "#475569", "inverse-on-surface": "#FFFFFF", "tertiary-fixed": "#E8ECF7", "primary-fixed": "#E8ECF7", "on-secondary": "#FFFFFF", "secondary-container": "#E8ECF7", "inverse-surface": "#0B1749", "on-primary": "#FFFFFF", "on-error": "#FFFFFF", "surface-container-low": "#F6F7FB", "error-container": "#FCEAEA", success: "#15803D", warning: "#D97706", "pale-navy": "#E8ECF7", "pale-red": "#FCEAEA", accent: "#960807", "on-accent": "#FFFFFF"}, borderRadius: {DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px"}, spacing: {"space-md": "1rem", margin: "2rem", "space-xs": "0.25rem", "space-sm": "0.5rem", "gutter-tablet": "1rem", "space-lg": "1.5rem", "space-xl": "2rem", gutter: "1.5rem", "margin-tablet": "1.5rem"}, fontFamily: {"headline-lg": ["Plus Jakarta Sans"], "code-numeral": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "label-md": ["Inter"], "body-lg": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "body-md": ["Inter"], "display-currency": ["Plus Jakarta Sans"], "display-currency-mobile": ["Plus Jakarta Sans"]}, fontSize: {"headline-lg": ["32px", {lineHeight: "40px", fontWeight: "700"}], "code-numeral": ["16px", {lineHeight: "20px", fontWeight: "700"}], "body-sm": ["12px", {lineHeight: "16px", fontWeight: "400"}], "label-md": ["14px", {lineHeight: "20px", fontWeight: "500"}], "body-lg": ["16px", {lineHeight: "24px", fontWeight: "500"}], "label-sm": ["11px", {lineHeight: "14px", fontWeight: "700"}], "headline-sm": ["18px", {lineHeight: "24px", fontWeight: "600"}], "label-lg": ["15px", {lineHeight: "20px", fontWeight: "700"}], "headline-md": ["22px", {lineHeight: "28px", fontWeight: "700"}], "body-md": ["16px", {lineHeight: "24px", fontWeight: "400"}], "display-currency": ["36px", {lineHeight: "44px", fontWeight: "800"}], "display-currency-mobile": ["28px", {lineHeight: "36px", fontWeight: "800"}]}}}};</script><style data-stitch-css-vh="08cd4b111bbde276===
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  ">
+    body {
+      min-height: max(884px, 884px);
+    }
+  </style>
+<style data-stitch-css-vh="08cd4b111bbde276===
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  ">
+    body {
+      min-height: max(884px, 884px);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-inverse-surface text-white shadow-[0_1px_8px_rgba(0,0,0,0.06)]"><div class="h-16 px-margin flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm min-w-0"><img alt="Sanadiq POS Logo" class="h-8 w-8 rounded-full object-contain bg-white p-0.5" src="https://lh3.googleusercontent.com/aida/ALJJyrC9ZhuDnb5iPxWrFGVwvsfPg3CU8MdwyRk7fyQTfyUB6Vz9ToGlVSkepK9yBjB826xjbNm0Svnn6LTwkYfGlsSE_xbvdUq-OPnjvQO3xzNRI_g6inGaGRo94eXOr1vc7lVdEUpU3Y3cNO1RC4wSrXDw3vsMPiNCHlrTe1pUeVoLzP77IW1ICAIl5M9LQsDTGPzE06wefTQNy1e8FXxZLX-sGN7qapoYh525Bxe9sVsEjjyjxGDTd3p8OCCa"><span class="font-label-lg text-label-lg font-bold tracking-tight text-surface-container-lowest hidden sm:inline">Sanadiq POS</span><button class="flex items-center gap-1.5 bg-surface-container-highest/20 hover:bg-surface-container-highest/30 transition-colors px-2.5 py-1.5 rounded-full text-inverse-on-surface min-h-[44px]" type="button"><span class="material-symbols-outlined text-[16px] text-tertiary-fixed">store</span><span class="font-label-sm text-label-sm truncate max-w-[110px]">Pondok Hijau Permai</span><span class="material-symbols-outlined text-[16px] opacity-70">expand_more</span></button></div><div class="flex items-center gap-space-sm"><div class="flex items-center gap-1.5 bg-[#15803D] px-2.5 py-1 rounded-full text-white"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span></span><span class="font-label-sm text-label-sm">Online</span></div><span class="hidden font-label-md text-label-md text-surface-container-lowest">Kasir Pos</span><div class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center"><span class="material-symbols-outlined text-white text-[18px]">person</span></div></div></div></header><main class="flex-1 w-full pt-16 pb-20 bg-surface flex flex-col"><div class="flex flex-col w-full px-margin pb-24 gap-space-lg">
+<!-- Sub-header & Real-time SQLite Sync Telemetry -->
+<section class="flex flex-col gap-space-sm pt-space-md">
+<div class="flex items-center justify-between gap-space-sm flex-wrap">
+<div>
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Katalog &amp; Menu Produk</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Manajemen menu, penetapan harga HPP, dan automasi stok bahan baku.</p>
+</div>
+<!-- Sync Status Badge -->
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high text-on-surface">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-container opacity-80 text-white"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-primary-container text-white"></span>
+</span>
+<span class="font-label-sm text-label-sm tracking-wide">SQLite Engine • Cloud Synced</span>
+</div>
+</div>
+<!-- Quick Metrics Strip -->
+<div class="grid grid-cols-3 gap-space-xs mt-space-xs">
+<div class="flex flex-col p-space-sm rounded-xl bg-surface-container-lowest shadow-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary">inventory_2</span> Total Item
+        </span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold mt-0.5">36 <span class="font-body-sm text-body-sm text-on-surface-variant font-normal">SKU</span></span>
+</div>
+<div class="flex flex-col p-space-sm rounded-xl bg-surface-container-lowest shadow-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">category</span> Kategori
+        </span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold mt-0.5">5 <span class="font-body-sm text-body-sm text-on-surface-variant font-normal">Aktif</span></span>
+</div>
+<div class="flex flex-col p-space-sm rounded-xl bg-surface-container-lowest shadow-sm">
+<span class="font-label-sm text-label-sm text-error flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">warning</span> Stok Kritis
+        </span>
+<span class="font-headline-sm text-headline-sm text-error font-bold mt-0.5">3 <span class="font-body-sm text-body-sm text-on-surface-variant font-normal">Item</span></span>
+</div>
+</div>
+</section>
+<!-- Action Bar & Search -->
+<section class="flex flex-col gap-space-sm">
+<div class="flex items-center gap-space-xs">
+<!-- Search Input Container -->
+<div class="relative flex-1 flex items-center bg-surface-container-lowest border border-outline rounded-xl shadow-sm px-3 h-12">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant mr-2">search</span>
+<input class="w-full bg-transparent text-on-surface font-body-md text-body-md placeholder-on-surface-variant/60 focus:outline-none" id="product-search-input" placeholder="Cari nama, SKU, barcode..." type="text">
+<button aria-label="Scan Barcode" class="p-1.5 rounded-lg text-secondary hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">barcode_scanner</span>
+</button>
+</div>
+<!-- Add Product Trigger Button -->
+<button class="h-12 px-4 rounded-xl bg-primary-container text-on-primary-container font-label-lg text-label-lg flex items-center gap-1.5 shadow-md active:scale-95 transition-all" id="open-add-modal-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">add_circle</span>
+<span class="hidden sm:inline">Tambah Produk</span>
+<span class="sm:hidden font-bold">Baru</span>
+</button>
+</div>
+<!-- Category Filter Pills (Horizontal Scroll) -->
+<div class="flex items-center gap-2 overflow-x-auto py-1 no-scrollbar">
+<button class="category-pill whitespace-nowrap px-3.5 py-1.5 rounded-full bg-inverse-surface text-white font-label-md text-label-md active:scale-95 transition-all" type="button">Semua (36)</button>
+<button class="category-pill whitespace-nowrap px-3.5 py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container-high active:scale-95 transition-all" type="button">Kopi &amp; Espresso (12)</button>
+<button class="category-pill whitespace-nowrap px-3.5 py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container-high active:scale-95 transition-all" type="button">Non-Kopi (8)</button>
+<button class="category-pill whitespace-nowrap px-3.5 py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container-high active:scale-95 transition-all" type="button">Bakery &amp; Pastry (10)</button>
+<button class="category-pill whitespace-nowrap px-3.5 py-1.5 rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container-high active:scale-95 transition-all" type="button">Makanan Berat (6)</button>
+</div>
+</section>
+<!-- Product List Cards -->
+<section class="flex flex-col gap-space-sm" id="product-cards-container">
+<!-- Card 1: Es Kopi Susu Aren (In Stock) -->
+<article class="flex flex-col p-3 rounded-2xl bg-surface-container-lowest shadow-sm gap-3">
+<div class="flex items-start gap-3">
+<!-- Thumbnail -->
+<div class="relative w-20 h-20 rounded-xl overflow-hidden bg-surface-container-high flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="A cold artisanal iced coffee latte with palm sugar swirl in a clear takeout cup on a clean wooden countertop, illuminated by soft warm coffee shop lighting with cinematic depth of field." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDYdX9Rth_AGTYHOIyk8km7xVLa5ed5AAy0qroA_BE1xT2iVDZUpphquRLrQt-Rh4jUriq7jFwHY1hAySz4TdpwGwl77uLQoe530l6EFB-R1Ckva8q7l0viXBb22EcfJuqBlQaeUZ2bBdzV_O97KqgctrpJ1lJiiyGJ4Xnp6_oGtOJiArEp25vzhO1S8CgxoDpeW-8d50AdwhTdCWgVT1lPTrhtBFuFJU18Ds0pTD8">
+<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-md bg-inverse-surface/85 text-primary-fixed font-label-sm text-[10px] backdrop-blur-sm">
+            48 Stok
+          </span>
+</div>
+<!-- Meta & Pricing -->
+<div class="flex-1 min-w-0 flex flex-col justify-between h-20">
+<div class="flex items-start justify-between gap-1">
+<div class="min-w-0">
+<h2 class="font-label-lg text-label-lg text-on-surface truncate">Es Kopi Susu Aren</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Kopi • SKU: EZ-KOP-001</p>
+</div>
+<!-- Online Toggle Switch -->
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0" title="Aktifkan di Kasir POS">
+<input checked class="sr-only peer toggle-active-state" type="checkbox">
+<div class="w-9 h-5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[&#39;&#39;] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-container text-white"></div>
+</label>
+</div>
+<div class="flex items-baseline justify-between mt-auto">
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface font-extrabold tracking-tight">Rp 18.000</span>
+<span class="block font-label-sm text-label-sm text-on-surface-variant">HPP: Rp 7.500 <span class="text-primary font-bold">• 58%</span></span>
+</div>
+<!-- Action Chips -->
+<div class="flex items-center gap-1">
+<button class="btn-edit-item p-2 rounded-lg bg-surface-container-low text-secondary hover:bg-surface-container hover:text-on-surface transition-colors" data-cat="Kopi &amp; Espresso" data-hpp="7500" data-id="EZ-KOP-001" data-name="Es Kopi Susu Aren" data-price="18000" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="btn-delete-item p-2 rounded-lg bg-error-container/40 text-error hover:bg-error-container transition-colors text-white" data-name="Es Kopi Susu Aren" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Recipe Indicator -->
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[15px] text-tertiary">science</span>
+<span class="truncate">Auto Potong: Biji Kopi Robusta 18g, Susu UHT 120ml, Gula Aren 20ml</span>
+</div>
+</article>
+<!-- Card 2: Croissant Butter Warm (Critical Stock) -->
+<article class="flex flex-col p-3 rounded-2xl bg-surface-container-lowest shadow-sm gap-3">
+<div class="flex items-start gap-3">
+<!-- Thumbnail -->
+<div class="relative w-20 h-20 rounded-xl overflow-hidden bg-surface-container-high flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="Flaky golden brown French butter croissant on a minimalist ceramic plate, natural morning bakery warm daylight with crumbs scattered subtly." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBfQ38bLlc4iyO1-TVN8VzJurHsc3PT5u1Zjt3RPckuj1Q2YugXXXMwsVtgoXttGUNFlBje4Lfzsh8t4mn4o1ls216BLNaY7cPVshCZRh4geqcZi8B8RtmsaxoHCaZ8ITZ1-6SnI_Gq-ICf7sVUGU9yBPQFMYWlZpNU6KC2GG4SwtG00eZktnBEeIjpFFfmxKdcK66NYwtzRRPCdYEYL7_qGKDs7tIemJur6-xvvMw">
+<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-md bg-error text-on-error font-label-sm text-[10px]">
+            Sisa 3
+          </span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between h-20">
+<div class="flex items-start justify-between gap-1">
+<div class="min-w-0">
+<h2 class="font-label-lg text-label-lg text-on-surface truncate">Croissant Butter Warm</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Bakery • SKU: EZ-BAK-004</p>
+</div>
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0" title="Aktifkan di Kasir POS">
+<input checked class="sr-only peer toggle-active-state" type="checkbox">
+<div class="w-9 h-5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[&#39;&#39;] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-container text-white"></div>
+</label>
+</div>
+<div class="flex items-baseline justify-between mt-auto">
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface font-extrabold tracking-tight">Rp 24.000</span>
+<span class="block font-label-sm text-label-sm text-on-surface-variant">HPP: Rp 12.000 <span class="text-primary font-bold">• 50%</span></span>
+</div>
+<div class="flex items-center gap-1">
+<button class="btn-edit-item p-2 rounded-lg bg-surface-container-low text-secondary hover:bg-surface-container hover:text-on-surface transition-colors" data-cat="Bakery &amp; Pastry" data-hpp="12000" data-id="EZ-BAK-004" data-name="Croissant Butter Warm" data-price="24000" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="btn-delete-item p-2 rounded-lg bg-error-container/40 text-error hover:bg-error-container transition-colors text-white" data-name="Croissant Butter Warm" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-error-container/30 text-error font-body-sm text-body-sm text-white">
+<span class="material-symbols-outlined text-[15px]">inventory</span>
+<span>Peringatan: Stok hampir habis, segera buat PO suplai pastry!</span>
+</div>
+</article>
+<!-- Card 3: Matcha Fusion Latte (In Stock) -->
+<article class="flex flex-col p-3 rounded-2xl bg-surface-container-lowest shadow-sm gap-3">
+<div class="flex items-start gap-3">
+<!-- Thumbnail -->
+<div class="relative w-20 h-20 rounded-xl overflow-hidden bg-surface-container-high flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="Vibrant green matcha iced latte layered with creamy fresh milk in a tall modern glass cup, placed on a contemporary dark marble surface with soft ambient glow." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCW4Vspxalt8xsxpXoQXO7PgSFxu33p8ShnVmqok-52Pph8RitqX5OVSkGfrxPXpsAg3vEi6lA7XVfCHpzvs6jyA2PpfsoQdOPrzJ-Hv4neDFFDVE8s9j0dCBgnpzzSww--jky_onClVZ_tYJAZ0cUc24hVNfyHVgJNe19krc-FTxgx7Y8C58Qj3hO90QHNYukkhkMKJ98XnbU5CfqO3w1i-Oexb8mKqUNWsk_0GnU">
+<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-md bg-inverse-surface/85 text-primary-fixed font-label-sm text-[10px] backdrop-blur-sm">
+            22 Stok
+          </span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between h-20">
+<div class="flex items-start justify-between gap-1">
+<div class="min-w-0">
+<h2 class="font-label-lg text-label-lg text-on-surface truncate">Matcha Fusion Latte</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Non-Kopi • SKU: EZ-MAT-002</p>
+</div>
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0" title="Aktifkan di Kasir POS">
+<input checked class="sr-only peer toggle-active-state" type="checkbox">
+<div class="w-9 h-5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[&#39;&#39;] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-container text-white"></div>
+</label>
+</div>
+<div class="flex items-baseline justify-between mt-auto">
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface font-extrabold tracking-tight">Rp 22.000</span>
+<span class="block font-label-sm text-label-sm text-on-surface-variant">HPP: Rp 9.000 <span class="text-primary font-bold">• 59%</span></span>
+</div>
+<div class="flex items-center gap-1">
+<button class="btn-edit-item p-2 rounded-lg bg-surface-container-low text-secondary hover:bg-surface-container hover:text-on-surface transition-colors" data-cat="Non-Kopi" data-hpp="9000" data-id="EZ-MAT-002" data-name="Matcha Fusion Latte" data-price="22000" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="btn-delete-item p-2 rounded-lg bg-error-container/40 text-error hover:bg-error-container transition-colors text-white" data-name="Matcha Fusion Latte" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[15px] text-tertiary">science</span>
+<span class="truncate">Auto Potong: Ceremonial Matcha 12g, Fresh Milk 150ml, Simple Syrup 15ml</span>
+</div>
+</article>
+<!-- Card 4: Americano Double Shot (Zero Stock / Sold Out) -->
+<article class="flex flex-col p-3 rounded-2xl bg-surface-container-lowest/80 shadow-sm gap-3 opacity-90">
+<div class="flex items-start gap-3">
+<!-- Thumbnail -->
+<div class="relative w-20 h-20 rounded-xl overflow-hidden bg-surface-container-high flex-shrink-0 grayscale">
+<img class="w-full h-full object-cover" data-alt="A clean top-down view of a rich dark black iced Americano in a clear glass with clear ice cubes, showing deep crema and rich dark tones on light wood background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0bfpk7XPRSbFQgiMjHeDs1Q-VaPxfOmFkGiNAbzU28lop0n9-5vOP_-Bhkl7nQsiJAoVl0DdnzKvTIG0oHV0E3QLlad0wtVdbp_6Z0UpouQ8C3Me5CS0VyFBsKhIGlIRuh18xVXXEYINSHHf6qbM1hNG1rfsRw-mV6V_4ziynaYbhtbD9FmjkzK0zE2KE_LT-Cmep_7GCgFxAiZXq0ggMYEKBpuTtVLTRCcNJpxM">
+<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-md bg-inverse-surface text-surface-container-lowest font-label-sm text-[10px]">
+            Habis • 0
+          </span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col justify-between h-20">
+<div class="flex items-start justify-between gap-1">
+<div class="min-w-0">
+<h2 class="font-label-lg text-label-lg text-on-surface truncate">Americano Double Shot</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Kopi • SKU: EZ-AME-008</p>
+</div>
+<!-- Disabled/Off Switch -->
+<label class="relative inline-flex items-center cursor-pointer flex-shrink-0" title="Aktifkan di Kasir POS">
+<input class="sr-only peer toggle-active-state" type="checkbox">
+<div class="w-9 h-5 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[&#39;&#39;] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-container text-white"></div>
+</label>
+</div>
+<div class="flex items-baseline justify-between mt-auto">
+<div>
+<span class="font-headline-sm text-headline-sm text-on-surface-variant font-extrabold tracking-tight">Rp 15.000</span>
+<span class="block font-label-sm text-label-sm text-on-surface-variant">HPP: Rp 4.500 <span class="text-primary font-bold">• 70%</span></span>
+</div>
+<div class="flex items-center gap-1">
+<button class="btn-edit-item p-2 rounded-lg bg-surface-container-low text-secondary hover:bg-surface-container hover:text-on-surface transition-colors" data-cat="Kopi &amp; Espresso" data-hpp="4500" data-id="EZ-AME-008" data-name="Americano Double Shot" data-price="15000" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="btn-delete-item p-2 rounded-lg bg-error-container/40 text-error hover:bg-error-container transition-colors text-white" data-name="Americano Double Shot" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between px-2.5 py-1 rounded-lg bg-surface-container-high font-body-sm text-body-sm text-on-surface">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[15px] text-error">block</span> Nonaktif di Kasir POS</span>
+<button class="font-label-sm text-label-sm text-primary font-bold underline" type="button">Restock Bahan</button>
+</div>
+</article>
+</section>
+<!-- Interactive Modal / Slide-over Drawer for Add/Edit Product -->
+<div class="fixed inset-0 bg-inverse-surface/60 backdrop-blur-sm z-50 hidden transition-opacity flex justify-end items-end sm:items-center sm:justify-center p-0 sm:p-4" id="product-drawer-backdrop">
+<div class="w-full max-w-lg max-h-[795px] bg-surface-container-lowest rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-200" id="product-drawer-panel">
+<!-- Drawer Header -->
+<div class="p-space-lg bg-surface-container-low flex items-center justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold" id="drawer-title">Tambah Produk Baru</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Atur detail menu dan alur potongan stok inventori.</p>
+</div>
+<button class="w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center text-on-surface-variant hover:text-on-surface shadow-sm" id="close-drawer-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Drawer Scrollable Form Body -->
+<form class="overflow-y-auto p-space-lg flex flex-col gap-space-md" id="product-form">
+<!-- Product Name -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Nama Produk <span class="text-error">*</span></label>
+<input class="w-full h-12 px-3.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container outline-none" id="form-product-name" placeholder="Contoh: Es Kopi Susu Aren" required type="text">
+</div>
+<!-- Category & SKU Grid -->
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Kategori</label>
+<select class="w-full h-12 px-3 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container outline-none" id="form-product-category">
+<option value="Kopi &amp; Espresso">Kopi &amp; Espresso</option>
+<option value="Non-Kopi">Non-Kopi</option>
+<option value="Bakery &amp; Pastry">Bakery &amp; Pastry</option>
+<option value="Makanan Berat">Makanan Berat</option>
+<option value="Camilan">Camilan</option>
+</select>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">SKU / Kode Barcode</label>
+<input class="w-full h-12 px-3 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container outline-none" id="form-product-sku" placeholder="Auto / EZ-KOP-..." type="text">
+</div>
+</div>
+<!-- Pricing (Jual & Modal HPP) -->
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Harga Jual (Rp) <span class="text-error">*</span></label>
+<input class="w-full h-12 px-3.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md font-bold focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container outline-none" id="form-product-price" placeholder="18000" required type="number">
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Harga Pokok / HPP (Rp)</label>
+<input class="w-full h-12 px-3.5 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary-container outline-none" id="form-product-hpp" placeholder="7500" type="number">
+</div>
+</div>
+<!-- Variants & Modifier Section -->
+<div class="flex flex-col gap-2 pt-2">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-semibold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-tertiary">tune</span> Pilihan Varian &amp; Modifier
+            </span>
+<button class="font-label-sm text-label-sm text-primary font-bold flex items-center gap-0.5" type="button">
+<span class="material-symbols-outlined text-[14px]">add</span> Tambah Opsi
+            </button>
+</div>
+<div class="flex flex-col gap-2 p-3 rounded-xl bg-surface-container-low">
+<div class="flex items-center justify-between text-on-surface font-body-sm text-body-sm">
+<span class="font-semibold">Ukuran Cup:</span>
+<div class="flex gap-1.5">
+<span class="px-2 py-0.5 rounded-md bg-surface-container-lowest shadow-sm font-label-sm text-label-sm">Regular (+Rp 0)</span>
+<span class="px-2 py-0.5 rounded-md bg-surface-container-lowest shadow-sm font-label-sm text-label-sm">Large (+Rp 4.000)</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-on-surface font-body-sm text-body-sm">
+<span class="font-semibold">Sugar Level:</span>
+<div class="flex gap-1.5">
+<span class="px-2 py-0.5 rounded-md bg-surface-container-lowest shadow-sm font-label-sm text-label-sm">Normal</span>
+<span class="px-2 py-0.5 rounded-md bg-surface-container-lowest shadow-sm font-label-sm text-label-sm">Less Sweet</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Recipe & Bahan Baku Auto Deduction -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-semibold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-primary">inventory</span> Resep Inventori Terhubung
+            </span>
+<span class="font-label-sm text-label-sm text-primary font-bold">Auto Potong</span>
+</div>
+<div class="p-3 rounded-xl bg-surface-container-low flex flex-col gap-2 font-body-sm text-body-sm text-on-surface">
+<div class="flex items-center justify-between">
+<span>Biji Kopi House Blend</span>
+<span class="font-semibold text-on-surface-variant">18 gram</span>
+</div>
+<div class="flex items-center justify-between">
+<span>Susu Sapi UHT Fresh</span>
+<span class="font-semibold text-on-surface-variant">120 ml</span>
+</div>
+<div class="flex items-center justify-between">
+<span>Sirup Gula Aren Cair</span>
+<span class="font-semibold text-on-surface-variant">20 ml</span>
+</div>
+</div>
+</div>
+<!-- Action Buttons in Form -->
+<div class="flex flex-col gap-2 pt-2">
+<button class="h-12 w-full rounded-xl bg-primary-container text-on-primary-container font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 shadow-md active:scale-98 transition-all" type="submit">
+<span class="material-symbols-outlined text-[20px]">save</span> Simpan Produk
+          </button>
+<div class="flex items-center gap-2">
+<button class="h-11 flex-1 rounded-xl bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors" id="cancel-drawer-btn" type="button">
+              Batal
+            </button>
+<button class="h-11 px-4 rounded-xl bg-error-container text-error font-label-md text-label-md flex items-center gap-1 hidden text-white" id="danger-delete-drawer-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span> Hapus
+            </button>
+</div>
+</div>
+</form>
+</div>
+</div>
+<!-- Delete Confirmation Modal Dialog -->
+<div class="fixed inset-0 bg-inverse-surface/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" id="delete-modal-backdrop">
+<div class="w-full max-w-sm bg-surface-container-lowest rounded-2xl p-5 shadow-2xl flex flex-col gap-3">
+<div class="w-12 h-12 rounded-full bg-error-container text-error flex items-center justify-center text-white">
+<span class="material-symbols-outlined text-[26px]">warning</span>
+</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface font-bold">Hapus Produk Ini?</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">
+        Tindakan ini akan menghapus <span class="font-bold text-on-surface" id="delete-item-label"></span> dari daftar katalog dan riwayat sinkronisasi POS kasir.
+      </p>
+<div class="flex items-center gap-2 mt-2">
+<button class="h-11 flex-1 rounded-xl bg-surface-container-high text-on-surface font-label-md text-label-md" id="cancel-delete-btn" type="button">
+          Batal
+        </button>
+<button class="h-11 flex-1 rounded-xl bg-error text-on-error font-label-md text-label-md font-bold shadow-md" id="confirm-delete-btn" type="button">
+          Ya, Hapus
+        </button>
+</div>
+</div>
+</div>
+<!-- Toast Notification Alert (Micro-interaction) -->
+<div class="fixed top-20 right-4 z-50 transform translate-y-[-100px] opacity-0 transition-all duration-300 pointer-events-none" id="toast-notification">
+<div class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-inverse-surface text-white shadow-xl">
+<span class="material-symbols-outlined text-[20px] text-primary-fixed" id="toast-icon">check_circle</span>
+<span class="font-label-md text-label-md" id="toast-message">Perubahan berhasil disimpan!</span>
+</div>
+</div>
+</div>
+<script>
+  (function initProductCatalog() {
+    // DOM Elements
+    const backdrop = document.getElementById('product-drawer-backdrop');
+    const openAddBtn = document.getElementById('open-add-modal-btn');
+    const closeDrawerBtn = document.getElementById('close-drawer-btn');
+    const cancelDrawerBtn = document.getElementById('cancel-drawer-btn');
+    const drawerTitle = document.getElementById('drawer-title');
+    const dangerDeleteBtn = document.getElementById('danger-delete-drawer-btn');
+    const form = document.getElementById('product-form');
+    
+    // Form Inputs
+    const inputName = document.getElementById('form-product-name');
+    const inputCategory = document.getElementById('form-product-category');
+    const inputSku = document.getElementById('form-product-sku');
+    const inputPrice = document.getElementById('form-product-price');
+    const inputHpp = document.getElementById('form-product-hpp');
+
+    // Delete Modal Elements
+    const deleteBackdrop = document.getElementById('delete-modal-backdrop');
+    const deleteItemLabel = document.getElementById('delete-item-label');
+    const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+    const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+
+    // Toast Element
+    const toast = document.getElementById('toast-notification');
+    const toastMsg = document.getElementById('toast-message');
+
+    function showToast(message, isSuccess = true) {
+      toastMsg.textContent = message;
+      toast.classList.remove('translate-y-[-100px]', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => {
+        toast.classList.add('translate-y-[-100px]', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 2500);
+    }
+
+    function openDrawer(mode = 'add', data = null) {
+      if (mode === 'edit' && data) {
+        drawerTitle.textContent = 'Ubah Produk';
+        inputName.value = data.name || '';
+        inputCategory.value = data.cat || 'Kopi & Espresso';
+        inputSku.value = data.id || '';
+        inputPrice.value = data.price || '';
+        inputHpp.value = data.hpp || '';
+        dangerDeleteBtn.classList.remove('hidden');
+      } else {
+        drawerTitle.textContent = 'Tambah Produk Baru';
+        form.reset();
+        inputSku.value = 'EZ-NEW-' + Math.floor(100 + Math.random() * 900);
+        dangerDeleteBtn.classList.add('hidden');
+      }
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeDrawer() {
+      backdrop.classList.add('hidden');
+    }
+
+    // Modal Listeners
+    if (openAddBtn) {
+      openAddBtn.addEventListener('click', () => openDrawer('add'));
+    }
+    if (closeDrawerBtn) {
+      closeDrawerBtn.addEventListener('click', closeDrawer);
+    }
+    if (cancelDrawerBtn) {
+      cancelDrawerBtn.addEventListener('click', closeDrawer);
+    }
+
+    // Edit Button Handlers
+    document.querySelectorAll('.btn-edit-item').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const target = e.currentTarget;
+        const data = {
+          id: target.getAttribute('data-id'),
+          name: target.getAttribute('data-name'),
+          cat: target.getAttribute('data-cat'),
+          price: target.getAttribute('data-price'),
+          hpp: target.getAttribute('data-hpp')
+        };
+        openDrawer('edit', data);
+      });
+    });
+
+    // Delete Action Handlers
+    let currentDeleteTarget = null;
+    document.querySelectorAll('.btn-delete-item').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const target = e.currentTarget;
+        const itemName = target.getAttribute('data-name') || 'Produk';
+        currentDeleteTarget = target.closest('article');
+        deleteItemLabel.textContent = `"${itemName}"`;
+        deleteBackdrop.classList.remove('hidden');
+      });
+    });
+
+    if (cancelDeleteBtn) {
+      cancelDeleteBtn.addEventListener('click', () => {
+        deleteBackdrop.classList.add('hidden');
+        currentDeleteTarget = null;
+      });
+    }
+
+    if (confirmDeleteBtn) {
+      confirmDeleteBtn.addEventListener('click', () => {
+        if (currentDeleteTarget) {
+          currentDeleteTarget.remove();
+          showToast('Produk telah berhasil dihapus!');
+        }
+        deleteBackdrop.classList.add('hidden');
+        currentDeleteTarget = null;
+      });
+    }
+
+    // Form Save
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        closeDrawer();
+        showToast('Katalog produk diperbarui & disinkronkan!');
+      });
+    }
+
+    // Switch POS Gating Toggles Micro-interaction
+    document.querySelectorAll('.toggle-active-state').forEach(toggle => {
+      toggle.addEventListener('change', (e) => {
+        const card = e.target.closest('article');
+        if (e.target.checked) {
+          card.classList.remove('opacity-60');
+          showToast('Menu diaktifkan di Kasir POS');
+        } else {
+          card.classList.add('opacity-60');
+          showToast('Menu dinonaktifkan sementara');
+        }
+      });
+    });
+
+    // Category Filter Pills Toggle
+    const pills = document.querySelectorAll('.category-pill');
+    pills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        pills.forEach(p => {
+          p.classList.remove('bg-inverse-surface', 'text-inverse-on-surface');
+          p.classList.add('bg-surface-container-lowest', 'text-on-surface');
+        });
+        pill.classList.remove('bg-surface-container-lowest', 'text-on-surface');
+        pill.classList.add('bg-inverse-surface', 'text-inverse-on-surface');
+      });
+    });
+
+    // Search bar filter placeholder handler
+    const searchInput = document.getElementById('product-search-input');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        const val = e.target.value.toLowerCase();
+        document.querySelectorAll('#product-cards-container article').forEach(card => {
+          const text = card.textContent.toLowerCase();
+          card.style.display = text.includes(val) ? 'flex' : 'none';
+        });
+      });
+    }
+  })();
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-inverse-surface/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.08)]" data-active-classes="text-white font-bold"><div class="flex items-center justify-around h-16 px-space-xs"><a class="flex flex-col items-center justify-center flex-1 h-full min-h-[48px] text-white/65 hover:text-white transition-colors" data-path="kasir-pos" href="#"><span class="material-symbols-outlined text-[24px]">point_of_sale</span><span class="font-label-sm text-label-sm mt-0.5">Kasir</span></a><a class="flex flex-col items-center justify-center flex-1 h-full min-h-[48px] text-white font-bold transition-colors" data-path="katalog-produk" href="#"><span class="material-symbols-outlined text-[24px]">inventory_2</span><span class="font-label-sm text-label-sm mt-0.5">Produk</span></a><a class="flex flex-col items-center justify-center flex-1 h-full min-h-[48px] text-white/65 hover:text-white transition-colors" data-path="shift-kasir" href="#"><span class="material-symbols-outlined text-[24px]">account_balance_wallet</span><span class="font-label-sm text-label-sm mt-0.5">Shift Kasir</span></a><a class="flex flex-col items-center justify-center flex-1 h-full min-h-[48px] text-white/65 hover:text-white transition-colors relative" data-path="owner-saas" href="#"><span class="material-symbols-outlined text-[24px]">analytics</span><span class="absolute top-2 right-1/4 flex h-2 w-2 rounded-full bg-tertiary-container"></span><span class="font-label-sm text-label-sm mt-0.5">Owner</span></a></div></nav>
+
+
+</body></html>

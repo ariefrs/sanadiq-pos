@@ -1,0 +1,290 @@
+import 'package:drift/drift.dart';
+
+import 'connection.dart';
+
+part 'app_database.g.dart';
+
+/// Katalog produk yang di-cache dari server untuk mode offline.
+class LocalProducts extends Table {
+  IntColumn get id => integer()();
+  TextColumn get sku => text().nullable()();
+  TextColumn get namaProduct => text()();
+  IntColumn get categoryId => integer().nullable()();
+  TextColumn get categoryName => text().nullable()();
+  TextColumn get satuan => text().withDefault(const Constant('Pcs'))();
+  TextColumn get foto => text().nullable()();
+  RealColumn get harga => real().withDefault(const Constant(0))();
+  TextColumn get varian => text().nullable()();
+  RealColumn get stok => real().withDefault(const Constant(0))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+class LocalCategories extends Table {
+  IntColumn get id => integer()();
+  TextColumn get name => text()();
+  TextColumn get type => text().withDefault(const Constant('product'))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Antrean transaksi offline. `syncStatus`: 0 = lokal, 1 = tersinkron, 2 = konflik.
+class LocalOrders extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get clientUuid => text().unique()();
+  TextColumn get orderNo => text().unique()();
+  TextColumn get outletCode => text()();
+  TextColumn get deviceCode => text()();
+  DateTimeColumn get tglOrder => dateTime()();
+  RealColumn get subTotal => real().withDefault(const Constant(0))();
+  RealColumn get discount => real().withDefault(const Constant(0))();
+  RealColumn get vat => real().withDefault(const Constant(0))();
+  RealColumn get total => real().withDefault(const Constant(0))();
+  TextColumn get pembayaranVia => text().withDefault(const Constant('Tunai'))();
+  IntColumn get status => integer().withDefault(const Constant(2))();
+  IntColumn get jumlahItem => integer().withDefault(const Constant(0))();
+  TextColumn get customerName => text().nullable()();
+  IntColumn get syncStatus => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+class LocalOrderDetails extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get orderId => integer().references(LocalOrders, #id, onDelete: KeyAction.cascade)();
+  IntColumn get productId => integer().withDefault(const Constant(0))();
+  TextColumn get namaProduct => text()();
+  IntColumn get qty => integer().withDefault(const Constant(1))();
+  RealColumn get harga => real().withDefault(const Constant(0))();
+  RealColumn get subTotal => real().withDefault(const Constant(0))();
+  RealColumn get totalDetails => real().withDefault(const Constant(0))();
+}
+
+/// Fitur modular yang aktif (hasil sinkron dari /settings/catalog).
+class LocalSettings extends Table {
+  TextColumn get featureKey => text()();
+  TextColumn get name => text()();
+  BoolColumn get isEnabled => boolean().withDefault(const Constant(false))();
+  IntColumn get feePerOrder => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {featureKey};
+}
+
+/// Key-value lokal: last_sequence perangkat, kode merchant, outlet, dsb.
+class LocalMeta extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
+/// Printer struk tersimpan (Bluetooth atau LAN).
+class LocalPrinters extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  TextColumn get type => text()(); // 'bluetooth' | 'lan'
+  TextColumn get address => text()(); // MAC (BT) atau IP (LAN)
+  IntColumn get port => integer().withDefault(const Constant(9100))();
+  BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+@DriftDatabase(tables: [
+  LocalProducts,
+  LocalCategories,
+  LocalOrders,
+  LocalOrderDetails,
+  LocalSettings,
+  LocalMeta,
+  LocalPrinters,
+])
+class AppDatabase extends _$AppDatabase {
+  AppDatabase() : super(openConnection());
+
+  AppDatabase.forTesting(super.executor);
+
+  @override
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) async {
+          await m.createAll();
+        },
+        onUpgrade: (m, from, to) async {
+          // v1 → v2: tabel printer ditambahkan setelah rilis pertama.
+          // Database lama di perangkat tidak memilikinya, sehingga query
+          // SELECT ... FROM local_printers gagal dengan "no such table".
+          if (from < 2) {
+            await m.createTable(localPrinters);
+          }
+        },
+        beforeOpen: (details) async {
+          // Jaring pengaman: bila migrasi terlewat (mis. file DB lama dari
+          // cadangan), pastikan tabel ada sebelum query pertama dijalankan.
+          await customStatement(
+            'CREATE TABLE IF NOT EXISTS local_printers ('
+            'id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, '
+            'name TEXT NOT NULL, '
+            'type TEXT NOT NULL, '
+            'address TEXT NOT NULL, '
+            'port INTEGER NOT NULL DEFAULT 9100, '
+            'is_default INTEGER NOT NULL DEFAULT 0, '
+            'created_at INTEGER NOT NULL DEFAULT 0)',
+          );
+          await customStatement('PRAGMA foreign_keys = ON');
+        },
+      );
+
+  // ---------------- Meta ----------------
+
+  Future<String?> getMeta(String key) async {
+    final row = await (select(localMeta)..where((t) => t.key.equals(key))).getSingleOrNull();
+    return row?.value;
+  }
+
+  Future<void> setMeta(String key, String value) async {
+    await into(localMeta).insertOnConflictUpdate(LocalMetaCompanion.insert(key: key, value: value));
+  }
+
+  // ---------------- Katalog ----------------
+
+  Future<void> replaceCatalog({
+    required List<LocalProductsCompanion> products,
+    required List<LocalCategoriesCompanion> categories,
+  }) async {
+    await transaction(() async {
+      await delete(localProducts).go();
+      await delete(localCategories).go();
+      await batch((b) {
+        b.insertAll(localCategories, categories, mode: InsertMode.insertOrReplace);
+        b.insertAll(localProducts, products, mode: InsertMode.insertOrReplace);
+      });
+    });
+  }
+
+  Future<List<LocalProduct>> searchProducts({String query = '', int? categoryId}) {
+    final q = select(localProducts)..where((t) => t.isActive.equals(true));
+    if (categoryId != null) {
+      q.where((t) => t.categoryId.equals(categoryId));
+    }
+    if (query.trim().isNotEmpty) {
+      final like = '%${query.trim()}%';
+      q.where((t) => t.namaProduct.like(like) | t.sku.like(like));
+    }
+    q.orderBy([(t) => OrderingTerm.asc(t.namaProduct)]);
+    return q.get();
+  }
+
+  Future<List<LocalCategory>> allCategories() => select(localCategories).get();
+
+  // ---------------- Order ----------------
+
+  Future<int> countUnsyncedOrders() async {
+    final count = countAll();
+    final q = selectOnly(localOrders)..addColumns([count])..where(localOrders.syncStatus.equals(0));
+    final row = await q.getSingle();
+    return row.read(count) ?? 0;
+  }
+
+  Future<List<LocalOrder>> unsyncedOrders({int limit = 50}) {
+    return (select(localOrders)
+          ..where((t) => t.syncStatus.equals(0))
+          ..orderBy([(t) => OrderingTerm.asc(t.id)])
+          ..limit(limit))
+        .get();
+  }
+
+  Future<List<LocalOrderDetail>> detailsFor(int orderId) {
+    return (select(localOrderDetails)..where((t) => t.orderId.equals(orderId))).get();
+  }
+
+  Future<List<LocalOrder>> recentOrders({int limit = 20}) {
+    return (select(localOrders)
+          ..orderBy([(t) => OrderingTerm.desc(t.id)])
+          ..limit(limit))
+        .get();
+  }
+
+  Future<void> markSynced(List<String> clientUuids) async {
+    if (clientUuids.isEmpty) return;
+    await (update(localOrders)..where((t) => t.clientUuid.isIn(clientUuids)))
+        .write(const LocalOrdersCompanion(syncStatus: Value(1)));
+  }
+
+  /// Simpan order + detail secara atomik, sekaligus menaikkan last_sequence perangkat.
+  Future<int> insertOrder({
+    required LocalOrdersCompanion order,
+    required List<LocalOrderDetailsCompanion> details,
+  }) {
+    return transaction(() async {
+      final id = await into(localOrders).insert(order);
+      await batch((b) {
+        b.insertAll(
+          localOrderDetails,
+          details.map((d) => d.copyWith(orderId: Value(id))).toList(),
+        );
+      });
+      return id;
+    });
+  }
+
+  // ---------------- Settings ----------------
+
+  Future<void> replaceSettings(List<LocalSettingsCompanion> rows) async {
+    await transaction(() async {
+      await delete(localSettings).go();
+      await batch((b) => b.insertAll(localSettings, rows, mode: InsertMode.insertOrReplace));
+    });
+  }
+
+  Future<bool> isFeatureEnabled(String featureKey) async {
+    final row = await (select(localSettings)..where((t) => t.featureKey.equals(featureKey)))
+        .getSingleOrNull();
+    return row?.isEnabled ?? false;
+  }
+
+  Future<void> clearAll() async {
+    await transaction(() async {
+      await delete(localOrderDetails).go();
+      await delete(localOrders).go();
+      await delete(localProducts).go();
+      await delete(localCategories).go();
+      await delete(localSettings).go();
+      await delete(localMeta).go();
+      await delete(localPrinters).go();
+    });
+  }
+
+  // ---------------- Printer ----------------
+
+  Future<List<LocalPrinter>> allPrinters() {
+    return (select(localPrinters)..orderBy([(t) => OrderingTerm.asc(t.id)])).get();
+  }
+
+  Future<int> addPrinter(LocalPrintersCompanion printer) async {
+    return transaction(() async {
+      if (printer.isDefault.present && printer.isDefault.value) {
+        await update(localPrinters).write(const LocalPrintersCompanion(isDefault: Value(false)));
+      }
+      return into(localPrinters).insert(printer);
+    });
+  }
+
+  Future<void> setDefaultPrinter(int id) async {
+    await transaction(() async {
+      await update(localPrinters).write(const LocalPrintersCompanion(isDefault: Value(false)));
+      await (update(localPrinters)..where((t) => t.id.equals(id)))
+          .write(const LocalPrintersCompanion(isDefault: Value(true)));
+    });
+  }
+
+  Future<void> deletePrinter(int id) async {
+    await (delete(localPrinters)..where((t) => t.id.equals(id))).go();
+  }
+}

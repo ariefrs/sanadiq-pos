@@ -1,0 +1,287 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use CodeIgniter\Database\BaseConnection;
+
+/**
+ * Mesin sinkronisasi batch order offline + pemotongan token.
+ *
+ * Idempotent berbasis `client_uuid` (dan `order_no` unik): pengiriman ulang
+ * tidak menggandakan order maupun memotong token dua kali. Token dipotong
+ * secara atomik (FOR UPDATE) hanya untuk order BARU ber-status sukses (2).
+ */
+class SyncService
+{
+    private BaseConnection $db;
+
+    public function __construct()
+    {
+        $this->db = db_connect();
+    }
+
+    /**
+     * Proses satu batch order dari perangkat kasir.
+     *
+     * @param int   $merchantId (dari JWT — sumber kebenaran tenant)
+     * @param int   $userId     (dari JWT)
+     * @param array<int, array<string, mixed>> $orders
+     * @return array<string, mixed>
+     */
+    public function syncOrders(int $merchantId, int $userId, array $orders): array
+    {
+        $maxBatch = (int) env('SYNC_MAX_BATCH_SIZE', 50);
+
+        $this->db->transBegin();
+
+        try {
+            $syncedUuids = [];
+            $failedItems = [];
+            $newSuccessfulOrderIds = [];
+
+            // Pre-fetch client_uuid yang sudah ada dalam SATU query (hemat round-trip).
+            $incomingUuids = array_values(array_unique(array_filter(array_map(
+                static fn ($o) => trim((string) ($o['client_uuid'] ?? '')),
+                $orders
+            ))));
+            $existingUuids = [];
+            if ($incomingUuids !== []) {
+                $rows = $this->db->table('tbl_orders')
+                    ->select('client_uuid')
+                    ->whereIn('client_uuid', $incomingUuids)
+                    ->get()
+                    ->getResultArray();
+                foreach ($rows as $row) {
+                    $existingUuids[$row['client_uuid']] = true;
+                }
+            }
+
+            // Klasifikasi: pisahkan order BARU dari yang sudah ada (idempotent).
+            $newOrderRows = []; // baris header untuk insertBatch
+            $newOrderMeta = []; // order baru (untuk detil + billing)
+
+            foreach ($orders as $index => $order) {
+                $clientUuid = trim((string) ($order['client_uuid'] ?? ''));
+
+                if ($clientUuid === '') {
+                    $failedItems[] = ['index' => $index, 'reason' => 'client_uuid wajib.'];
+                    continue;
+                }
+
+                if (isset($existingUuids[$clientUuid])) {
+                    $syncedUuids[] = $clientUuid;
+                    continue;
+                }
+
+                $newOrderRows[] = $this->buildOrderRow($merchantId, $userId, $order);
+                $newOrderMeta[] = $order;
+                $syncedUuids[] = $clientUuid;
+            }
+
+            // Insert seluruh header order dalam SATU batch, lalu petakan ID
+            // kontigu (auto-increment pada multi-row INSERT berurutan; insertID
+            // mengembalikan ID baris pertama).
+            if ($newOrderRows !== []) {
+                $this->db->table('tbl_orders')->insertBatch($newOrderRows);
+                $firstOrderId = (int) $this->db->insertID();
+
+                $detailRows = [];
+                foreach ($newOrderMeta as $i => $order) {
+                    $orderId = $firstOrderId + $i;
+
+                    if ((int) ($order['status'] ?? 0) === 2) {
+                        $newSuccessfulOrderIds[] = $orderId;
+                    }
+
+                    foreach (($order['items'] ?? []) as $item) {
+                        $detailRows[] = $this->buildDetailRow($orderId, $item);
+                    }
+                }
+
+                if ($detailRows !== []) {
+                    $this->db->table('tbl_order_details')->insertBatch($detailRows);
+                }
+            }
+
+            $billing = null;
+            if ($newSuccessfulOrderIds !== []) {
+                $billing = $this->billOrders($merchantId, $userId, $newSuccessfulOrderIds);
+            }
+
+            $this->db->transCommit();
+        } catch (\Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
+
+        return [
+            'synced_uuids'   => $syncedUuids,
+            'failed_items'   => $failedItems,
+            'new_orders'     => count($syncedUuids),
+            'billed_orders'  => count($newSuccessfulOrderIds),
+            'billing_state'  => $billing['billing_state'] ?? null,
+            'token_balance'  => $billing['token_balance'] ?? null,
+            'drafted_tokens' => $billing['drafted_tokens'] ?? null,
+        ];
+    }
+
+    /**
+     * Susun baris header order (tanpa insert) untuk insertBatch.
+     *
+     * @return array<string, mixed>
+     */
+    private function buildOrderRow(int $merchantId, int $userId, array $order): array
+    {
+        return [
+            'merchant_id'   => $merchantId,
+            'outlet_id'     => isset($order['outlet_id']) ? (int) $order['outlet_id'] : null,
+            'device_id'     => isset($order['device_id']) ? (int) $order['device_id'] : null,
+            'client_uuid'   => (string) $order['client_uuid'],
+            'order_no'      => (string) ($order['order_no'] ?? ''),
+            'sub_total'     => (float) ($order['sub_total'] ?? 0),
+            'discount_pct'  => (int) ($order['discount_pct'] ?? 0),
+            'discount'      => (float) ($order['discount'] ?? 0),
+            'vat'           => (float) ($order['vat'] ?? 0),
+            'total'         => (float) ($order['total'] ?? 0),
+            'pembayaran_via' => isset($order['pembayaran_via']) ? (string) $order['pembayaran_via'] : null,
+            'status'        => (int) ($order['status'] ?? 2),
+            'jumlah_item'   => (int) ($order['jumlah_item'] ?? 0),
+            'sumber'        => isset($order['sumber']) ? (string) $order['sumber'] : 'Offline',
+            'customer_name' => isset($order['customer_name']) ? (string) $order['customer_name'] : null,
+            'sync_status'   => 1,
+            'created_by'    => $userId,
+            'platform'      => isset($order['platform']) ? (string) $order['platform'] : 'Mobile App',
+        ];
+    }
+
+    /**
+     * Susun satu baris detail (tanpa insert) untuk insertBatch.
+     *
+     * @param array<string, mixed> $item
+     * @return array<string, mixed>
+     */
+    private function buildDetailRow(int $orderId, array $item): array
+    {
+        return [
+            'id_order'      => $orderId,
+            'product_id'    => (int) ($item['product_id'] ?? 0),
+            'nama_product'  => isset($item['nama_product']) ? (string) $item['nama_product'] : null,
+            'qty'           => (int) ($item['qty'] ?? 0),
+            'harga'         => (float) ($item['harga'] ?? 0),
+            'sub_total'     => (float) ($item['sub_total'] ?? 0),
+            'discount_pct'  => (int) ($item['discount_pct'] ?? 0),
+            'discount'      => (float) ($item['discount'] ?? 0),
+            'total_details' => (float) ($item['total_details'] ?? 0),
+            'is_void'       => (int) ($item['is_void'] ?? 0),
+            'keterangan'    => isset($item['keterangan']) ? (string) $item['keterangan'] : null,
+        ];
+    }
+
+    /**
+     * Pemotongan token atomik untuk batch order sukses + catat billing & log.
+     *
+     * @param int[] $orderIds
+     * @return array{billing_state:int, token_balance:int, drafted_tokens:int}
+     */
+    private function billOrders(int $merchantId, int $userId, array $orderIds): array
+    {
+        // Pessimistic lock baris merchant — cegah race condition.
+        $merchant = $this->db->query(
+            'SELECT token_balance, token_debt_limit, low_token_threshold '
+            . 'FROM tbl_merchants WHERE id = ? FOR UPDATE',
+            [$merchantId]
+        )->getRowArray();
+
+        if ($merchant === null) {
+            throw new \RuntimeException('Merchant tidak ditemukan.');
+        }
+
+        $cost = (new SettingsService())->perOrderTokenCost($merchantId);
+        $count = count($orderIds);
+        $totalDeduction = $cost['total_tokens'] * $count;
+
+        $balanceBefore = (int) $merchant['token_balance'];
+        $balanceAfter = $balanceBefore - $totalDeduction;
+        $debtLimit = (int) $merchant['token_debt_limit'];
+        $lowThreshold = (int) $merchant['low_token_threshold'];
+
+        $billingState = $this->computeBillingState($balanceAfter, $lowThreshold, $debtLimit);
+
+        $this->db->table('tbl_merchants')->where('id', $merchantId)->update([
+            'token_balance'  => $balanceAfter,
+            'billing_state'  => $billingState,
+            'last_billed_at' => date('Y-m-d H:i:s'),
+        ]);
+
+        $this->db->table('tbl_logs')->insert([
+            'merchant_id'    => $merchantId,
+            'user_id'        => $userId,
+            'type'           => 'batch_order_deduction',
+            'description'    => "Pemotongan token untuk {$count} order sukses (sync batch).",
+            'amount'         => -$totalDeduction,
+            'order_count'    => $count,
+            'balance_before' => $balanceBefore,
+            'balance_after'  => $balanceAfter,
+        ]);
+
+        $logId = (int) $this->db->insertID();
+
+        foreach ($orderIds as $orderId) {
+            $this->db->table('tbl_order_billings')->insert([
+                'merchant_id'    => $merchantId,
+                'order_id'       => $orderId,
+                'base_tokens'    => $cost['base_tokens'],
+                'feature_tokens' => $cost['feature_tokens'],
+                'total_tokens'   => $cost['total_tokens'],
+                'log_id'         => $logId,
+            ]);
+        }
+
+        if ($balanceAfter <= 0) {
+            $this->notifyLowBalance($merchantId, $balanceAfter);
+        }
+
+        return [
+            'billing_state'  => $billingState,
+            'token_balance'  => $balanceAfter,
+            'drafted_tokens' => $totalDeduction,
+        ];
+    }
+
+    private function computeBillingState(int $balance, int $lowThreshold, int $debtLimit): int
+    {
+        if ($balance <= -$debtLimit) {
+            return 3; // suspended
+        }
+        if ($balance < 0) {
+            return 2; // grace
+        }
+        if ($balance < $lowThreshold) {
+            return 1; // low
+        }
+
+        return 0; // active
+    }
+
+    private function notifyLowBalance(int $merchantId, int $balanceAfter): void
+    {
+        $owners = $this->db->table('tbl_users')
+            ->where('merchant_id', $merchantId)
+            ->where('role_id', 2)
+            ->where('status', 1)
+            ->get()
+            ->getResultArray();
+
+        foreach ($owners as $owner) {
+            $this->db->table('tbl_inboxes')->insert([
+                'merchant_id' => $merchantId,
+                'to_user_id'  => (int) $owner['id'],
+                'title'       => 'Saldo token menipis',
+                'message'     => "Saldo token Anda tersisa {$balanceAfter}. Segera lakukan top-up.",
+                'status'      => 0,
+            ]);
+        }
+    }
+}

@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use CodeIgniter\Model;
+
+class InventoryModel extends Model
+{
+    protected $table      = 'tbl_inventories';
+    protected $primaryKey = 'id';
+    protected $returnType = 'array';
+    protected $useTimestamps = false;
+
+    protected $allowedFields = [
+        'merchant_id', 'category_id', 'sku', 'nama_item', 'satuan',
+        'foto', 'slug', 'hash', 'stok_saat_ini', 'min_stok',
+        'created_by', 'updated_by',
+    ];
+}

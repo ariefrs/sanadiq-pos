@@ -1,0 +1,475 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+import '../../core/database/app_database.dart';
+import '../../core/providers.dart';
+import '../../core/theme/app_colors.dart';
+import '../settings/receipt_template_screen.dart';
+
+final _currency = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+
+/// Pratinjau cetak thermal + aksi cetak (Bluetooth/LAN).
+class PrintPreviewScreen extends ConsumerStatefulWidget {
+  const PrintPreviewScreen({
+    super.key,
+    required this.orderNo,
+    required this.items,
+    required this.total,
+    this.queueNumber,
+    this.outletName,
+  });
+
+  final String orderNo;
+  final List<Map<String, dynamic>> items;
+  final double total;
+  final String? queueNumber;
+
+  /// Nama outlet — dipakai sebagai fallback bila template tidak diisi.
+  final String? outletName;
+
+  @override
+  ConsumerState<PrintPreviewScreen> createState() => _PrintPreviewScreenState();
+}
+
+class _PrintPreviewScreenState extends ConsumerState<PrintPreviewScreen> {
+  bool _busy = false;
+
+  /// Template struk tersimpan (header gerai, alamat, pesan penutup).
+  ReceiptTemplate get _template =>
+      ref.read(receiptTemplateProvider).valueOrNull ?? const ReceiptTemplate();
+
+  /// Profil merchant: sumber NPWP & alamat gerai terpusat.
+  Map<String, dynamic>? _merchant;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(apiClientProvider).get('/merchants/me').then((data) {
+      if (mounted) setState(() => _merchant = data);
+    }).catchError((_) {});
+  }
+
+  String get _merchantNpwp => (_merchant?['npwp'] as String?) ?? '';
+
+  String get _merchantAddress {
+    final parts = [
+      (_merchant?['address'] as String?) ?? '',
+      if ((_merchant?['city'] as String?)?.isNotEmpty ?? false)
+        (_merchant?['city'] as String?)!,
+      if ((_merchant?['phone'] as String?)?.isNotEmpty ?? false)
+        'Telp ${_merchant?['phone']}',
+    ].where((p) => p.isNotEmpty).toList();
+    return parts.join(', ');
+  }
+
+  /// Nama gerai di header: dari template, fallback ke nama outlet.
+  String get _headerName {
+    final t = _template;
+    if (t.header1.isNotEmpty) return t.header1;
+    return widget.outletName ?? '';
+  }
+
+  Future<void> _print({required bool kitchenOnly}) async {
+    setState(() => _busy = true);
+    try {
+      final printers = await ref.read(databaseProvider).allPrinters();
+      if (printers.isEmpty) {
+        if (!mounted) return;
+        await showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Printer belum tersedia'),
+            content: const Text(
+              'Belum ada printer terdaftar. Tambahkan printer Bluetooth atau LAN '
+              'di Pengaturan → Printer terlebih dahulu.',
+            ),
+            actions: [
+              FilledButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Mengerti'),
+              ),
+            ],
+          ),
+        );
+        return;
+      }
+
+      final printer = printers.firstWhere((p) => p.isDefault, orElse: () => printers.first);
+      final text = _buildText(kitchenOnly: kitchenOnly);
+
+      if (printer.type == 'bluetooth') {
+        // Android 12+ wajib izin runtime sebelum koneksi BLE.
+        final statuses = await [
+          Permission.bluetoothScan,
+          Permission.bluetoothConnect,
+        ].request();
+        final denied = statuses.values.any((s) => s.isDenied || s.isPermanentlyDenied);
+        if (denied) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Izin Bluetooth ditolak. Aktifkan di Pengaturan aplikasi.'),
+            ),
+          );
+          return;
+        }
+        await _printBluetooth(printer, text);
+      } else {
+        await _printLan(printer, text);
+      }
+
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (context) => PrintSuccessDialog(
+          printerName: printer.name,
+          orderNo: widget.orderNo,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal mencetak: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Cetak via printer LAN: koneksi TCP mentah ke host:port (umumnya 9100).
+  Future<void> _printLan(LocalPrinter printer, String text) async {
+    final socket = await Socket.connect(
+      printer.address,
+      printer.port,
+      timeout: const Duration(seconds: 5),
+    );
+    socket.add([0x1B, 0x40, 0x1B, 0x61, 0x01, ...text.codeUnits, 0x0A, 0x0A, 0x0A, 0x1D, 0x56, 0x00]);
+    await socket.flush();
+    await socket.close();
+    socket.destroy();
+  }
+
+  /// Cetak via printer Bluetooth (BLE): kirim perintah ESC/POS per chunk.
+  Future<void> _printBluetooth(LocalPrinter printer, String text) async {
+    final device = BluetoothDevice.fromId(printer.address);
+    await device.connect(timeout: const Duration(seconds: 10));
+    try {
+      final services = await device.discoverServices();
+      BluetoothCharacteristic? writeChar;
+      for (final service in services) {
+        for (final characteristic in service.characteristics) {
+          final canWrite =
+              characteristic.properties.write || characteristic.properties.writeWithoutResponse;
+          if (canWrite) {
+            writeChar = characteristic;
+            break;
+          }
+        }
+        if (writeChar != null) break;
+      }
+      if (writeChar == null) {
+        throw 'Karakteristik write tidak ditemukan di ${printer.name}. '
+            'Pastikan printer dalam mode terbuka (pairing selesai).';
+      }
+
+      final payload = <int>[
+        0x1B, 0x40, 0x1B, 0x61, 0x01, ...text.codeUnits, 0x0A, 0x0A, 0x0A, 0x1D, 0x56, 0x00,
+      ];
+      // BLE MTU biasanya 20-512 — kirim bertahap agar tidak terpotong.
+      for (var i = 0; i < payload.length; i += 180) {
+        final end = (i + 180).clamp(0, payload.length);
+        await writeChar.write(payload.sublist(i, end), withoutResponse: false);
+      }
+    } finally {
+      await device.disconnect();
+    }
+  }
+
+  String _buildText({required bool kitchenOnly}) {
+    final t = ref.read(receiptTemplateProvider).valueOrNull ?? const ReceiptTemplate();
+    final storeName = (t.header1.isNotEmpty)
+        ? t.header1
+        : (widget.outletName ?? 'SANADIQ POS');
+
+    final buffer = StringBuffer();
+    if (kitchenOnly) {
+      buffer
+        ..writeln('TIKET DAPUR')
+        ..writeln('--------------------------------');
+    } else {
+      // Header dari template struk (nama gerai, slogan, alamat & kontak).
+      buffer
+        ..writeln(storeName)
+        ..writeln('--------------------------------');
+    }
+    buffer
+      ..writeln('No: ${widget.orderNo}')
+      ..writeln('Antrean: ${widget.queueNumber ?? '-'}')
+      ..writeln('--------------------------------');
+    for (final item in widget.items) {
+      buffer.writeln('${item['qty']}x ${item['nama_product']}');
+      final note = item['keterangan'] as String?;
+      if (note != null && note.isNotEmpty) buffer.writeln('  - $note');
+      if (!kitchenOnly) {
+        buffer.writeln('   ${_currency.format((item['total_details'] as num?)?.toDouble() ?? 0)}');
+      }
+    }
+    buffer.writeln('--------------------------------');
+    if (!kitchenOnly) {
+      buffer
+        ..writeln('TOTAL  ${_currency.format(widget.total)}')
+        ..writeln('--------------------------------');
+      // Informasi gerai di bawah total (alamat, NPWP bila diaktifkan),
+      // lalu pesan penutup dari template. Alamat fallback dari profil
+      // merchant; NPWP selalu dari profil merchant (terpusat).
+      if (t.header2.isNotEmpty) buffer.writeln(t.header2);
+      if (t.address.isNotEmpty) {
+        buffer.writeln(t.address);
+      } else if (_merchantAddress.isNotEmpty) {
+        buffer.writeln(_merchantAddress);
+      }
+      if (t.showNpwp && _merchantNpwp.isNotEmpty) {
+        buffer.writeln('NPWP: $_merchantNpwp');
+      }
+      if (t.footerMessage.isNotEmpty) buffer.writeln(t.footerMessage);
+    }
+    return buffer.toString();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Pratinjau Cetak')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'NO. STRUK: ${widget.orderNo}',
+                  style: const TextStyle(fontSize: 9.5, fontFamily: 'monospace'),
+                ),
+                if (widget.queueNumber != null)
+                  Text(
+                    'ANTREAN: ${widget.queueNumber}',
+                    style: const TextStyle(fontSize: 9.5, fontFamily: 'monospace'),
+                  ),
+                const SizedBox(height: 6),
+                // Header dari template (sama seperti yang dicetak).
+                if (_headerName.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: Text(
+                      _headerName,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontFamily: 'monospace',
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                if (_template.header2.isNotEmpty)
+                  Text(
+                    _template.header2,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 9, fontFamily: 'monospace'),
+                  ),
+                if (_template.address.isNotEmpty || _merchantAddress.isNotEmpty)
+                  Text(
+                    _template.address.isNotEmpty ? _template.address : _merchantAddress,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 8.5,
+                      fontFamily: 'monospace',
+                      color: AppColors.slate,
+                    ),
+                  ),
+                const SizedBox(height: 6),
+                Text(
+                  '--------------------------------',
+                  style: TextStyle(
+                    fontSize: 9,
+                    fontFamily: 'monospace',
+                    color: AppColors.border,
+                  ),
+                ),
+                for (final item in widget.items)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${item['qty']}x ${item['nama_product']}',
+                                style: const TextStyle(fontSize: 10, fontFamily: 'monospace'),
+                              ),
+                            ),
+                            Text(
+                              _currency.format(
+                                (item['total_details'] as num?)?.toDouble() ?? 0,
+                              ),
+                              style: const TextStyle(fontSize: 10, fontFamily: 'monospace'),
+                            ),
+                          ],
+                        ),
+                        if ((item['keterangan'] as String?)?.isNotEmpty ?? false)
+                          Text(
+                            '- ${item['keterangan']}',
+                            style: const TextStyle(
+                              fontSize: 9,
+                              fontFamily: 'monospace',
+                              color: AppColors.slate,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                const SizedBox(height: 6),
+                Text(
+                  '--------------------------------',
+                  style: TextStyle(
+                    fontSize: 9,
+                    fontFamily: 'monospace',
+                    color: AppColors.border,
+                  ),
+                ),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'TOTAL',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontFamily: 'monospace',
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      _currency.format(widget.total),
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontFamily: 'monospace',
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+                if (_template.footerMessage.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      _template.footerMessage,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 9, fontFamily: 'monospace'),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: _busy ? null : () => _print(kitchenOnly: false),
+            icon: _busy
+                ? const SizedBox(
+                    height: 16,
+                    width: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.midnight),
+                  )
+                : const Icon(Icons.print),
+            label: Text(_busy ? 'Mencetak…' : 'Cetak Sekarang'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: _busy ? null : () => _print(kitchenOnly: true),
+            icon: const Icon(Icons.restaurant_menu, size: 17),
+            label: const Text('Tiket Dapur Saja', style: TextStyle(fontSize: 12)),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: _busy
+                ? null
+                : () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Perintah feed kertas dikirim.')),
+                    );
+                    _print(kitchenOnly: false);
+                  },
+            icon: const Icon(Icons.arrow_downward, size: 17),
+            label: const Text('Tes Feed Kertas', style: TextStyle(fontSize: 12)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Dialog notifikasi sukses cetak.
+class PrintSuccessDialog extends StatelessWidget {
+  const PrintSuccessDialog({super.key, required this.printerName, required this.orderNo});
+
+  final String printerName;
+  final String orderNo;
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      icon: Container(
+        height: 52,
+        width: 52,
+        decoration: BoxDecoration(
+          color: AppColors.mint.withValues(alpha: 0.15),
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(Icons.check_circle, color: AppColors.mintDark, size: 30),
+      ),
+      title: const Text(
+        'Struk Berhasil Dicetak',
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            orderNo,
+            style: const TextStyle(
+              fontSize: 12,
+              fontFamily: 'monospace',
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Dikirim ke $printerName',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 11, color: AppColors.slate),
+          ),
+        ],
+      ),
+      actions: [
+        FilledButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Selesai'),
+        ),
+      ],
+    );
+  }
+}

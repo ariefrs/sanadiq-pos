@@ -1,0 +1,83 @@
+name: sanadiq_pos
+description: "Sanadiq POS — POS SaaS offline-first (tap-to-order & tap-to-pay)."
+publish_to: 'none'
+version: 0.1.0+14
+
+environment:
+  sdk: ^3.13.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # State management
+  flutter_riverpod: ^2.6.1
+
+  # Networking
+  dio: ^5.7.0
+
+  # Local database (offline-first)
+  drift: ^2.22.1
+  sqlite3_flutter_libs: ^0.5.28
+  path_provider: ^2.1.5
+  path: ^1.9.0
+
+  # Secure storage (JWT, refresh token, feature license)
+  flutter_secure_storage: ^9.2.2
+
+  # Connectivity + background sync
+  connectivity_plus: ^6.1.0
+
+  # Routing
+  go_router: ^14.6.2
+
+  # Utils
+  intl: ^0.20.1
+  uuid: ^4.5.1
+
+  # Settings: versi terpasang, buka tautan unduhan, printer Bluetooth
+  package_info_plus: ^8.1.2
+  url_launcher: ^6.3.1
+  flutter_blue_plus: ^1.35.3
+  permission_handler: ^11.3.1
+
+  # Top-up: unggah bukti transfer
+  image_picker: ^1.1.2
+  flutter_image_compress: ^2.3.0
+
+  # Ekspor laporan: buka file hasil unduhan
+  open_filex: ^4.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.22.1
+  build_runner: ^2.4.13
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/sanadiq_icon.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/images/sanadiq_icon.png"
+  web:
+    generate: true
+    image_path: "assets/images/sanadiq_icon.png"
+    background_color: "#FFFFFF"
+    theme_color: "#0B1749"
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Plus Jakarta Sans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans.ttf
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
+  assets:
+    - assets/images/sanadiq_logo.png
+    - assets/images/sanadiq_icon.png

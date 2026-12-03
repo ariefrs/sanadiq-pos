@@ -1,0 +1,119 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+
+import '../config/app_config.dart';
+import '../storage/secure_store.dart';
+import 'api_exception.dart';
+
+/// Dio client dengan interceptor JWT + auto-refresh satu kali.
+class ApiClient {
+  ApiClient({required SecureStore store, Dio? dio})
+      : _store = store,
+        _dio = dio ??
+            Dio(
+              BaseOptions(
+                baseUrl: AppConfig.apiBaseUrl,
+                connectTimeout: AppConfig.connectTimeout,
+                receiveTimeout: AppConfig.receiveTimeout,
+                headers: {'content-type': 'application/json'},
+              ),
+            ) {
+    _dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          final token = await _store.accessToken;
+          if (token != null && token.isNotEmpty) {
+            options.headers['authorization'] = 'Bearer $token';
+          }
+          handler.next(options);
+        },
+        onError: (error, handler) async {
+          final status = error.response?.statusCode;
+          final isAuthCall = error.requestOptions.path.contains('/auth/');
+
+          if (status == 401 && !isAuthCall && error.requestOptions.extra['retried'] != true) {
+            final refreshed = await _tryRefresh();
+            if (refreshed) {
+              final token = await _store.accessToken;
+              final opts = error.requestOptions
+                ..headers['authorization'] = 'Bearer $token'
+                ..extra['retried'] = true;
+              try {
+                final response = await _dio.fetch<dynamic>(opts);
+                return handler.resolve(response);
+              } catch (_) {
+                // jatuh ke error asli
+              }
+            }
+          }
+          handler.next(error);
+        },
+      ),
+    );
+  }
+
+  final Dio _dio;
+  final SecureStore _store;
+
+  Dio get raw => _dio;
+
+  Future<bool> _tryRefresh() async {
+    final refresh = await _store.refreshToken;
+    if (refresh == null || refresh.isEmpty) return false;
+
+    try {
+      final response = await Dio(BaseOptions(baseUrl: AppConfig.apiBaseUrl)).post<Map<String, dynamic>>(
+        '/auth/refresh',
+        data: {'refresh_token': refresh},
+      );
+      final data = response.data;
+      if (data == null) return false;
+      await _store.updateTokens(
+        accessToken: data['access_token'] as String,
+        refreshToken: data['refresh_token'] as String,
+      );
+      return true;
+    } catch (e) {
+      debugPrint('Refresh token gagal: $e');
+      return false;
+    }
+  }
+
+  Future<T> _guard<T>(Future<T> Function() run) async {
+    try {
+      return await run();
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> get(String path, {Map<String, dynamic>? query}) {
+    return _guard(() async {
+      final res = await _dio.get<Map<String, dynamic>>(path, queryParameters: query);
+      return res.data ?? <String, dynamic>{};
+    });
+  }
+
+  Future<Map<String, dynamic>> post(String path, {Object? data}) {
+    return _guard(() async {
+      // Kirim objek kosong bila tidak ada payload: sebagian server menolak
+      // `content-type: application/json` dengan body kosong.
+      final res = await _dio.post<Map<String, dynamic>>(path, data: data ?? const <String, dynamic>{});
+      return res.data ?? <String, dynamic>{};
+    });
+  }
+
+  Future<Map<String, dynamic>> patch(String path, {Object? data}) {
+    return _guard(() async {
+      final res = await _dio.patch<Map<String, dynamic>>(path, data: data);
+      return res.data ?? <String, dynamic>{};
+    });
+  }
+
+  Future<Map<String, dynamic>> delete(String path) {
+    return _guard(() async {
+      final res = await _dio.delete<Map<String, dynamic>>(path);
+      return res.data ?? <String, dynamic>{};
+    });
+  }
+}
