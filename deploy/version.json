@@ -1,11 +1,12 @@
 {
-  "versionName": "1.0.5",
-  "versionCode": 20,
+  "versionName": "1.0.6",
+  "versionCode": 21,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
   "size": 67064319,
-  "sha256": "5aade4c39aaf466132e3616cf5a4bc77ee493ad955b7f8676ad0f6cf58ed412d",
+  "sha256": "a383c0ac5d8657877b0bedf72ea62fc14e9f0232e569dfdf1a307a8947c25229",
   "changelog": [
+    "Perbaiki login macet di loading (parsing respons login)",
     "Perbaiki icon launcher (huruf S tidak terpotong)",
     "Perbarui tagline menjadi Solusi Niaga & Qasir",
     "Ganti nama aplikasi menjadi SNDQ (sebelumnya Sanadiq POS)",

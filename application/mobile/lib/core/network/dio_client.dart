@@ -68,9 +68,11 @@ class ApiClient {
       );
       final data = response.data;
       if (data == null) return false;
+      final tokens = (data['data'] as Map<String, dynamic>?)?['tokens'] as Map<String, dynamic>?;
+      if (tokens == null) return false;
       await _store.updateTokens(
-        accessToken: data['access_token'] as String,
-        refreshToken: data['refresh_token'] as String,
+        accessToken: (tokens['access_token'] as String?) ?? '',
+        refreshToken: (tokens['refresh_token'] as String?) ?? '',
       );
       return true;
     } catch (e) {

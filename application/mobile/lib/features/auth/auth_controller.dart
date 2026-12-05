@@ -76,14 +76,16 @@ class AuthController extends StateNotifier<AuthState> {
 
     try {
       final me = await _api.get('/auth/me');
-      state = state.copyWith(user: me);
+      final meUser = (me['data'] as Map<String, dynamic>?)?['user'] as Map<String, dynamic>? ?? const <String, dynamic>{};
+      final merged = <String, dynamic>{...?user, ...meUser};
+      state = state.copyWith(user: merged);
       await _store.saveSession(
         accessToken: token,
         refreshToken: (await _store.refreshToken) ?? '',
-        merchantCode: (me['merchant_code'] as String?) ?? '',
+        merchantCode: (meUser['merchant_code'] as String?) ?? (await _store.merchantCode) ?? '',
         outletCode: (await _store.outletCode) ?? '',
         deviceCode: (await _store.deviceCode) ?? 'D1',
-        userJson: jsonEncode(me),
+        userJson: jsonEncode(merged),
       );
       _sync.start();
     } on ApiException catch (e) {
@@ -105,6 +107,10 @@ class AuthController extends StateNotifier<AuthState> {
       return true;
     } on ApiException catch (e) {
       state = state.copyWith(loading: false, error: e.message);
+      return false;
+    } catch (_) {
+      // Pertahankan tombol tidak macet pada error tak terduga (mis. parsing respons).
+      state = state.copyWith(loading: false, error: 'Terjadi kesalahan tak terduga. Coba lagi.');
       return false;
     }
   }
@@ -141,6 +147,10 @@ class AuthController extends StateNotifier<AuthState> {
     } on ApiException catch (e) {
       state = state.copyWith(loading: false, error: e.message);
       return false;
+    } catch (_) {
+      // Pertahankan tombol tidak macet pada error tak terduga (mis. parsing respons).
+      state = state.copyWith(loading: false, error: 'Terjadi kesalahan tak terduga. Coba lagi.');
+      return false;
     }
   }
 
@@ -158,15 +168,32 @@ class AuthController extends StateNotifier<AuthState> {
   Future<void> refreshBilling() async {
     try {
       final me = await _api.get('/auth/me');
-      state = state.copyWith(user: me);
+      final meUser = (me['data'] as Map<String, dynamic>?)?['user'] as Map<String, dynamic>?;
+      if (meUser != null && meUser.isNotEmpty) {
+        state = state.copyWith(user: {...?state.user, ...meUser});
+      }
     } catch (_) {
       // offline: pertahankan data terakhir
     }
   }
 
   Future<void> _persistSession(Map<String, dynamic> res) async {
-    final user = res['user'] as Map<String, dynamic>? ?? const {};
-    final merchant = res['merchant'] as Map<String, dynamic>? ?? const {};
+    // Backend membungkus hasil di `data` (envelope `{status, message, data}`):
+    //   data.user, data.merchant, data.tokens.{access_token, refresh_token}.
+    final body = res['data'] as Map<String, dynamic>? ?? const {};
+    final user = body['user'] as Map<String, dynamic>? ?? const {};
+    final merchant = body['merchant'] as Map<String, dynamic>? ?? const {};
+    final tokens = body['tokens'] as Map<String, dynamic>? ?? const {};
+    final accessToken = (tokens['access_token'] as String?) ?? '';
+    final refreshToken = (tokens['refresh_token'] as String?) ?? '';
+
+    if (accessToken.isEmpty) {
+      throw ApiException(
+        statusCode: 500,
+        code: 'AUTH_ERROR',
+        message: 'Respons login tidak valid.',
+      );
+    }
 
     // Ambil outlet & device default dari server.
     String outletCode = '';
@@ -188,8 +215,8 @@ class AuthController extends StateNotifier<AuthState> {
     }
 
     await _store.saveSession(
-      accessToken: res['access_token'] as String,
-      refreshToken: res['refresh_token'] as String,
+      accessToken: accessToken,
+      refreshToken: refreshToken,
       merchantCode: (merchant['code'] as String?) ?? (user['merchant_code'] as String?) ?? '',
       outletCode: outletCode,
       deviceCode: deviceCode,
