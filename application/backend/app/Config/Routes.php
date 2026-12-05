@@ -30,6 +30,9 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
     $routes->post('auth/forgot-password', 'Api\V1\AuthController::forgotPassword', ['filter' => 'throttle']);
     $routes->post('auth/reset-password', 'Api\V1\AuthController::resetPassword', ['filter' => 'throttle']);
 
+    // Katalog publik (onboarding) — tanpa JWT.
+    $routes->get('public/catalog', 'Api\V1\PublicController::catalog', ['filter' => 'throttle']);
+
     // Dilindungi JWT.
     $routes->group('', ['filter' => 'jwt'], static function (RouteCollection $routes): void {
         $routes->get('auth/me', 'Api\V1\AuthController::me');
