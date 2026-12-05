@@ -21,13 +21,18 @@ class ReportController extends ApiController
 
     public function sales()
     {
-        $from = (string) ($this->request->getGet('from') ?? date('Y-m-d', strtotime('-30 days')));
-        $to = (string) ($this->request->getGet('to') ?? date('Y-m-d'));
+        $from = (string) ($this->request->getGet('from') ?? '');
+        $to   = (string) ($this->request->getGet('to') ?? '');
 
-        return $this->respond(
-            $this->service->salesSummary((int) CurrentUser::merchantId(), $from, $to),
-            'Ringkasan penjualan.'
-        );
+        $summary = $this->service->salesSummary((int) CurrentUser::merchantId(), $from, $to);
+
+        return $this->respondRaw([
+            'summary' => [
+                'order_count' => $summary['total_orders'],
+                'gross_sales' => $summary['revenue'],
+                'items_sold'  => $summary['items_sold'],
+            ],
+        ], 'Ringkasan penjualan.');
     }
 
     public function tokenLogs()

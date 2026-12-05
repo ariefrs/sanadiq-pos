@@ -58,8 +58,32 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
 
         // Pengaturan fitur modular
         $routes->get('settings', 'Api\V1\SettingsController::index');
+        $routes->get('settings/catalog', 'Api\V1\SettingsController::catalog');
         $routes->post('settings/(:num)/activate', 'Api\V1\SettingsController::activate/$1');
         $routes->post('settings/(:num)/deactivate', 'Api\V1\SettingsController::deactivate/$1');
+        $routes->post('settings/(:segment)/activate', 'Api\V1\SettingsController::activateKey/$1');
+        $routes->post('settings/(:segment)/deactivate', 'Api\V1\SettingsController::deactivateKey/$1');
+
+        // Dashboard merchant
+        $routes->get('dashboard', 'Api\V1\DashboardController::index');
+
+        // Penjualan: daftar riwayat, detail, void
+        $routes->get('orders', 'Api\V1\OrderController::index');
+        $routes->get('orders/(:num)', 'Api\V1\OrderController::show/$1');
+        $routes->post('orders/(:num)/void', 'Api\V1\OrderController::voidOrder/$1');
+
+        // Profil merchant, billing (saldo token), log mutasi
+        $routes->get('merchants/me', 'Api\V1\MerchantController::me');
+        $routes->get('merchants/me/billing', 'Api\V1\MerchantController::billing');
+        $routes->get('merchants/me/logs', 'Api\V1\MerchantController::logs');
+
+        // Statistik & log token (halaman Statistik / Log Mutasi)
+        $routes->get('tokens/stats', 'Api\V1\TokenController::stats');
+        $routes->get('tokens/logs', 'Api\V1\TokenController::logs');
+
+        // Outlet & perangkat (bootstrap sesi mobile)
+        $routes->get('outlets', 'Api\V1\OutletController::index');
+        $routes->get('devices', 'Api\V1\OutletController::devices');
 
         // Top-up token
         $routes->get('topup/packages', 'Api\V1\TopupController::packages');

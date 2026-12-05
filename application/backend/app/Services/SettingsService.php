@@ -48,6 +48,48 @@ class SettingsService
     }
 
     /**
+     * Katalog fitur untuk mobile (Dashboard/Token) — mengembalikan `is_enabled`
+     * (status aktivasi merchant, 0/1) dan `fee_per_order` yang bermakna.
+     */
+    public function catalog(int $merchantId): array
+    {
+        $rows = $this->db->table('tbl_settings s')
+            ->select('s.id, s.feature_key, s.name, s.cost, s.description, '
+                . 'COALESCE(ms.value, 0) AS is_enabled, '
+                . 'COALESCE(NULLIF(ms.fee_per_order, 0), s.cost) AS fee_per_order', false)
+            ->join('tbl_merchant_settings ms', 'ms.setting_id = s.id AND ms.merchant_id = ' . $merchantId, 'left')
+            ->orderBy('s.id', 'ASC')
+            ->get()
+            ->getResultArray();
+
+        foreach ($rows as &$row) {
+            $row['is_enabled']    = (int) $row['is_enabled'];
+            $row['fee_per_order'] = (int) $row['fee_per_order'];
+            $row['cost']          = (int) $row['cost'];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Resolusi `feature_key` (atau id numerik) menjadi setting_id.
+     */
+    public function settingIdByKey(string $key): ?int
+    {
+        $builder = $this->db->table('tbl_settings')->select('id');
+
+        if (ctype_digit($key)) {
+            $builder->where('id', (int) $key);
+        } else {
+            $builder->where('feature_key', $key);
+        }
+
+        $row = $builder->get()->getRowArray();
+
+        return $row !== null ? (int) $row['id'] : null;
+    }
+
+    /**
      * Daftar setting master statis (di-cache file, jarang berubah).
      */
     public function masterSettings(): array

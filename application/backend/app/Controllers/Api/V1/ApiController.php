@@ -30,6 +30,21 @@ abstract class ApiController extends BaseController
     }
 
     /**
+     * Respons "objek tunggal / agregat" — field data diletakkan di level atas
+     * body (bukan di dalam `data`). Dipakai endpoint yang dikonsumsi mobile
+     * sebagai objek langsung (dashboard, billing, detail order, statistik token,
+     * ringkasan penjualan, profil merchant).
+     *
+     * @param array<string, mixed> $payload
+     */
+    protected function respondRaw(array $payload, string $message = 'OK', int $code = 200): ResponseInterface
+    {
+        return $this->response
+            ->setStatusCode($code)
+            ->setJSON(array_merge(['status' => 'success', 'message' => $message], $payload));
+    }
+
+    /**
      * Respons gagal/error (4xx/5xx).
      */
     protected function fail(string $message, int $code = 400): ResponseInterface

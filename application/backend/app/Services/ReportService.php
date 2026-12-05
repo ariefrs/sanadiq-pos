@@ -25,12 +25,18 @@ class ReportService
      */
     public function salesSummary(int $merchantId, string $from, string $to): array
     {
+        [$start, $end] = DateRange::normalize(
+            $from !== '' ? $from : null,
+            $to !== '' ? $to : null,
+            30
+        );
+
         $row = $this->db->table('tbl_orders')
             ->select('COUNT(*) AS total_orders, COALESCE(SUM(total), 0) AS revenue, COALESCE(SUM(jumlah_item), 0) AS items_sold')
             ->where('merchant_id', $merchantId)
             ->where('status', 2)
-            ->where('tgl_order >=', $from . ' 00:00:00')
-            ->where('tgl_order <=', $to . ' 23:59:59')
+            ->where('tgl_order >=', $start)
+            ->where('tgl_order <=', $end)
             ->get()
             ->getRowArray();
 
