@@ -97,7 +97,9 @@ class CatalogService
             $builder->where('category_id', $categoryId);
         }
 
-        return $builder->orderBy('nama_product', 'ASC')->findAll();
+        $rows = $builder->orderBy('nama_product', 'ASC')->findAll();
+
+        return array_map(fn ($r) => $this->castNumeric($r, ['harga', 'stok_saat_ini', 'min_stok']), $rows);
     }
 
     public function getProduct(int $merchantId, int $productId): ?array
@@ -108,7 +110,7 @@ class CatalogService
             ->where('deleted_at', null)
             ->first();
 
-        return is_array($row) ? $row : null;
+        return is_array($row) ? $this->castNumeric($row, ['harga', 'stok_saat_ini', 'min_stok']) : null;
     }
 
     public function createProduct(int $merchantId, int $userId, array $data): array
@@ -194,7 +196,9 @@ class CatalogService
             $builder->where('category_id', $categoryId);
         }
 
-        return $builder->orderBy('nama_item', 'ASC')->findAll();
+        $rows = $builder->orderBy('nama_item', 'ASC')->findAll();
+
+        return array_map(fn ($r) => $this->castNumeric($r, ['stok_saat_ini', 'min_stok', 'harga']), $rows);
     }
 
     public function createInventory(int $merchantId, int $userId, array $data): array
@@ -216,7 +220,7 @@ class CatalogService
             'created_by'    => $userId,
         ]);
 
-        return $this->inventoryModel->find((int) $inventoryId) ?? [];
+        return $this->castNumeric($this->inventoryModel->find((int) $inventoryId) ?? [], ['stok_saat_ini', 'min_stok', 'harga']);
     }
 
     // ---------------------------------------------------------------------
@@ -225,7 +229,7 @@ class CatalogService
 
     public function listRecipes(int $merchantId, int $productId): array
     {
-        return $this->db->table('tbl_product_recipes r')
+        $rows = $this->db->table('tbl_product_recipes r')
             ->select('r.id, r.inventory_id, r.qty_usage, r.satuan, r.harga, i.nama_item, i.sku')
             ->join('tbl_inventories i', 'i.id = r.inventory_id', 'left')
             ->where('r.merchant_id', $merchantId)
@@ -233,6 +237,8 @@ class CatalogService
             ->where('r.deleted_at', null)
             ->get()
             ->getResultArray();
+
+        return array_map(fn ($r) => $this->castNumeric($r, ['qty_usage', 'harga']), $rows);
     }
 
     /**
@@ -284,6 +290,25 @@ class CatalogService
     // ---------------------------------------------------------------------
     // Helper
     // ---------------------------------------------------------------------
+
+    /**
+     * Normalisasi kolom kolom DECIMAL (MySQL mengembalikan sebagai string)
+     * menjadi float, agar konsumen (Dart) bisa `as num` tanpa error tipe.
+     *
+     * @param array<string, mixed> $row
+     * @param array<int, string>   $fields
+     * @return array<string, mixed>
+     */
+    private function castNumeric(array $row, array $fields): array
+    {
+        foreach ($fields as $field) {
+            if (array_key_exists($field, $row) && $row[$field] !== null && $row[$field] !== '') {
+                $row[$field] = (float) $row[$field];
+            }
+        }
+
+        return $row;
+    }
 
     private function merchantCode(int $merchantId): string
     {

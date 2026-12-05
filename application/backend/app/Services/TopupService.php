@@ -38,6 +38,8 @@ class TopupService
             ->get()
             ->getResultArray();
 
+        $rows = array_map(fn ($r) => $this->castNumeric($r, ['price', 'price_before']), $rows);
+
         cache()->save('topup_packages', $rows, (int) env('CACHE_MASTER_TTL', 21600));
 
         return $rows;
@@ -208,20 +210,24 @@ class TopupService
             throw $e;
         }
 
+        $invoice = $this->db->table('tbl_topup_invoices')->where('id', $invoiceId)->get()->getRowArray();
+
         return [
             'status'        => 'verified',
-            'invoice'       => $this->db->table('tbl_topup_invoices')->where('id', $invoiceId)->get()->getRowArray(),
+            'invoice'       => is_array($invoice) ? $this->castNumeric($invoice, ['amount_paid', 'transfer_total']) : null,
             'token_balance' => $balanceAfter,
         ];
     }
 
     public function listInvoices(int $merchantId): array
     {
-        return $this->db->table('tbl_topup_invoices')
+        $rows = $this->db->table('tbl_topup_invoices')
             ->where('merchant_id', $merchantId)
             ->orderBy('id', 'DESC')
             ->get()
             ->getResultArray();
+
+        return array_map(fn ($r) => $this->castNumeric($r, ['amount_paid', 'transfer_total']), $rows);
     }
 
     /**
@@ -277,7 +283,26 @@ class TopupService
             ->get()
             ->getRowArray();
 
-        return is_array($row) ? $row : null;
+        return is_array($row) ? $this->castNumeric($row, ['amount_paid', 'transfer_total']) : null;
+    }
+
+    /**
+     * Normalisasi kolom DECIMAL (MySQL mengembalikan sebagai string) menjadi
+     * float agar konsumen Dart bisa `as num` tanpa error tipe.
+     *
+     * @param array<string, mixed> $row
+     * @param array<int, string>   $fields
+     * @return array<string, mixed>
+     */
+    private function castNumeric(array $row, array $fields): array
+    {
+        foreach ($fields as $field) {
+            if (array_key_exists($field, $row) && $row[$field] !== null && $row[$field] !== '') {
+                $row[$field] = (float) $row[$field];
+            }
+        }
+
+        return $row;
     }
 
     /**
