@@ -143,8 +143,8 @@ declare(strict_types=1);
     box-shadow: 0 1px 2px rgba(11, 23, 73, 0.04);
   }
   .card p { font-size: 15px; color: var(--text-secondary); max-width: 70ch; }
-  .card a { color: var(--crimson); font-weight: 600; text-decoration: none; }
-  .card a:hover { text-decoration: underline; }
+  .card a:not(.btn) { color: var(--crimson); font-weight: 600; text-decoration: none; }
+  .card a:not(.btn):hover { text-decoration: underline; }
 
   details.faq {
     background: var(--surface);
