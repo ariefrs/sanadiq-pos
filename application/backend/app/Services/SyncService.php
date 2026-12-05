@@ -99,7 +99,7 @@ class SyncService
                         $newSuccessfulOrderIds[] = $orderId;
                     }
 
-                    foreach (($order['items'] ?? []) as $item) {
+                    foreach (($order['details'] ?? $order['items'] ?? []) as $item) {
                         $detailRows[] = $this->buildDetailRow($orderId, $item);
                     }
                 }
