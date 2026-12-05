@@ -26,7 +26,7 @@ Seluruh entitas transaksional dan dokumen wajib menggunakan **Merchant Code (4 K
 - **Merchant Code (`tbl_merchants.code`):** 4 huruf kapital (Contoh: `KPKN` untuk Kopi Kenangan).
 - **Order / Struk POS (`tbl_orders.order_no`):** `{MC}-ORD-{YYMMDD}-{OUT_2}-{DEV_2}-{SEQ_4}` (Contoh: `KPKN-ORD-261203-01-D1-0042`).
 - **Offline UUID (`tbl_orders.client_uuid`):** `{MC}-{OUT_2}-{UUID_V4}` (Contoh: `KPKN-01-550e8400-e29b-41d4-a716-446655440000`).
-- **Top-Up Token Invoice (`tbl_topup_invoices.order_id`):** `SNQ-{MC}-TOP-{YYMMDD}-{RAND_4}` (Contoh: `SNQ-KPKN-TOP-261203-8F2A`).
+- **Top-Up Token Invoice (`tbl_topup_invoices.order_id`):** `SNDQ-{MC}-TOP-{YYMMDD}-{RAND_4}` (Contoh: `SNDQ-KPKN-TOP-261203-8F2A`).
 - **Product SKU (`tbl_products.sku`):** `{MC}-PRD-{CAT_3}-{SEQ_4}` (Contoh: `KPKN-PRD-COF-0015`).
 - **Inventory SKU (`tbl_inventories.sku`):** `{MC}-INV-{CAT_3}-{SEQ_4}` (Contoh: `KPKN-INV-SAU-0008`).
 

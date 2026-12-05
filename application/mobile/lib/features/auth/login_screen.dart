@@ -52,6 +52,62 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  Future<void> _showForgotPassword() async {
+    final notifier = ref.read(authControllerProvider.notifier);
+    final emailCtrl = TextEditingController(text: _email.text.trim());
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Lupa Password'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Masukkan email akun Anda. Kami akan mengirim tautan reset password ke email tersebut.',
+              style: TextStyle(fontSize: 14),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: emailCtrl,
+              keyboardType: TextInputType.emailAddress,
+              autofocus: true,
+              decoration: const InputDecoration(labelText: 'Email'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              final email = emailCtrl.text.trim();
+              if (!email.contains('@')) return;
+              Navigator.of(ctx).pop();
+              final sent = await notifier.forgotPassword(email);
+              if (!mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    sent
+                        ? 'Jika email terdaftar, tautan reset telah dikirim. Cek kotak masuk Anda.'
+                        : 'Gagal mengirim. Periksa koneksi lalu coba lagi.',
+                  ),
+                ),
+              );
+            },
+            child: const Text('Kirim'),
+          ),
+        ],
+      ),
+    );
+
+    emailCtrl.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider);
@@ -154,7 +210,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   )
                                 : Text(_isRegister ? 'Daftar Sekarang' : 'Masuk'),
                           ),
-                          const SizedBox(height: 8),
+                          if (!_isRegister)
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton(
+                                onPressed: auth.loading ? null : _showForgotPassword,
+                                child: const Text(
+                                  'Lupa password?',
+                                  style: TextStyle(color: AppColors.cyanDark),
+                                ),
+                              ),
+                            )
+                          else
+                            const SizedBox(height: 8),
                           TextButton(
                             onPressed: () => setState(() => _isRegister = !_isRegister),
                             child: Text(

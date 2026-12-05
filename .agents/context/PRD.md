@@ -25,5 +25,5 @@
 - **Merchant Code (`tbl_merchants.code`):** 4 huruf konsonan kapital hasil ekstraksi nama merchant (contoh: `KPKN` untuk Kopi Kenangan).
 - **Order Number:** `{MC}-ORD-{YYMMDD}-{OUT_2}-{DEV_2}-{SEQ_4}` (Contoh: `KPKN-ORD-261118-01-D1-0042`).
 - **Offline Client UUID:** `{MC}-{OUT_2}-{UUID_V4}`.
-- **Top-Up Invoice:** `SNQ-{MC}-TOP-{YYMMDD}-{RAND_4}`.
+- **Top-Up Invoice:** `SNDQ-{MC}-TOP-{YYMMDD}-{RAND_4}`.
 - **Product SKU:** `{MC}-PRD-{CAT_3}-{SEQ_4}` | **Inventory SKU:** `{MC}-INV-{CAT_3}-{SEQ_4}`.

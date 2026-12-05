@@ -109,6 +109,16 @@ class AuthController extends StateNotifier<AuthState> {
     }
   }
 
+  /// Minta tautan reset password ke email pengguna.
+  Future<bool> forgotPassword(String email) async {
+    try {
+      await _api.post('/auth/forgot-password', data: {'email': email});
+      return true;
+    } on ApiException {
+      return false;
+    }
+  }
+
   Future<bool> register({
     required String merchantName,
     required String name,

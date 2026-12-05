@@ -1,76 +1,48 @@
 import 'package:flutter/material.dart';
 
-/// Logo Sanadiq POS.
+/// Logo SNDQ (emblem + wordmark).
 ///
-/// Aset logo berlatar putih solid (JPEG asli), jadi di atas permukaan gelap
-/// logo selalu ditempatkan di dalam kontainer putih bersudut membulat agar
-/// tidak tampak sebagai kotak putih yang menempel.
+/// Aset logo berupa PNG transparan dalam dua varian warna:
+///   - navy  (`sndq_mark.png`, `sndq_logo_white.png` tanpa teks…)
+///   - white (`sndq_mark_white.png`, `sndq_logo_white.png`)
+///
+/// Karena aset sudah transparan, pemilihan varian dilakukan lewat `onDark`
+/// (white untuk latar gelap, navy untuk latar terang) — tidak perlu lagi
+/// membungkus logo dalam kontainer putih.
 class BrandLogo extends StatelessWidget {
-  const BrandLogo._({
-    required this.asset,
-    required this.height,
-    this.onDark = false,
-    this.padding = EdgeInsets.zero,
-    this.radius = 16,
-  });
+  const BrandLogo._({required this.asset, required this.height});
 
-  /// Logo lengkap: ikon + wordmark "Sanadiq POS" + tagline.
-  factory BrandLogo.full({
-    double height = 132,
-    bool onDark = false,
-    EdgeInsets padding = const EdgeInsets.all(16),
-    double radius = 20,
-  }) {
+  /// Logo lengkap: emblem + wordmark "SNDQ".
+  factory BrandLogo.full({double height = 132, bool onDark = false}) {
     return BrandLogo._(
-      asset: 'assets/images/sanadiq_logo.png',
+      asset: onDark
+          ? 'assets/images/sndq_logo_white.png'
+          : 'assets/images/sndq_mark.png',
       height: height,
-      onDark: onDark,
-      padding: padding,
-      radius: radius,
     );
   }
 
-  /// Ikon saja — untuk header/app bar.
-  factory BrandLogo.mark({
-    double size = 32,
-    bool onDark = false,
-    EdgeInsets padding = const EdgeInsets.all(4),
-    double radius = 8,
-  }) {
+  /// Emblem/ikon saja — untuk header/app bar.
+  factory BrandLogo.mark({double size = 32, bool onDark = false}) {
     return BrandLogo._(
-      asset: 'assets/images/sanadiq_icon.png',
+      asset: onDark
+          ? 'assets/images/sndq_mark_white.png'
+          : 'assets/images/sndq_mark.png',
       height: size,
-      onDark: onDark,
-      padding: padding,
-      radius: radius,
     );
   }
 
   final String asset;
   final double height;
-  final bool onDark;
-  final EdgeInsets padding;
-  final double radius;
 
   @override
   Widget build(BuildContext context) {
-    final image = Image.asset(
+    return Image.asset(
       asset,
       height: height,
       fit: BoxFit.contain,
       filterQuality: FilterQuality.high,
-      semanticLabel: 'Logo Sanadiq POS',
-    );
-
-    if (!onDark) return image;
-
-    return Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(radius),
-      ),
-      child: image,
+      semanticLabel: 'Logo SNDQ',
     );
   }
 }

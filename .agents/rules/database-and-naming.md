@@ -15,7 +15,7 @@ Gunakan `{MC}` sebagai representasi 4 karakter `merchant_code`:
 - **Device Code (`tbl_devices.device_code`):** `D1`, `D2`, dst. per outlet.
 - **Order Number (`tbl_orders.order_no`):** `{MC}-ORD-{YYMMDD}-{OUT_2}-{DEV_2}-{SEQ_4}` (Contoh: `KPKN-ORD-261118-01-D1-0042`)
 - **Offline Client UUID (`tbl_orders.client_uuid`):** `{MC}-{OUT_2}-{UUID_V4}`
-- **Top-Up Invoice (`tbl_topup_invoices.order_id`):** `SNQ-{MC}-TOP-{YYMMDD}-{RAND_4}`
+- **Top-Up Invoice (`tbl_topup_invoices.order_id`):** `SNDQ-{MC}-TOP-{YYMMDD}-{RAND_4}`
 - **Product SKU (`tbl_products.sku`):** `{MC}-PRD-{CAT_3}-{SEQ_4}`
 - **Inventory SKU (`tbl_inventories.sku`):** `{MC}-INV-{CAT_3}-{SEQ_4}`
 - **Stock Transfer (`tbl_stock_transfers.transfer_no`):** `{MC}-TRF-{YYMM}-{SEQ_4}`

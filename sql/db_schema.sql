@@ -98,6 +98,35 @@ CREATE TABLE IF NOT EXISTS `tbl_users` (
     INDEX `idx_users_merchant` (`merchant_id`, `role_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+CREATE TABLE IF NOT EXISTS `tbl_password_resets` (
+    `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    `user_id` INT NOT NULL,
+    `email` VARCHAR(100) NOT NULL,
+    `token_hash` CHAR(64) NOT NULL COMMENT 'SHA-256 hex dari token mentah',
+    `expires_at` DATETIME NOT NULL,
+    `used_at` DATETIME NULL DEFAULT NULL,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY `uq_pr_token` (`token_hash`),
+    INDEX `idx_pr_user` (`user_id`, `used_at`),
+    FOREIGN KEY (`user_id`) REFERENCES `tbl_users`(`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS `tbl_mail_queue` (
+    `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    `to_email` VARCHAR(150) NOT NULL,
+    `to_name` VARCHAR(150) NULL DEFAULT NULL,
+    `subject` VARCHAR(255) NOT NULL,
+    `body` MEDIUMTEXT NOT NULL,
+    `status` VARCHAR(16) NOT NULL DEFAULT 'pending' COMMENT 'pending|sent|failed',
+    `attempts` INT NOT NULL DEFAULT 0,
+    `last_error` TEXT NULL,
+    `scheduled_at` DATETIME NOT NULL,
+    `sent_at` DATETIME NULL DEFAULT NULL,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+    INDEX `idx_queue_status` (`status`, `scheduled_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 CREATE TABLE IF NOT EXISTS `tbl_permissions` (
     `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     `feature` VARCHAR(100) NOT NULL,
@@ -184,7 +213,7 @@ CREATE TABLE IF NOT EXISTS `tbl_topup_invoices` (
     `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     `merchant_id` INT NULL DEFAULT NULL,
     `user_id` INT NOT NULL,
-    `order_id` VARCHAR(100) NOT NULL UNIQUE COMMENT 'SNQ-{MC}-TOP-{YYMMDD}-{RAND_4}',
+    `order_id` VARCHAR(100) NOT NULL UNIQUE COMMENT 'SNDQ-{MC}-TOP-{YYMMDD}-{RAND_4}',
     `amount_paid` DECIMAL(12,2) NOT NULL COMMENT 'Nominal pokok (harga paket)',
     `unique_code` SMALLINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '3 digit kode unik transfer',
     `transfer_total` DECIMAL(12,2) NOT NULL DEFAULT 0 COMMENT 'amount_paid + unique_code',
@@ -222,8 +251,9 @@ CREATE TABLE IF NOT EXISTS `tbl_topup_packages` (
     `code` VARCHAR(50) NOT NULL UNIQUE COMMENT 'STARTER, UMKM, PRO, ENTERPRISE',
     `name` VARCHAR(100) NOT NULL,
     `tokens` INT NOT NULL,
-    `price` DECIMAL(12,2) NOT NULL,
     `price_before` DECIMAL(12,2) NULL COMMENT 'Harga coret (opsional)',
+    `price` DECIMAL(12,2) NOT NULL,
+    `discount_pct` INT(3) NULL DEFAULT 0 COMMENT 'Persentase diskon (opsional)',
     `badge` VARCHAR(50) NULL COMMENT 'Paling Populer, Hemat 20%, dll',
     `is_popular` TINYINT(1) NOT NULL DEFAULT 0,
     `is_active` TINYINT(1) NOT NULL DEFAULT 1,
@@ -231,11 +261,11 @@ CREATE TABLE IF NOT EXISTS `tbl_topup_packages` (
     `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-INSERT INTO `tbl_topup_packages` (`code`, `name`, `tokens`, `price`, `price_before`, `badge`, `is_popular`, `sort_order`) VALUES
-('STARTER',    'Paket Starter',      200,  100000.00, NULL,       'Standard',              0, 1),
-('UMKM',       'UMKM Favorit',       500,  225000.00, 250000.00,  'Paling Populer',        1, 2),
-('PRO',        'Paket Pro Merchant', 1000, 400000.00, NULL,       'Hemat 20%',             0, 3),
-('ENTERPRISE', 'Paket Enterprise',   2500, 875000.00, NULL,       'Hemat 30%',             0, 4)
+INSERT INTO `tbl_topup_packages` (`code`, `name`, `tokens`, `price`, `price_before`, `discount_pct`, `badge`, `is_popular`, `sort_order`) VALUES
+('STARTER', 'Paket Starter',  20000,  100000.00, 100000.00, 0, 'Standard',  0, 1),
+('UMKM', 'UMKM Favorit', 50000, 250000.00, 250000.00, 0, 'Paling Populer',1, 2),
+('PRO','Paket Pro Merchant', 100000, 400000.00, 500000, 20, 'Hemat 20%', 0, 3),
+('ENTERPRISE', 'Paket Enterprise', 200000, 700000.00, 1000000.00, 30, 'Hemat 30%', 0, 4)
 ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `tokens` = VALUES(`tokens`), `price` = VALUES(`price`);
 
 CREATE TABLE IF NOT EXISTS `tbl_logs` (

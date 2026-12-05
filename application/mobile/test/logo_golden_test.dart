@@ -13,8 +13,9 @@ Future<void> _pumpWithImage(WidgetTester tester, Widget child) async {
   await tester.runAsync(() async {
     await tester.pumpWidget(child);
     final context = tester.element(find.byType(Scaffold));
-    await precacheImage(const AssetImage('assets/images/sanadiq_logo.png'), context);
-    await precacheImage(const AssetImage('assets/images/sanadiq_icon.png'), context);
+    await precacheImage(const AssetImage('assets/images/sndq_logo_white.png'), context);
+    await precacheImage(const AssetImage('assets/images/sndq_mark.png'), context);
+    await precacheImage(const AssetImage('assets/images/sndq_mark_white.png'), context);
     await Future<void>.delayed(const Duration(milliseconds: 200));
   });
   await tester.pumpAndSettle();

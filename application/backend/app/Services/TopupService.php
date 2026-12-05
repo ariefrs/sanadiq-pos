@@ -62,7 +62,7 @@ class TopupService
         $merchantCode = isset($merchant['code']) ? (string) $merchant['code'] : 'XXXX';
 
         $orderId = sprintf(
-            'SNQ-%s-TOP-%s-%04X',
+            'SNDQ-%s-TOP-%s-%04X',
             $merchantCode,
             date('ymd'),
             random_int(0, 0xFFFF)

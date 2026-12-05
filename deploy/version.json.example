@@ -1,0 +1,13 @@
+{
+  "versionName": "0.2.0",
+  "versionCode": 15,
+  "minVersionCode": 8,
+  "url": "https://sndq.pexita.org/apk/sndq.apk",
+  "size": 70698012,
+  "sha256": "PASTE_SHA256_HERE",
+  "changelog": [
+    "Perbaikan bug sinkronisasi offline",
+    "Tambah dukungan printer LAN"
+  ],
+  "force": false
+}

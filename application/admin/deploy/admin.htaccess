@@ -1,0 +1,30 @@
+# ======================================================================
+# SNDQ Admin — .htaccess untuk folder /admin/ (subpath sama origin)
+# Upload build/web/* ke public_html/sanadiq/admin/ dan rename file ini
+# menjadi .htaccess di folder admin/.
+# ======================================================================
+
+# MIME untuk CanvasKit (Flutter Web menggambar lewat .wasm).
+AddType application/wasm .wasm
+
+# Kompresi — main.dart.js & canvaskit.wasm menyusut ~sepertiga.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE application/javascript application/wasm application/json text/css
+</IfModule>
+
+# SPA rewrite: semua deep-link (mis. /admin/merchants) → index.html.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# Cache versi build (hash berubah tiap rilis).
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType application/wasm "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/svg+xml "access plus 1 month"
+</IfModule>

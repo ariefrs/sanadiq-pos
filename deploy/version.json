@@ -1,0 +1,15 @@
+{
+  "versionName": "1.0.2",
+  "versionCode": 17,
+  "minVersionCode": 8,
+  "url": "https://sndq.pexita.org/apk/sndq.apk",
+  "size": 67032003,
+  "sha256": "4779634d9b9632895ffb2b6696b759b94c1bf3e6398004195e85f757ace67e16",
+  "changelog": [
+    "Tambah tombol Lupa password di layar login",
+    "Perbarui ikon launcher ke logo SNDQ",
+    "Rilis produksi pertama (v1.0.0)",
+    "Mendukung pembaruan otomatis (self-update)"
+  ],
+  "force": false
+}

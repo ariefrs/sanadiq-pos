@@ -35,7 +35,7 @@ Aplikasi ini mengusung pendekatan _mobile-first_ (Android/iOS/Tablet via Flutter
 ### B. Sistem Token & Feature Gating (Pay-Per-Use)
 
 - **Manajemen Saldo Token:** Saldo kredit _merchant_ disimpan pada kolom `token_balance` di tabel `tbl_merchants`.
-- **Top-Up Token (`tbl_topup_invoices`):** Permintaan penambahan token dicatat dengan format nomor referensi **`SNQ-{MC}-TOP-{YYMMDD}-{RAND_4}`** (contoh: `SNQ-KPKN-TOP-261203-8F2A`), yang dapat diverifikasi secara manual oleh Super Admin Pexita atau melalui kanal konfirmasi resmi platform.
+- **Top-Up Token (`tbl_topup_invoices`):** Permintaan penambahan token dicatat dengan format nomor referensi **`SNDQ-{MC}-TOP-{YYMMDD}-{RAND_4}`** (contoh: `SNDQ-KPKN-TOP-261203-8F2A`), yang dapat diverifikasi secara manual oleh Super Admin Pexita atau melalui kanal konfirmasi resmi platform.
 - **Aktivasi Fitur Modular (ACID Transaction):** Saat Owner mengaktifkan modul berbayar berdasarkan tarif (`cost`) pada `tbl_settings`, backend CodeIgniter 4 mengeksekusi transaksi database atomik (`transBegin` / `FOR UPDATE`) untuk memotong `token_balance`, mengaktifkan status fitur di `tbl_merchants_settings`, dan mencatat riwayat mutasi di `tbl_logs`.
 
 ### C. Modul Transaksi Kasir (POS), Pembayaran & Offline Batch Sync

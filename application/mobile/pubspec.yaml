@@ -1,7 +1,7 @@
 name: sanadiq_pos
 description: "Sanadiq POS — POS SaaS offline-first (tap-to-order & tap-to-pay)."
 publish_to: 'none'
-version: 0.1.0+14
+version: 1.0.2+17
 
 environment:
   sdk: ^3.13.4
@@ -60,12 +60,12 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/images/sanadiq_icon.png"
+  image_path: "assets/images/sndq_icon.png"
   adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/images/sanadiq_icon.png"
+  adaptive_icon_foreground: "assets/images/sndq_fg.png"
   web:
     generate: true
-    image_path: "assets/images/sanadiq_icon.png"
+    image_path: "assets/images/sndq_icon.png"
     background_color: "#FFFFFF"
     theme_color: "#0B1749"
 
@@ -79,5 +79,6 @@ flutter:
       fonts:
         - asset: assets/fonts/Inter.ttf
   assets:
-    - assets/images/sanadiq_logo.png
-    - assets/images/sanadiq_icon.png
+    - assets/images/sndq_mark.png
+    - assets/images/sndq_mark_white.png
+    - assets/images/sndq_logo_white.png

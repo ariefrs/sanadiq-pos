@@ -11,6 +11,10 @@ import 'features/auth/login_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/shell/app_shell.dart';
 
+/// Navigator root dipakai untuk menampilkan dialog pembaruan dari mana pun,
+/// termasuk saat `_Splash` sudah berganti layar oleh resolusi auth.
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+
 class SanadiqPosApp extends ConsumerWidget {
   const SanadiqPosApp({super.key});
 
@@ -20,6 +24,7 @@ class SanadiqPosApp extends ConsumerWidget {
 
     return MaterialApp(
       title: 'Sanadiq POS',
+      navigatorKey: rootNavigatorKey,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),

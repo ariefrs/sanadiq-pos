@@ -1,0 +1,20 @@
+# SNDQ — .htaccess folder /apk/ (distribusi APK di luar Play Store)
+# Upload APK + version.json ke public_html/apk/ (atau public_html/<subfolder>/apk/)
+
+# MIME yang benar untuk APK — salah MIME membuat browser mengubah nama
+# unduhan (mis. .apk.txt) dan installer menolak berkasnya.
+AddType application/vnd.android.package-archive .apk
+
+# APK boleh di-cache (revalidate via ETag/Last-Modified) — hemat bandwidth.
+<IfModule mod_headers.c>
+  <FilesMatch "\.apk$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # version.json SELALU fresh — jangan sampai klien terpin versi lama.
+  <FilesMatch "version\.json$">
+    Header set Cache-Control "no-store, no-cache, must-revalidate"
+    Header set Content-Type "application/json"
+  </FilesMatch>
+</IfModule>
+
+Options -Indexes

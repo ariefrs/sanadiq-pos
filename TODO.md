@@ -7,6 +7,7 @@ Application ID (target): `org.pexita.sanadiq.pos`.
 Sumber kebenaran: `PRD.md`, `IMPLEMENTATION.md`, `.agents/GUIDELINE.md`, `sql/db_schema.sql`, `design/` (24 file HTML UI), skill di `.hermes/skills/`.
 
 Status temuan awal (hasil analisa):
+
 - `sql/db_schema.sql` SUDAH LENGKAP (27 tabel, dipesan sesuai dependensi FK, idempotent). MASIH VALID.
 - `application/backend/` KOSONG — perlu scaffold CI4 dari nol.
 - `application/mobile/` berisi aplikasi Flutter "EZ Tap" lengkap (workspace build berhasil) — perlu REBRAND menjadi "Sanadiq POS".
@@ -44,6 +45,7 @@ Status temuan awal (hasil analisa):
 - [x] 3.3 Master data statis (`tbl_settings`) pakai file cache CI4 (`masterSettings()`).
 
 Tambahan lintas-fase (sesuai `.agents/rules/backend-ci4.md`):
+
 - [x] `declare(strict_types=1)` pada seluruh class backend.
 - [x] Validasi input via CodeIgniter Validation Rules (`$this->validate()`).
 - [x] `ThrottleFilter` (rate limit) pada `/auth/*`.
@@ -58,7 +60,7 @@ Tambahan lintas-fase (sesuai `.agents/rules/backend-ci4.md`):
 
 ## Fase 5 — Top-Up & Reporting
 
-- [x] 5.1 Modul top-up: paket (cache), invoice `SNQ-{MC}-TOP-{YYMMDD}-{RAND_4}` + `unique_code`, unggah bukti transfer, verifikasi idempotent (`is_verified=0` + `FOR UPDATE`) via endpoint Super Admin (`role_id=1`) dan webhook (secret).
+- [x] 5.1 Modul top-up: paket (cache), invoice `SNDQ-{MC}-TOP-{YYMMDD}-{RAND_4}` + `unique_code`, unggah bukti transfer, verifikasi idempotent (`is_verified=0` + `FOR UPDATE`) via endpoint Super Admin (`role_id=1`) dan webhook (secret).
 - [x] 5.2 Endpoint laporan penjualan (`reports/sales`) & mutasi token (`reports/token-logs`), limit `EXPORT_MAX_ROWS`.
 - [x] 5.3 Seeder `SuperAdminSeeder` (akun Super Admin role_id=1 untuk verifikasi & admin).
 

@@ -2,13 +2,13 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/database/app_database.dart';
-import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/update/app_update_dialog.dart';
+import '../../core/update/app_update_service.dart';
 import 'bluetooth_scanner.dart';
 import 'printer_service.dart';
 import 'merchant_settings_screen.dart';
@@ -77,24 +77,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Future<void> _checkUpdate() async {
     setState(() => _checkingUpdate = true);
     try {
-      final api = ref.read(apiClientProvider);
-      final res = await api.get('/app/latest');
-
-      final latestBuild = (res['build_number'] as num?)?.toInt() ?? 0;
-      final latestVersion = (res['version'] as String?) ?? '-';
-      final currentBuild = int.tryParse(_info?.buildNumber ?? '') ?? AppConfig.buildNumber;
-
+      final result = await AppUpdateService.check();
       if (!mounted) return;
 
-      if (latestBuild <= currentBuild) {
+      if (result == null) {
         await showDialog<void>(
           context: context,
           builder: (context) => AlertDialog(
             title: const Text('Aplikasi sudah terbaru'),
             content: Text(
               'Versi terpasang: ${_info?.version ?? AppConfig.appVersion} '
-              '(build $currentBuild)\n'
-              'Versi tersedia: $latestVersion (build $latestBuild)',
+              '(build ${_info?.buildNumber ?? AppConfig.buildNumber})',
             ),
             actions: [
               FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Tutup')),
@@ -104,47 +97,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         return;
       }
 
-      final changelog = (res['changelog'] as List<dynamic>? ?? const [])
-          .map((e) => '• $e')
-          .join('\n');
-      final apkPath = (res['apk_url'] as String?) ?? '';
-      final origin = Uri.parse(AppConfig.apiBaseUrl).origin;
-      final downloadUrl = apkPath.startsWith('http') ? apkPath : '$origin$apkPath';
-
-      final download = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text('Versi $latestVersion tersedia'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Terpasang: build $currentBuild · Tersedia: build $latestBuild'),
-              if (changelog.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Text(changelog, style: const TextStyle(fontSize: 12, height: 1.4)),
-              ],
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Nanti')),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Unduh')),
-          ],
-        ),
+      await showAppUpdateDialog(
+        context,
+        result.info,
+        installedVersionCode: result.installed,
       );
-
-      if (download == true) {
-        final ok = await launchUrl(Uri.parse(downloadUrl), mode: LaunchMode.externalApplication);
-        if (!ok && mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Tidak bisa membuka tautan: $downloadUrl')),
-          );
-        }
-      }
-    } on ApiException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
-      }
     } finally {
       if (mounted) setState(() => _checkingUpdate = false);
     }

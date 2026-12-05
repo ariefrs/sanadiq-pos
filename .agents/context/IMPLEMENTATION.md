@@ -113,7 +113,7 @@ CREATE TABLE IF NOT EXISTS `tbl_topup_invoices` (
     `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     `merchant_id` INT NOT NULL,
     `user_id` INT NOT NULL,
-    `order_id` VARCHAR(100) UNIQUE NOT NULL COMMENT 'Format: SNQ-{MC}-TOP-{YYMMDD}-{RAND_4}',
+    `order_id` VARCHAR(100) UNIQUE NOT NULL COMMENT 'Format: SNDQ-{MC}-TOP-{YYMMDD}-{RAND_4}',
     `amount_paid` DECIMAL(12,2) NOT NULL,
     `tokens_rewarded` INT UNSIGNED NOT NULL,
     `payment_status` ENUM('pending', 'paid', 'expired', 'failed') DEFAULT 'pending',

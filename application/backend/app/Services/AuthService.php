@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Models\DeviceModel;
 use App\Models\MerchantModel;
 use App\Models\OutletModel;
+use App\Models\PasswordResetModel;
 use App\Models\UserModel;
 
 /**
@@ -239,5 +240,129 @@ class AuthService
         }
 
         return 900;
+    }
+
+    // ------------------------------------------------------------------
+    // Lupa password / reset password
+    // ------------------------------------------------------------------
+
+    /**
+     * Buat token reset & kirim tautan ke email pengguna.
+     *
+     * Tidak pernah melempar/bocor status akun: bila email tidak terdaftar
+     * atau nonaktif, method ini diam saja (response tetap generik).
+     */
+    public function forgotPassword(string $email): void
+    {
+        $email = strtolower(trim($email));
+        $user  = (new UserModel())->findByEmail($email);
+
+        if ($user === null || (int) $user['status'] !== 1) {
+            return;
+        }
+
+        $raw  = bin2hex(random_bytes(32));          // 64 karakter heksadesimal
+        $hash = hash('sha256', $raw);
+        $ttl  = (int) env('PASSWORD_RESET_TTL_MIN', 60);
+
+        $db = db_connect();
+
+        // Batalkan token lama yang belum dipakai agar hanya satu tautan aktif.
+        $db->table('tbl_password_resets')
+            ->where('user_id', (int) $user['id'])
+            ->where('used_at', null)
+            ->update(['used_at' => date('Y-m-d H:i:s')]);
+
+        (new PasswordResetModel())->insert([
+            'user_id'    => (int) $user['id'],
+            'email'      => (string) $user['email'],
+            'token_hash' => $hash,
+            'expires_at' => date('Y-m-d H:i:s', time() + $ttl * 60),
+        ]);
+
+        $base     = rtrim((string) config(\Config\App::class)->baseURL, '/');
+        $resetUrl = $base . '/reset-password?token=' . $raw;
+
+        // Masuk antrean: request langsung balas, pengiriman oleh mail queue
+        // (kick-after-response bila FPM, sisanya oleh cron mail:process).
+        $html  = $this->resetEmailHtml((string) $user['name'], $resetUrl);
+        $queue = new MailQueueService();
+        $queue->enqueue((string) $user['email'], (string) $user['name'], 'Reset Password SNDQ', $html);
+        $queue->kickAfterResponse();
+    }
+
+    /**
+     * Validasi token reset lalu ganti password. Mengembalikan false bila token
+     * tidak valid / kedaluwarsa / sudah dipakai.
+     */
+    public function resetPassword(string $token, string $newPassword): bool
+    {
+        $hash = hash('sha256', $token);
+        $db   = db_connect();
+
+        $row = $db->table('tbl_password_resets')
+            ->where('token_hash', $hash)
+            ->where('used_at', null)
+            ->where('expires_at >=', date('Y-m-d H:i:s'))
+            ->get()
+            ->getRowArray();
+
+        if ($row === null) {
+            return false;
+        }
+
+        $userId = (int) $row['user_id'];
+        $db->transBegin();
+
+        try {
+            // Ganti password + cabut seluruh sesi (refresh token) lama.
+            (new UserModel())->update($userId, [
+                'password'           => password_hash($newPassword, PASSWORD_BCRYPT),
+                'refresh_token_hash' => null,
+                'token_expired_at'   => null,
+            ]);
+
+            // Tandai semua token reset user ini terpakai.
+            $db->table('tbl_password_resets')
+                ->where('user_id', $userId)
+                ->where('used_at', null)
+                ->update(['used_at' => date('Y-m-d H:i:s')]);
+
+            $db->transCommit();
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            throw $e;
+        }
+
+        return true;
+    }
+
+    private function resetEmailHtml(string $toName, string $resetUrl): string
+    {
+        $safeUrl  = htmlspecialchars($resetUrl, ENT_QUOTES, 'UTF-8');
+        $safeName = htmlspecialchars($toName !== '' ? $toName : 'Pengguna', ENT_QUOTES, 'UTF-8');
+
+        $html = <<<HTML
+<!doctype html><html><body style="margin:0;background:#F6F7FB;font-family:Arial,Helvetica,sans-serif;color:#101828;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F7FB;padding:32px 0;">
+  <tr><td align="center">
+    <table role="presentation" width="480" cellpadding="0" cellspacing="0" style="background:#fff;border:1px solid #E4E7EC;border-radius:16px;overflow:hidden;">
+      <tr><td style="background:#0B1749;padding:20px 28px;color:#fff;font-size:20px;font-weight:bold;letter-spacing:.5px;">SNDQ</td></tr>
+      <tr><td style="padding:28px;">
+        <p style="margin:0 0 8px;font-size:16px;font-weight:bold;color:#0B1749;">Reset Password</p>
+        <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#475467;">Halo {$safeName}, kami menerima permintaan reset password untuk akun Anda. Klik tombol di bawah untuk membuat password baru. Tautan berlaku 60 menit.</p>
+        <p style="margin:0 0 20px;"><a href="{$safeUrl}" style="display:inline-block;background:#960807;color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-size:14px;font-weight:bold;">Buat Password Baru</a></p>
+        <p style="margin:0 0 6px;font-size:12px;color:#667085;">Atau salin tautan berikut ke browser Anda:</p>
+        <p style="margin:0 0 18px;font-size:12px;color:#0B1749;word-break:break-all;">{$safeUrl}</p>
+        <p style="margin:0;font-size:12px;color:#98A2B3;line-height:1.5;">Jika Anda tidak meminta reset password, abaikan email ini &mdash; password Anda tidak berubah.</p>
+      </td></tr>
+    </table>
+    <p style="margin:16px 0 0;font-size:11px;color:#98A2B3;">&copy; SNDQ &mdash; Solusi Niaga &amp; Qasir</p>
+  </td></tr>
+</table>
+</body></html>
+HTML;
+
+        return $html;
     }
 }

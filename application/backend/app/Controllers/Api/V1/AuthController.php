@@ -84,6 +84,56 @@ class AuthController extends ApiController
         return $this->respond($result, 'Login berhasil.');
     }
 
+    #[OA\Post(
+        path: '/api/v1/auth/forgot-password',
+        tags: ['auth'],
+        summary: 'Minta tautan reset password',
+        responses: [new OA\Response(response: 200, description: 'Permintaan diterima')]
+    )]
+    public function forgotPassword()
+    {
+        $input = $this->jsonBody();
+        $email = trim((string) ($input['email'] ?? ''));
+
+        if ($email === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $this->fail('Email tidak valid.', 422);
+        }
+
+        try {
+            (new AuthService())->forgotPassword($email);
+        } catch (\Throwable $e) {
+            log_message('error', 'forgot-password: ' . $e->getMessage());
+        }
+
+        // Response generik — tidak membocorkan apakah email terdaftar.
+        return $this->respond(null, 'Jika email terdaftar, tautan reset password telah dikirim.');
+    }
+
+    #[OA\Post(
+        path: '/api/v1/auth/reset-password',
+        tags: ['auth'],
+        summary: 'Set password baru via token',
+        responses: [new OA\Response(response: 200, description: 'Password diubah')]
+    )]
+    public function resetPassword()
+    {
+        $input    = $this->jsonBody();
+        $token    = trim((string) ($input['token'] ?? ''));
+        $password = (string) ($input['password'] ?? '');
+
+        if ($token === '' || strlen($password) < 8) {
+            return $this->fail('Token wajib diisi dan password minimal 8 karakter.', 422);
+        }
+
+        $ok = (new AuthService())->resetPassword($token, $password);
+
+        if (! $ok) {
+            return $this->fail('Tautan reset tidak valid atau sudah kedaluwarsa.', 422);
+        }
+
+        return $this->respond(null, 'Password berhasil diubah. Silakan login.');
+    }
+
     public function refresh()
     {
         $input = $this->jsonBody();

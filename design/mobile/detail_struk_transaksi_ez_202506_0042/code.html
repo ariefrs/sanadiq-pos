@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+      name="viewport"
+    />
+    <meta content="mobile_tab" name="shell-type" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&amp;family=Inter:wght@400;500;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      @layer base {
+        html,
+        body {
+          width: 100vw;
+          margin: 0;
+          padding: 0;
+        }
+        body {
+          overscroll-behavior: none;
+        }
+        .pb-safe {
+          padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        .pt-safe {
+          padding-top: env(safe-area-inset-top, 0px);
+        }
+        main > :first-child {
+          margin-top: 0 !important;
+        }
+        main > :last-child {
+          margin-bottom: 0 !important;
+        }
+      }
+      ::-webkit-scrollbar {
+        display: none;
+      }
+    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-surface": "#0B1749",
+              outline: "#DCE1EE",
+              "inverse-primary": "#FFFFFF",
+              error: "#960807",
+              secondary: "#525F75",
+              surface: "#F6F7FB",
+              "surface-container-highest": "#DCE1EE",
+              "on-tertiary": "#FFFFFF",
+              "on-primary-container": "#FFFFFF",
+              "on-secondary-fixed": "#0B1749",
+              "surface-bright": "#FFFFFF",
+              "on-tertiary-fixed-variant": "#0B1749",
+              "primary-container": "#960807",
+              "primary-fixed-dim": "#DCE1EE",
+              "outline-variant": "#DCE1EE",
+              "on-tertiary-container": "#960807",
+              "tertiary-container": "#FCEAEA",
+              "on-tertiary-fixed": "#0B1749",
+              "tertiary-fixed-dim": "#DCE1EE",
+              "on-surface-variant": "#475569",
+              "secondary-fixed": "#E8ECF7",
+              primary: "#0B1749",
+              "surface-container-lowest": "#FFFFFF",
+              "surface-tint": "#0B1749",
+              tertiary: "#0B1749",
+              "on-background": "#0B1749",
+              "surface-variant": "#E8ECF7",
+              "secondary-fixed-dim": "#DCE1EE",
+              "surface-dim": "#DCE1EE",
+              "on-error-container": "#960807",
+              "on-primary-fixed-variant": "#0B1749",
+              background: "#F6F7FB",
+              "on-primary-fixed": "#0B1749",
+              "surface-container-high": "#E8ECF7",
+              "surface-container": "#E8ECF7",
+              "on-secondary-container": "#0B1749",
+              "on-secondary-fixed-variant": "#475569",
+              "inverse-on-surface": "#FFFFFF",
+              "tertiary-fixed": "#E8ECF7",
+              "primary-fixed": "#E8ECF7",
+              "on-secondary": "#FFFFFF",
+              "secondary-container": "#E8ECF7",
+              "inverse-surface": "#0B1749",
+              "on-primary": "#FFFFFF",
+              "on-error": "#FFFFFF",
+              "surface-container-low": "#F6F7FB",
+              "error-container": "#FCEAEA",
+              success: "#15803D",
+              warning: "#D97706",
+              "pale-navy": "#E8ECF7",
+              "pale-red": "#FCEAEA",
+              accent: "#960807",
+              "on-accent": "#FFFFFF",
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              full: "9999px",
+            },
+            spacing: {
+              "space-md": "1rem",
+              margin: "2rem",
+              "space-xs": "0.25rem",
+              "space-sm": "0.5rem",
+              "gutter-tablet": "1rem",
+              "space-lg": "1.5rem",
+              "space-xl": "2rem",
+              gutter: "1.5rem",
+              "margin-tablet": "1.5rem",
+            },
+            fontFamily: {
+              "headline-lg": ["Plus Jakarta Sans"],
+              "code-numeral": ["Plus Jakarta Sans"],
+              "body-sm": ["Plus Jakarta Sans"],
+              "label-md": ["Inter"],
+              "body-lg": ["Plus Jakarta Sans"],
+              "label-sm": ["Plus Jakarta Sans"],
+              "headline-sm": ["Plus Jakarta Sans"],
+              "label-lg": ["Plus Jakarta Sans"],
+              "headline-md": ["Plus Jakarta Sans"],
+              "body-md": ["Inter"],
+              "display-currency": ["Plus Jakarta Sans"],
+              "display-currency-mobile": ["Plus Jakarta Sans"],
+              headline: ["Plus Jakarta Sans"],
+              display: ["Plus Jakarta Sans"],
+              body: ["Inter"],
+              label: ["Inter"],
+            },
+            fontSize: {
+              "headline-lg": [
+                "32px",
+                { lineHeight: "40px", fontWeight: "700" },
+              ],
+              "code-numeral": [
+                "16px",
+                { lineHeight: "20px", fontWeight: "700" },
+              ],
+              "body-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }],
+              "label-md": ["14px", { lineHeight: "20px", fontWeight: "500" }],
+              "body-lg": ["16px", { lineHeight: "24px", fontWeight: "500" }],
+              "label-sm": ["11px", { lineHeight: "14px", fontWeight: "700" }],
+              "headline-sm": [
+                "18px",
+                { lineHeight: "24px", fontWeight: "600" },
+              ],
+              "label-lg": ["15px", { lineHeight: "20px", fontWeight: "700" }],
+              "headline-md": [
+                "22px",
+                { lineHeight: "28px", fontWeight: "700" },
+              ],
+              "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+              "display-currency": [
+                "36px",
+                { lineHeight: "44px", fontWeight: "800" },
+              ],
+              "display-currency-mobile": [
+                "28px",
+                { lineHeight: "36px", fontWeight: "800" },
+              ],
+            },
+          },
+        },
+      };
+    </script>
+    <style
+      data-stitch-css-vh="08cd4b111bbde276===
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  "
+    >
+      body {
+        min-height: max(884px, 884px);
+      }
+    </style>
+    <style
+      data-stitch-css-vh="08cd4b111bbde276===
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  "
+    >
+      body {
+        min-height: max(884px, 884px);
+      }
+    </style>
+    <style
+      data-stitch-css-vh="08cd4b111bbde276===
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  "
+    >
+      body {
+        min-height: max(884px, 884px);
+      }
+    </style>
+    <style
+      data-stitch-css-vh="08cd4b111bbde276===
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  "
+    >
+      body {
+        min-height: max(884px, 884px);
+      }
+    </style>
+    <style
+      data-stitch-css-vh="08cd4b111bbde276===
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  "
+    >
+      body {
+        min-height: max(884px, 884px);
+      }
+    </style>
+    <style
+      data-stitch-css-vh="08cd4b111bbde276===
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  "
+    >
+      body {
+        min-height: max(884px, 884px);
+      }
+    </style>
+    <style
+      data-stitch-css-vh="08cd4b111bbde276===
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  "
+    >
+      body {
+        min-height: max(884px, 884px);
+      }
+    </style>
+    <style
+      data-stitch-css-vh="08cd4b111bbde276===
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  "
+    >
+      body {
+        min-height: max(884px, 884px);
+      }
+    </style>
+  </head>
+  <body
+    class="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-[884px]"
+    data-stitch-vh="min-h-[884px]===min-h-screen"
+  >
+    <header
+      class="fixed top-0 w-full z-50 pt-safe bg-inverse-surface text-white shadow-[0_1px_8px_rgba(0,0,0,0.06)]"
+    >
+      <div
+        class="h-16 px-margin flex items-center justify-between gap-space-sm"
+      >
+        <div class="flex items-center gap-space-sm min-w-0">
+          <img
+            alt="Sanadiq POS Logo"
+            class="h-8 w-8 rounded-full object-contain bg-white p-0.5"
+            src="https://lh3.googleusercontent.com/aida/ALJJyrD8FVCBc21EBdE6m77PsJkFi4rDtkicRxRDK7wGgvwuYoGUp0_JP9tFkNgpMCRECihcHhW93SrcSJpdZLHpq6JIbppzaH1VrPThAPn8XxeIXz0S4W5BY9q_i1KxXsIE4sRt3zoevHlEUQQ1ku1y7fdKOl6IhLC7VZ9t1vcaBm-PPSURXG1nRyOEe77EjwoM8-5SnIRHkPWlKhIgtLYuk6DuC4z2AFYvzO2UcL6kYIWrqvC6aLCbBadyI1YO"
+          /><span
+            class="font-label-lg text-label-lg font-bold tracking-tight text-surface-container-lowest hidden sm:inline"
+            >Sanadiq POS</span
+          ><button
+            class="flex items-center gap-1.5 bg-surface-container-highest/20 hover:bg-surface-container-highest/30 transition-colors px-2.5 py-1.5 rounded-full text-inverse-on-surface min-h-[44px]"
+            type="button"
+          >
+            <span
+              class="material-symbols-outlined text-[16px] text-tertiary-fixed"
+              >store</span
+            ><span class="font-label-sm text-label-sm truncate max-w-[110px]"
+              >Pondok Hijau Permai</span
+            ><span class="material-symbols-outlined text-[16px] opacity-70"
+              >expand_more</span
+            >
+          </button>
+        </div>
+        <div class="flex items-center gap-space-sm">
+          <div
+            class="flex items-center gap-1.5 bg-[#15803D] px-2.5 py-1 rounded-full text-white"
+          >
+            <span class="relative flex h-2 w-2"
+              ><span
+                class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"
+              ></span
+              ><span
+                class="relative inline-flex rounded-full h-2 w-2 bg-white"
+              ></span></span
+            ><span class="font-label-sm text-label-sm">Online</span>
+          </div>
+          <span
+            class="hidden font-label-md text-label-md text-surface-container-lowest"
+            >Kasir Pos</span
+          >
+          <div
+            class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center"
+          >
+            <span class="material-symbols-outlined text-white text-[18px]"
+              >person</span
+            >
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="flex-1 w-full pt-16 pb-20 bg-surface flex flex-col">
+      <div class="flex flex-col w-full pb-8">
+        <!-- Top Navigation & Transaction Status Header -->
+        <div
+          class="bg-surface-container-low px-margin py-space-md flex flex-col gap-space-sm shadow-sm"
+        >
+          <div class="flex items-center justify-between">
+            <button
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors active:scale-95 text-on-surface"
+              onclick="history.back()"
+              type="button"
+            >
+              <span class="material-symbols-outlined text-[18px]"
+                >arrow_back</span
+              >
+              <span class="font-label-md text-label-md">Riwayat</span>
+            </button>
+            <div class="flex items-center gap-2">
+              <span
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm"
+              >
+                <span class="material-symbols-outlined text-[14px]"
+                  >check_circle</span
+                >
+                LUNAS • QRIS
+              </span>
+              <span
+                class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm"
+              >
+                <span class="material-symbols-outlined text-[14px]"
+                  >cloud_done</span
+                >
+                Sync
+              </span>
+            </div>
+          </div>
+          <div class="flex items-baseline justify-between mt-1">
+            <div>
+              <h1 class="font-headline-sm text-headline-sm text-on-surface">
+                Detail Transaksi
+              </h1>
+              <p class="font-body-sm text-body-sm text-secondary">
+                ID Order:
+                <span
+                  class="font-code-numeral text-code-numeral text-on-surface font-semibold"
+                  >#SNDQ-202506-0042</span
+                >
+              </p>
+            </div>
+            <div class="text-right">
+              <span
+                class="font-label-sm text-label-sm uppercase tracking-wider text-secondary"
+                >Antrean</span
+              >
+              <div
+                class="px-2.5 py-0.5 rounded-lg bg-inverse-surface text-white font-headline-sm text-headline-sm"
+              >
+                #A-042
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="px-margin mt-space-md flex flex-col gap-space-lg">
+          <!-- Visual Thermal Paper Receipt Card with Zigzag Serrated Top/Bottom Edge -->
+          <div
+            class="relative bg-surface-container-lowest shadow-md rounded-2xl overflow-hidden"
+          >
+            <!-- Top Jagged Paper Edge Simulation -->
+            <div
+              class="w-full h-3 bg-surface-container-low flex justify-between overflow-hidden"
+            >
+              <div
+                class="w-full h-full bg-[radial-gradient(circle_at_bottom,#ffffff_6px,transparent_7px)] bg-[length:16px_16px] bg-repeat-x"
+              ></div>
+            </div>
+            <div class="p-space-lg flex flex-col gap-space-md">
+              <!-- Store Identification Header -->
+              <div class="text-center flex flex-col items-center">
+                <div
+                  class="w-12 h-12 rounded-xl bg-inverse-surface flex items-center justify-center text-white shadow-sm mb-2"
+                >
+                  <span class="material-symbols-outlined text-[28px]"
+                    >point_of_sale</span
+                  >
+                </div>
+                <h2 class="font-headline-sm text-headline-sm text-on-surface">
+                  Sanadiq POS
+                </h2>
+                <p
+                  class="font-label-md text-label-md text-on-surface-variant font-bold"
+                >
+                  Outlet Pondok Hijau Permai
+                </p>
+                <p
+                  class="font-body-sm text-body-sm text-secondary max-w-[260px] text-center mt-0.5"
+                >
+                  Jl. Akasia No. 12, Rawalumbu, Bekasi
+                </p>
+                <span class="font-body-sm text-body-sm text-secondary"
+                  >Telp: 0812-9844-3200</span
+                >
+              </div>
+              <!-- Receipt Meta Information Grid -->
+              <div
+                class="bg-surface-container-low rounded-xl p-3 flex flex-col gap-2"
+              >
+                <div class="flex justify-between items-center text-body-sm">
+                  <span class="text-secondary">Waktu</span>
+                  <span class="text-on-surface font-medium font-body-sm"
+                    >18 Jun 2025, 14:15 WIB</span
+                  >
+                </div>
+                <div class="flex justify-between items-center text-body-sm">
+                  <span class="text-secondary">Kasir / Shift</span>
+                  <span class="text-on-surface font-medium font-body-sm"
+                    >Bayu Pratama (Shift #1)</span
+                  >
+                </div>
+                <div class="flex justify-between items-center text-body-sm">
+                  <span class="text-secondary">Pelanggan</span>
+                  <span class="text-on-surface font-medium font-body-sm"
+                    >Kak Dimas</span
+                  >
+                </div>
+                <div class="flex justify-between items-center text-body-sm">
+                  <span class="text-secondary">Tipe Pesanan</span>
+                  <span
+                    class="px-2 py-0.5 rounded-md bg-tertiary-container/20 text-on-tertiary-container font-label-sm text-label-sm font-bold"
+                    >Dine-in • Meja 04 (Lt. 1)</span
+                  >
+                </div>
+              </div>
+              <!-- Separator -->
+              <div
+                class="h-0.5 bg-surface-container-highest rounded-full w-full"
+              ></div>
+              <!-- Purchased Order Line Items -->
+              <div class="flex flex-col gap-3">
+                <span
+                  class="font-label-sm text-label-sm text-secondary uppercase tracking-wider"
+                  >Rincian Menu (3 Item)</span
+                >
+                <!-- Item 1 -->
+                <div class="flex items-start justify-between">
+                  <div class="flex gap-2.5">
+                    <span
+                      class="font-code-numeral text-code-numeral font-bold text-on-surface"
+                      >1x</span
+                    >
+                    <div class="flex flex-col">
+                      <span
+                        class="font-body-lg text-body-lg text-on-surface font-semibold leading-tight"
+                        >Es Kopi Susu Aren</span
+                      >
+                      <span
+                        class="font-body-sm text-body-sm text-secondary italic"
+                        >Less Sugar, Normal Ice</span
+                      >
+                    </div>
+                  </div>
+                  <span
+                    class="font-label-lg text-label-lg text-on-surface font-bold"
+                    >Rp 22.000</span
+                  >
+                </div>
+                <!-- Item 2 -->
+                <div class="flex items-start justify-between">
+                  <div class="flex gap-2.5">
+                    <span
+                      class="font-code-numeral text-code-numeral font-bold text-on-surface"
+                      >1x</span
+                    >
+                    <div class="flex flex-col">
+                      <span
+                        class="font-body-lg text-body-lg text-on-surface font-semibold leading-tight"
+                        >Croissant Butter Warm</span
+                      >
+                      <span
+                        class="font-body-sm text-body-sm text-secondary italic"
+                        >Warm Served</span
+                      >
+                    </div>
+                  </div>
+                  <span
+                    class="font-label-lg text-label-lg text-on-surface font-bold"
+                    >Rp 18.000</span
+                  >
+                </div>
+                <!-- Item 3 -->
+                <div class="flex items-start justify-between">
+                  <div class="flex gap-2.5">
+                    <span
+                      class="font-code-numeral text-code-numeral font-bold text-on-surface"
+                      >1x</span
+                    >
+                    <div class="flex flex-col">
+                      <span
+                        class="font-body-lg text-body-lg text-on-surface font-semibold leading-tight"
+                        >Caramel Macchiato Large</span
+                      >
+                      <span
+                        class="font-body-sm text-body-sm text-secondary italic"
+                        >Extra Caramel Drizzle</span
+                      >
+                    </div>
+                  </div>
+                  <span
+                    class="font-label-lg text-label-lg text-on-surface font-bold"
+                    >Rp 24.000</span
+                  >
+                </div>
+              </div>
+              <!-- Subtotal, Tax Breakdown -->
+              <div
+                class="h-0.5 bg-surface-container-highest rounded-full w-full"
+              ></div>
+              <div class="flex flex-col gap-1.5">
+                <div
+                  class="flex justify-between items-center font-body-md text-body-md text-secondary"
+                >
+                  <span>Subtotal Pesanan</span>
+                  <span class="text-on-surface font-medium">Rp 64.000</span>
+                </div>
+                <div
+                  class="flex justify-between items-center font-body-md text-body-md text-secondary"
+                >
+                  <span class="flex items-center gap-1">
+                    PB1 Resto (11%)
+                    <span
+                      class="material-symbols-outlined text-[14px]"
+                      title="Termasuk dalam harga menu"
+                      >info</span
+                    >
+                  </span>
+                  <span class="text-on-surface font-medium">Rp 6.336</span>
+                </div>
+                <div
+                  class="flex justify-between items-center font-body-md text-body-md text-secondary"
+                >
+                  <span>Diskon Member Promo</span>
+                  <span class="text-primary font-medium">Rp 0</span>
+                </div>
+                <div
+                  class="mt-2 p-3 rounded-xl bg-surface-container flex items-center justify-between"
+                >
+                  <div>
+                    <span
+                      class="font-label-sm text-label-sm text-secondary uppercase block"
+                      >Total Pembayaran</span
+                    >
+                    <span
+                      class="font-label-sm text-label-sm text-on-primary-container bg-primary-container px-1.5 py-0.5 rounded font-bold"
+                      >LUNAS DI COUNTER</span
+                    >
+                  </div>
+                  <div class="text-right">
+                    <span
+                      class="font-display-currency-mobile text-display-currency-mobile text-on-surface font-extrabold tracking-tight"
+                      >Rp 64.000</span
+                    >
+                  </div>
+                </div>
+              </div>
+              <!-- Financial Payment & System UUID Audit Section -->
+              <div
+                class="rounded-xl bg-surface-container-low p-3 flex flex-col gap-2 mt-1"
+              >
+                <div
+                  class="flex items-center justify-between pb-1.5 bg-surface-container-highest/40 rounded px-2 py-1"
+                >
+                  <div class="flex items-center gap-1.5">
+                    <span
+                      class="material-symbols-outlined text-[18px] text-tertiary"
+                      >qr_code_scanner</span
+                    >
+                    <span
+                      class="font-label-md text-label-md font-bold text-on-surface"
+                      >QRIS Dinamis (GoPay / BCA)</span
+                    >
+                  </div>
+                  <span
+                    class="font-label-sm text-label-sm text-primary font-bold"
+                    >AUTO-VERIFIED</span
+                  >
+                </div>
+                <div
+                  class="flex justify-between items-center font-body-sm text-body-sm"
+                >
+                  <span class="text-secondary">RRN Bank Ref</span>
+                  <span
+                    class="font-code-numeral text-code-numeral text-on-surface font-medium"
+                    >20250618-QRIS-99281740</span
+                  >
+                </div>
+                <div
+                  class="flex justify-between items-center font-body-sm text-body-sm"
+                >
+                  <span class="text-secondary">UUID Client Cache</span>
+                  <span
+                    class="font-code-numeral text-code-numeral text-secondary text-right truncate max-w-[160px]"
+                    >c7a19e-4f9b-81aa-order-0042</span
+                  >
+                </div>
+                <div
+                  class="flex justify-between items-center font-body-sm text-body-sm"
+                >
+                  <span class="text-secondary">Pemakaian Kuota Cloud</span>
+                  <span class="text-tertiary font-medium font-body-sm"
+                    >-1 Token (Sisa: 1,420)</span
+                  >
+                </div>
+              </div>
+              <!-- Barcode / QR Simulation for Visual Authenticity -->
+              <div class="flex flex-col items-center justify-center gap-1 py-2">
+                <div class="flex items-center gap-1 h-9 px-4">
+                  <div class="w-1.5 h-full bg-on-surface"></div>
+                  <div class="w-0.5 h-full bg-on-surface"></div>
+                  <div class="w-2 h-full bg-on-surface"></div>
+                  <div class="w-1 h-full bg-on-surface"></div>
+                  <div class="w-0.5 h-full bg-on-surface"></div>
+                  <div class="w-3 h-full bg-on-surface"></div>
+                  <div class="w-1 h-full bg-on-surface"></div>
+                  <div class="w-2 h-full bg-on-surface"></div>
+                  <div class="w-0.5 h-full bg-on-surface"></div>
+                  <div class="w-1.5 h-full bg-on-surface"></div>
+                  <div class="w-2.5 h-full bg-on-surface"></div>
+                  <div class="w-0.5 h-full bg-on-surface"></div>
+                  <div class="w-1.5 h-full bg-on-surface"></div>
+                  <div class="w-2 h-full bg-on-surface"></div>
+                </div>
+                <span
+                  class="font-code-numeral text-code-numeral text-secondary text-center tracking-widest text-[11px]"
+                  >4F9B-81AA-Sanadiq POS-202506</span
+                >
+                <p
+                  class="font-body-sm text-body-sm text-secondary text-center mt-1"
+                >
+                  Terima kasih atas kunjungan Anda!
+                </p>
+              </div>
+            </div>
+            <!-- Bottom Jagged Paper Edge Simulation -->
+            <div
+              class="w-full h-3 bg-surface-container-low flex justify-between overflow-hidden"
+            >
+              <div
+                class="w-full h-full bg-[radial-gradient(circle_at_top,#ffffff_6px,transparent_7px)] bg-[length:16px_16px] bg-repeat-x"
+              ></div>
+            </div>
+          </div>
+          <!-- Quick Feedback Toast Banner (Hidden by default, triggered by JS) -->
+          <div
+            class="hidden transition-all duration-300 rounded-xl p-3.5 bg-inverse-surface text-white shadow-xl flex items-center justify-between"
+            id="actionToast"
+          >
+            <div class="flex items-center gap-2">
+              <span
+                class="material-symbols-outlined text-primary-container text-[20px]"
+                id="toastIcon"
+                >check_circle</span
+              >
+              <span class="font-label-md text-label-md" id="toastMessage"
+                >Perintah berhasil dikirim</span
+              >
+            </div>
+            <button
+              class="text-inverse-on-surface/80 hover:text-inverse-on-surface"
+              onclick="closeToast()"
+              type="button"
+            >
+              <span class="material-symbols-outlined text-[16px]">close</span>
+            </button>
+          </div>
+          <!-- Operational Cashier Action Buttons Grid -->
+          <div class="flex flex-col gap-2.5">
+            <span
+              class="font-label-sm text-label-sm text-secondary uppercase tracking-wider"
+              >Aksi Cetak &amp; Berbagi</span
+            >
+            <!-- Primary Action: Bluetooth Thermal Print -->
+            <button
+              class="w-full min-h-[56px] px-margin bg-primary-container text-on-primary-container rounded-xl flex items-center justify-between shadow-sm active:scale-98 transition-transform font-label-lg text-label-lg"
+              onclick="triggerAction(&#39;Mencetak Struk Kasir via Bluetooth...&#39;, &#39;print&#39;)"
+              type="button"
+            >
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[24px]">print</span>
+                <div class="text-left flex flex-col">
+                  <span class="leading-tight">Cetak Struk Thermal</span>
+                  <span class="font-body-sm text-body-sm opacity-80 font-normal"
+                    >Printer RPP02N (58mm) • Siap</span
+                  >
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-[20px]"
+                >chevron_right</span
+              >
+            </button>
+            <!-- Secondary Row: WhatsApp & Kitchen Reprint -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <!-- WhatsApp / Email Modal Trigger -->
+              <button
+                class="min-h-[48px] p-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center gap-2 active:scale-95 transition-transform text-left"
+                onclick="triggerAction(&#39;Membuka dialog kirim WhatsApp...&#39;, &#39;share&#39;)"
+                type="button"
+              >
+                <div
+                  class="w-8 h-8 rounded-lg bg-primary-container/20 text-on-primary-container flex items-center justify-center shrink-0"
+                >
+                  <span class="material-symbols-outlined text-[20px]"
+                    >send</span
+                  >
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-label-md text-label-md truncate"
+                    >Kirim WA</span
+                  >
+                  <span
+                    class="font-body-sm text-body-sm text-secondary truncate"
+                    >E-Receipt PDF</span
+                  >
+                </div>
+              </button>
+              <!-- Kitchen Reprint Ticket -->
+              <button
+                class="min-h-[48px] p-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center gap-2 active:scale-95 transition-transform text-left"
+                onclick="triggerAction(&#39;Mencetak Tiket Dapur Bar &amp; Kitchen...&#39;, &#39;restaurant&#39;)"
+                type="button"
+              >
+                <div
+                  class="w-8 h-8 rounded-lg bg-secondary-container text-on-secondary-fixed flex items-center justify-center shrink-0"
+                >
+                  <span class="material-symbols-outlined text-[20px]"
+                    >soup_kitchen</span
+                  >
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-label-md text-label-md truncate"
+                    >Tiket Dapur</span
+                  >
+                  <span
+                    class="font-body-sm text-body-sm text-secondary truncate"
+                    >Cetak Ulang Bar</span
+                  >
+                </div>
+              </button>
+            </div>
+            <!-- Advanced Authorization: Void / Refund Request -->
+            <div class="pt-2">
+              <button
+                class="w-full min-h-[48px] px-3 py-2 rounded-xl bg-error-container/40 hover:bg-error-container/60 text-on-error-container flex items-center justify-center gap-2 active:scale-98 transition-colors"
+                onclick="openVoidModal()"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[18px]">rule</span>
+                <span class="font-label-md text-label-md font-bold"
+                  >Ajukan Void / Refund (Otorisasi SPV)</span
+                >
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- SPV Void Confirmation Modal Dialog -->
+        <div
+          class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-inverse-surface/60 backdrop-blur-sm p-margin"
+          id="voidModal"
+        >
+          <div
+            class="w-full max-w-md bg-surface-container-lowest rounded-2xl shadow-xl p-space-lg flex flex-col gap-space-md"
+          >
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2 text-error">
+                <span class="material-symbols-outlined text-[24px]"
+                  >warning</span
+                >
+                <h3 class="font-headline-sm text-headline-sm">
+                  Void Pesanan #SNDQ-0042
+                </h3>
+              </div>
+              <button
+                class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface"
+                onclick="closeVoidModal()"
+                type="button"
+              >
+                <span class="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+            <p class="font-body-md text-body-md text-on-surface-variant">
+              Pembatalan transaksi senilai
+              <strong class="text-on-surface">Rp 64.000</strong> memerlukan PIN
+              persetujuan Supervisor Shift.
+            </p>
+            <div class="flex flex-col gap-1.5">
+              <label
+                class="font-label-sm text-label-sm text-secondary uppercase"
+                for="spvPin"
+                >PIN Supervisor / Owner</label
+              >
+              <input
+                class="w-full min-h-[48px] px-4 rounded-xl bg-surface-container text-on-surface text-center font-headline-sm tracking-widest focus:outline-none focus:bg-surface-container-highest"
+                id="spvPin"
+                maxlength="6"
+                placeholder="Masukkan 6-digit PIN"
+                type="password"
+              />
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-2">
+              <button
+                class="min-h-[48px] rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md"
+                onclick="closeVoidModal()"
+                type="button"
+              >
+                Batal
+              </button>
+              <button
+                class="min-h-[48px] rounded-xl bg-error text-on-error font-label-md text-label-md font-bold"
+                onclick="confirmVoid()"
+                type="button"
+              >
+                Konfirmasi Void
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- Toast & Micro-Interaction Script -->
+        <script>
+          let toastTimeout;
+          function triggerAction(msg, iconName = "check_circle") {
+            const toast = document.getElementById("actionToast");
+            const toastMsg = document.getElementById("toastMessage");
+            const toastIcon = document.getElementById("toastIcon");
+
+            clearTimeout(toastTimeout);
+            toastMsg.textContent = msg;
+            toastIcon.textContent = iconName;
+            toast.classList.remove("hidden");
+
+            toastTimeout = setTimeout(() => {
+              closeToast();
+            }, 3500);
+          }
+
+          function closeToast() {
+            const toast = document.getElementById("actionToast");
+            if (toast) toast.classList.add("hidden");
+          }
+
+          function openVoidModal() {
+            const modal = document.getElementById("voidModal");
+            const pinInput = document.getElementById("spvPin");
+            if (modal) {
+              modal.classList.remove("hidden");
+              if (pinInput) {
+                pinInput.value = "";
+                setTimeout(() => pinInput.focus(), 100);
+              }
+            }
+          }
+
+          function closeVoidModal() {
+            const modal = document.getElementById("voidModal");
+            if (modal) modal.classList.add("hidden");
+          }
+
+          function confirmVoid() {
+            const pinInput = document.getElementById("spvPin");
+            if (pinInput && pinInput.value.length >= 4) {
+              closeVoidModal();
+              triggerAction(
+                "Permintaan Void disetujui SPV. Saldo dikembalikan ke QRIS.",
+                "cancel",
+              );
+            } else {
+              alert("Harap masukkan minimal 4-6 digit PIN Supervisor.");
+            }
+          }
+        </script>
+      </div>
+    </main>
+    <nav
+      class="fixed bottom-0 w-full z-50 pb-safe bg-inverse-surface/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.08)]"
+      data-active-classes="text-white font-bold"
+    >
+      <div class="flex items-center justify-around h-16 px-space-xs">
+        <a
+          class="flex flex-col items-center justify-center flex-1 h-full min-h-[48px] text-white/65 hover:text-white transition-colors"
+          data-path="kasir-pos"
+          href="#"
+          ><span class="material-symbols-outlined text-[24px]"
+            >point_of_sale</span
+          ><span class="font-label-sm text-label-sm mt-0.5">Kasir POS</span></a
+        ><a
+          class="flex flex-col items-center justify-center flex-1 h-full min-h-[48px] text-white/65 hover:text-white transition-colors"
+          data-path="pembayaran"
+          href="#"
+          ><span class="material-symbols-outlined text-[24px]">contactless</span
+          ><span class="font-label-sm text-label-sm mt-0.5">Pembayaran</span></a
+        ><a
+          class="flex flex-col items-center justify-center flex-1 h-full min-h-[48px] text-white/65 hover:text-white transition-colors"
+          data-path="shift-kasir"
+          href="#"
+          ><span class="material-symbols-outlined text-[24px]"
+            >account_balance_wallet</span
+          ><span class="font-label-sm text-label-sm mt-0.5"
+            >Shift Kasir</span
+          ></a
+        ><a
+          class="flex flex-col items-center justify-center flex-1 h-full min-h-[48px] text-white/65 hover:text-white transition-colors relative"
+          data-path="owner-saas"
+          href="#"
+          ><span class="material-symbols-outlined text-[24px]">analytics</span
+          ><span
+            class="absolute top-2 right-1/4 flex h-2 w-2 rounded-full bg-tertiary-container"
+          ></span
+          ><span class="font-label-sm text-label-sm mt-0.5">Owner</span></a
+        >
+      </div>
+    </nav>
+  </body>
+</html>
