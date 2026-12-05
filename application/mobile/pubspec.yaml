@@ -1,7 +1,7 @@
 name: sanadiq_pos
-description: "Sanadiq POS — POS SaaS offline-first (tap-to-order & tap-to-pay)."
+description: "SNDQ — POS SaaS offline-first (tap-to-order & tap-to-pay)."
 publish_to: 'none'
-version: 1.0.2+17
+version: 1.0.3+18
 
 environment:
   sdk: ^3.13.4

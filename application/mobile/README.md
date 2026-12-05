@@ -1,6 +1,6 @@
 # sanadiq_pos
 
-Sanadiq POS — Aplikasi Point of Sale (POS) SaaS offline-first untuk UMKM kuliner binaan Pexita.
+SNDQ — Aplikasi Point of Sale (POS) SaaS offline-first untuk UMKM kuliner binaan Pexita.
 
 ## Getting Started
 

@@ -23,7 +23,7 @@ class SanadiqPosApp extends ConsumerWidget {
     final auth = ref.watch(authControllerProvider);
 
     return MaterialApp(
-      title: 'Sanadiq POS',
+      title: 'SNDQ',
       navigatorKey: rootNavigatorKey,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),

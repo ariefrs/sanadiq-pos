@@ -1,11 +1,11 @@
 {
-    "name": "Sanadiq POS",
-    "short_name": "Sanadiq POS",
+    "name": "SNDQ",
+    "short_name": "SNDQ",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FFFFFF",
     "theme_color": "#0B1749",
-    "description": "Sanadiq POS — POS SaaS offline-first untuk UMKM.",
+    "description": "SNDQ — POS SaaS offline-first untuk UMKM.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

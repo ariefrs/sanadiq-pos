@@ -55,7 +55,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   BrandLogo.mark(size: 26),
                   const SizedBox(width: 8),
                   const Text(
-                    'Sanadiq POS',
+                    'SNDQ',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
@@ -134,7 +134,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       child: Text(
                         _page == 0
                             ? 'Lanjut: Pelajari Sistem Kredit Token'
-                            : 'Mulai Gunakan Sanadiq POS',
+                            : 'Mulai Gunakan SNDQ',
                       ),
                     ),
                   ),

@@ -139,7 +139,7 @@ class _TransactionHistoryScreenState extends ConsumerState<TransactionHistoryScr
             queueNumber: detail['queue_number']?.toString(),
             outletName: (detail['nama_outlet'] as String?) ??
                 (order['nama_outlet'] as String?) ??
-                'SANADIQ POS',
+                'SNDQ',
           ),
         ),
       );

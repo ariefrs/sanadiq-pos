@@ -30,13 +30,13 @@ class _ShareReceiptSheetState extends State<ShareReceiptSheet> {
 
   String get _orderNo => (widget.order['order_no'] as String?) ?? '-';
   String get _customer => (widget.order['customer_name'] as String?) ?? 'Pelanggan';
-  String get _outlet => (widget.order['nama_outlet'] as String?) ?? 'Sanadiq POS';
+  String get _outlet => (widget.order['nama_outlet'] as String?) ?? 'SNDQ';
   double get _total => (widget.order['total'] as num?)?.toDouble() ?? 0;
 
   String get _message =>
       'Halo $_customer! Terima kasih telah berkunjung ke $_outlet. '
       'Berikut struk digital pesanan Anda ($_orderNo) sebesar '
-      '${_currency.format(_total)}. — Sanadiq POS';
+      '${_currency.format(_total)}. — SNDQ';
 
   Future<void> _send() async {
     final contact = _contactController.text.trim();
@@ -214,7 +214,7 @@ class _ShareReceiptSheetState extends State<ShareReceiptSheet> {
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: const Text(
-                            'Template Sanadiq POS',
+                            'Template SNDQ',
                             style: TextStyle(
                               fontSize: 8,
                               fontWeight: FontWeight.w800,

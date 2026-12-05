@@ -1,4 +1,4 @@
-"""Siapkan aset logo Sanadiq POS dari design/sanadiq-logo.jpg.
+"""Siapkan aset logo SNDQ dari design/sanadiq-logo.jpg.
 
 Menghasilkan:
   app/mobile/assets/images/sanadiq_logo.png  -> logo lengkap (ikon + teks)

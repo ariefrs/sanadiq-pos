@@ -25,7 +25,7 @@ class PrinterService {
   static Future<({bool ok, String message})> printTestLan(
     String host,
     int port, {
-    String title = 'Sanadiq POS',
+    String title = 'SNDQ',
     String body = 'Tes printer berhasil',
   }) async {
     Socket? socket;

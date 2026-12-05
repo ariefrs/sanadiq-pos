@@ -122,7 +122,7 @@ class ReceiptDetailScreen extends ConsumerWidget {
                           const Icon(Icons.storefront, size: 22, color: AppColors.midnight),
                           const SizedBox(height: 6),
                           Text(
-                            (data['nama_outlet'] as String?) ?? 'Sanadiq POS',
+                            (data['nama_outlet'] as String?) ?? 'SNDQ',
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
@@ -312,7 +312,7 @@ class ReceiptDetailScreen extends ConsumerWidget {
                           .cast<Map<String, dynamic>>(),
                       total: (data['total'] as num?)?.toDouble() ?? 0,
                       queueNumber: data['queue_number']?.toString(),
-                      outletName: (data['nama_outlet'] as String?) ?? 'SANADIQ POS',
+                      outletName: (data['nama_outlet'] as String?) ?? 'SNDQ',
                     ),
                   ),
                 ),
@@ -372,7 +372,7 @@ class ReceiptDetailScreen extends ConsumerWidget {
 
   String _receiptText(Map<String, dynamic> data) {
     final buffer = StringBuffer()
-      ..writeln((data['nama_outlet'] as String?) ?? 'SANADIQ POS')
+      ..writeln((data['nama_outlet'] as String?) ?? 'SNDQ')
       ..writeln('Kasir: ${(data['cashier_name'] as String?) ?? '-'}')
       ..writeln('No: ${(data['order_no'] as String?) ?? '-'}')
       ..writeln('--------------------------------');

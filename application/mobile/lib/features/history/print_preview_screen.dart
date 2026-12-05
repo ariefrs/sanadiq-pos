@@ -194,7 +194,7 @@ class _PrintPreviewScreenState extends ConsumerState<PrintPreviewScreen> {
     final t = ref.read(receiptTemplateProvider).valueOrNull ?? const ReceiptTemplate();
     final storeName = (t.header1.isNotEmpty)
         ? t.header1
-        : (widget.outletName ?? 'SANADIQ POS');
+        : (widget.outletName ?? 'SNDQ');
 
     final buffer = StringBuffer();
     if (kitchenOnly) {

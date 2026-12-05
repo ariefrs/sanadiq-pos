@@ -646,7 +646,7 @@ class _PosHeader extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  (auth.merchant?['name'] as String?) ?? 'Sanadiq POS',
+                  (auth.merchant?['name'] as String?) ?? 'SNDQ',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Palet **Sanadiq POS — Navy & Crimson** (sumber: `design/`).
+/// Palet **SNDQ — Navy & Crimson** (sumber: `design/`).
 ///
 /// - Primary Deep Navy  `#0B1749` — AppBar, navigasi aktif, teks utama.
 /// - Accent Crimson Red  `#960807` — CTA utama (**Bayar/Checkout**), badge.

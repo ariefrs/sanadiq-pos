@@ -460,7 +460,7 @@ class _ThermalPreview extends StatelessWidget {
             style: TextStyle(fontSize: base - 1.5, fontFamily: 'monospace'),
           ),
           Text(
-            '— Sanadiq POS System —',
+            '— SNDQ —',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: base - 2, fontFamily: 'monospace', color: AppColors.slate),
           ),

@@ -1,4 +1,4 @@
-"""Generate seluruh ikon Sanadiq POS dari favicon Pexita.
+"""Generate seluruh ikon SNDQ dari favicon Pexita.
 
 Sumber tunggal: ~/projects/event/pexita.org/uploads/company/favicon.png (48x48, latar putih).
 Menghasilkan:

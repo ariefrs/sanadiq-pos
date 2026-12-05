@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
-/// Tema **Sanadiq POS — Navy & Crimson**.
+/// Tema **SNDQ — Navy & Crimson**.
 ///
 /// Headline: Plus Jakarta Sans. Body & label: Inter.
 class AppTheme {
