@@ -40,6 +40,9 @@ class MailQueueService
     /**
      * Kirim antrean segera setelah response terkirim ke klien (butuh PHP-FPM).
      * Bila tidak tersedia, biarkan cron `mail:process` yang mengirim.
+     *
+     * Catatan: metode ini tidak lagi dipanggil — pengiriman sekarang sepenuhnya
+     * oleh cron agar laju pengiriman terkendali (mencegah laporan spam host).
      */
     public function kickAfterResponse(int $limit = 10): void
     {

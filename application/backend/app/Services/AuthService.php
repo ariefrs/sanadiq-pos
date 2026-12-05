@@ -283,12 +283,23 @@ class AuthService
         $base     = rtrim((string) config(\Config\App::class)->baseURL, '/');
         $resetUrl = $base . '/reset-password?token=' . $raw;
 
-        // Masuk antrean: request langsung balas, pengiriman oleh mail queue
-        // (kick-after-response bila FPM, sisanya oleh cron mail:process).
-        $html  = $this->resetEmailHtml((string) $user['name'], $resetUrl);
-        $queue = new MailQueueService();
-        $queue->enqueue((string) $user['email'], (string) $user['name'], 'Reset Password SNDQ', $html);
-        $queue->kickAfterResponse();
+        // Cooldown: jangan kirim ulang email reset ke alamat yang sama dalam
+        // 15 menit terakhir (cegah flood/abuse yang terlihat seperti spam oleh
+        // penyedia email).
+        $recent = $db->table('tbl_mail_queue')
+            ->where('to_email', (string) $user['email'])
+            ->where('subject', 'Reset Password SNDQ')
+            ->where('scheduled_at >=', date('Y-m-d H:i:s', time() - 900))
+            ->get()
+            ->getRowArray();
+
+        // Masuk antrean; pengiriman sepenuhnya oleh cron `mail:process` (bukan
+        // kirim langsung) agar laju pengiriman terkendali.
+        if ($recent === null) {
+            $html  = $this->resetEmailHtml((string) $user['name'], $resetUrl);
+            $queue = new MailQueueService();
+            $queue->enqueue((string) $user['email'], (string) $user['name'], 'Reset Password SNDQ', $html);
+        }
     }
 
     /**
