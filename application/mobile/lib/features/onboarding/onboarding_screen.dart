@@ -670,7 +670,7 @@ class _TokenModelPageState extends ConsumerState<_TokenModelPage> {
               Text(
                 '$totalTokens Token',
                 style: const TextStyle(
-                  color: AppColors.mint,
+                  color: AppColors.cloudWhite,
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
                 ),

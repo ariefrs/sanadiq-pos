@@ -776,7 +776,7 @@ class _ProductRow extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 9,
                 fontWeight: FontWeight.w800,
-                color: AppColors.mint,
+                color: AppColors.cloudWhite,
               ),
             ),
           ),

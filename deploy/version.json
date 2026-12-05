@@ -1,11 +1,12 @@
 {
-  "versionName": "1.0.7",
-  "versionCode": 22,
+  "versionName": "1.0.8",
+  "versionCode": 23,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
   "size": 67064319,
-  "sha256": "59b7a553f64b490051f7b666fd648e7db3ca3b6ef05633043bb1a3b429c86e16",
+  "sha256": "795d5a01ff0d7d2e564acef14d628f3737ee0ee05a89f62fc0b3eb38f836a172",
   "changelog": [
+    "Ikon & teks aktif di atas latar gelap kini putih/terang (mudah dibaca)",
     "Teks tombol & badge berlatar merah kini putih (mudah dibaca)",
     "Perbaiki login macet di loading (parsing respons login)",
     "Perbaiki icon launcher (huruf S tidak terpotong)",

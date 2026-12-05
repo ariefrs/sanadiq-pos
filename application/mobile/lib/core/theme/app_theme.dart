@@ -126,7 +126,7 @@ class AppTheme {
             fontSize: 11,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             color: selected
-                ? AppColors.primaryContainer
+                ? AppColors.cloudWhite
                 : AppColors.inverseOnSurface.withValues(alpha: 0.68),
           );
         }),
@@ -134,7 +134,7 @@ class AppTheme {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
             color: selected
-                ? AppColors.primaryContainer
+                ? AppColors.cloudWhite
                 : AppColors.inverseOnSurface.withValues(alpha: 0.68),
           );
         }),
@@ -269,7 +269,7 @@ class AppTheme {
             fontSize: 11,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             color: selected
-                ? AppColors.primaryContainer
+                ? AppColors.cloudWhite
                 : AppColors.inverseOnSurface.withValues(alpha: 0.68),
           );
         }),
@@ -277,7 +277,7 @@ class AppTheme {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
             color: selected
-                ? AppColors.primaryContainer
+                ? AppColors.cloudWhite
                 : AppColors.inverseOnSurface.withValues(alpha: 0.68),
           );
         }),

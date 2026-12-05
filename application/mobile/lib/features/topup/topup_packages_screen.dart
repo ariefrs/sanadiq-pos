@@ -118,7 +118,7 @@ class _TopupPackagesScreenState extends ConsumerState<TopupPackagesScreen> {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.bolt, color: AppColors.mint, size: 18),
+                          const Icon(Icons.bolt, color: AppColors.cloudWhite, size: 18),
                           const SizedBox(width: 6),
                           const Text(
                             'Dompet Kuota Kasir',
@@ -146,7 +146,7 @@ class _TopupPackagesScreenState extends ConsumerState<TopupPackagesScreen> {
                       Text(
                         '${b['token_balance'] ?? 0} Token',
                         style: const TextStyle(
-                          color: AppColors.mint,
+                          color: AppColors.cloudWhite,
                           fontSize: 34,
                           fontWeight: FontWeight.w800,
                           height: 1.1,

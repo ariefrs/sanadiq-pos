@@ -162,7 +162,7 @@ class _TokensScreenState extends ConsumerState<TokensScreen> {
                       Text(
                         '${data['token_balance'] ?? 0}',
                         style: const TextStyle(
-                          color: AppColors.mint,
+                          color: AppColors.cloudWhite,
                           fontSize: 40,
                           fontWeight: FontWeight.w800,
                           height: 1.1,

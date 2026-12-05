@@ -120,7 +120,7 @@ class ReportsScreen extends ConsumerWidget {
                           child: Text(
                             '${i + 1}',
                             style: const TextStyle(
-                              color: AppColors.mint,
+                              color: AppColors.cloudWhite,
                               fontSize: 11,
                               fontWeight: FontWeight.w800,
                             ),

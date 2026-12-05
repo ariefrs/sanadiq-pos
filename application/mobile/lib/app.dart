@@ -53,7 +53,7 @@ class _Splash extends StatelessWidget {
             const SizedBox(
               height: 22,
               width: 22,
-              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.mint),
+              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.cloudWhite),
             ),
             const SizedBox(height: 20),
             Text(

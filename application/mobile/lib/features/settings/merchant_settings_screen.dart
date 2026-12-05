@@ -252,7 +252,7 @@ class _MerchantSettingsScreenState extends ConsumerState<MerchantSettingsScreen>
                           style: const TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.mint,
+                            color: AppColors.cloudWhite,
                           ),
                         ),
                       ),

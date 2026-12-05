@@ -205,7 +205,7 @@ class _TopupInstructionScreenState extends ConsumerState<TopupInstructionScreen>
                       style: const TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.mint,
+                        color: AppColors.cloudWhite,
                         height: 1.1,
                       ),
                     ),

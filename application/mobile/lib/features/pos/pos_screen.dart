@@ -341,7 +341,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                     onTap: _addManualItem,
                     child: const Tooltip(
                       message: 'Tambah item manual',
-                      child: Icon(Icons.playlist_add, color: AppColors.mint),
+                      child: Icon(Icons.playlist_add, color: AppColors.cloudWhite),
                     ),
                   ),
                 ),

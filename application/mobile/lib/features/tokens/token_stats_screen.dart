@@ -192,7 +192,7 @@ class _TokenStatsScreenState extends ConsumerState<TokenStatsScreen> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.bolt, color: AppColors.mint, size: 18),
+                        const Icon(Icons.bolt, color: AppColors.cloudWhite, size: 18),
                         const SizedBox(width: 6),
                         const Text(
                           'Efisiensi Biaya & Burn Rate',
@@ -516,7 +516,7 @@ class _DarkRow extends StatelessWidget {
           style: TextStyle(
             fontSize: 11.5,
             fontWeight: FontWeight.w800,
-            color: highlight ? AppColors.mint : AppColors.cloudWhite,
+            color: highlight ? AppColors.amber : AppColors.cloudWhite,
           ),
         ),
       ],

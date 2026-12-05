@@ -82,7 +82,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       floatingActionButton: index == 0
           ? FloatingActionButton.small(
               backgroundColor: AppColors.midnight,
-              foregroundColor: AppColors.mint,
+              foregroundColor: AppColors.cloudWhite,
               tooltip: 'Menu akun',
               onPressed: () => _showAccountSheet(context, isOwner),
               child: const Icon(Icons.person_outline),

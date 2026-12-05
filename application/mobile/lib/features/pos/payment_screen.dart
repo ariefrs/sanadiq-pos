@@ -89,7 +89,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 Text(
                   _currency.format(widget.total),
                   style: const TextStyle(
-                    color: AppColors.mint,
+                    color: AppColors.cloudWhite,
                     fontSize: 32,
                     fontWeight: FontWeight.w800,
                     height: 1.1,
