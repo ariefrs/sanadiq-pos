@@ -136,14 +136,15 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(m.$2, size: 18, color: AppColors.midnight),
+                        Icon(m.$2, size: 18,
+                            color: _method == m.$1 ? Colors.white : AppColors.midnight),
                         const SizedBox(width: 6),
                         Text(
                           m.$1,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.midnight,
+                            color: _method == m.$1 ? Colors.white : AppColors.midnight,
                           ),
                         ),
                       ],

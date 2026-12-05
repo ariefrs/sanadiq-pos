@@ -360,7 +360,7 @@ class _ReportExportScreenState extends ConsumerState<ReportExportScreen> {
                           style: TextStyle(
                             fontSize: 8,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.midnight,
+                            color: AppColors.onAccent,
                           ),
                         ),
                       ),

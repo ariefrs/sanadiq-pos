@@ -515,7 +515,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                   style: TextStyle(
                                     fontSize: 9,
                                     fontWeight: FontWeight.w800,
-                                    color: AppColors.midnight,
+                                    color: AppColors.onAccent,
                                   ),
                                 ),
                               ),

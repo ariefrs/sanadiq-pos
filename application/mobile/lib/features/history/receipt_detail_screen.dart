@@ -97,7 +97,7 @@ class ReceiptDetailScreen extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 9.5,
                         fontWeight: FontWeight.w800,
-                        color: isVoid ? Colors.white : AppColors.midnight,
+                        color: Colors.white,
                       ),
                     ),
                   ),

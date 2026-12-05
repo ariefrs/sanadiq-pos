@@ -215,7 +215,7 @@ class _TokenStatsScreenState extends ConsumerState<TokenStatsScreen> {
                               style: const TextStyle(
                                 fontSize: 9,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.midnight,
+                                color: AppColors.onAccent,
                               ),
                             ),
                           ),

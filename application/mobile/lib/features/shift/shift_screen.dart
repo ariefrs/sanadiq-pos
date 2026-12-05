@@ -204,7 +204,7 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w800,
-                                color: isOpen ? AppColors.midnight : AppColors.slate,
+                                color: isOpen ? AppColors.onAccent : AppColors.slate,
                               ),
                             ),
                           ),

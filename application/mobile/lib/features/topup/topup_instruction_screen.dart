@@ -215,7 +215,7 @@ class _TopupInstructionScreenState extends ConsumerState<TopupInstructionScreen>
                           _copy(inv.transferTotal.toStringAsFixed(0), 'Total transfer'),
                       style: TextButton.styleFrom(
                         backgroundColor: AppColors.mint,
-                        foregroundColor: AppColors.midnight,
+                        foregroundColor: AppColors.onAccent,
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         minimumSize: const Size(0, 32),
                       ),
@@ -543,7 +543,7 @@ class _TopupStatusScreenState extends ConsumerState<TopupStatusScreen> {
                             style: TextStyle(
                               fontSize: 9,
                               fontWeight: FontWeight.w800,
-                              color: inv.isRejected ? Colors.white : AppColors.midnight,
+                              color: (inv.isVerified || inv.isRejected) ? Colors.white : AppColors.midnight,
                             ),
                           ),
                         ),

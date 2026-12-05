@@ -464,7 +464,7 @@ class _TokenModelPageState extends ConsumerState<_TokenModelPage> {
                   style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.midnight,
+                    color: AppColors.onAccent,
                   ),
                 ),
               ),

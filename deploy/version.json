@@ -1,11 +1,12 @@
 {
-  "versionName": "1.0.6",
-  "versionCode": 21,
+  "versionName": "1.0.7",
+  "versionCode": 22,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
   "size": 67064319,
-  "sha256": "a383c0ac5d8657877b0bedf72ea62fc14e9f0232e569dfdf1a307a8947c25229",
+  "sha256": "59b7a553f64b490051f7b666fd648e7db3ca3b6ef05633043bb1a3b429c86e16",
   "changelog": [
+    "Teks tombol & badge berlatar merah kini putih (mudah dibaca)",
     "Perbaiki login macet di loading (parsing respons login)",
     "Perbaiki icon launcher (huruf S tidak terpotong)",
     "Perbarui tagline menjadi Solusi Niaga & Qasir",

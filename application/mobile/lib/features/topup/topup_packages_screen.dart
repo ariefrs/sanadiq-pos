@@ -136,7 +136,7 @@ class _TopupPackagesScreenState extends ConsumerState<TopupPackagesScreen> {
                               style: TextStyle(
                                 fontSize: 9,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.midnight,
+                                color: AppColors.onAccent,
                               ),
                             ),
                           ),
@@ -423,7 +423,7 @@ class _PackageCard extends StatelessWidget {
                 child: Icon(
                   package.isPopular ? Icons.thumb_up_alt_outlined : Icons.storefront_outlined,
                   size: 20,
-                  color: AppColors.midnight,
+                  color: selected ? Colors.white : AppColors.midnight,
                 ),
               ),
               const SizedBox(width: 12),
@@ -449,10 +449,10 @@ class _PackageCard extends StatelessWidget {
                             ),
                             child: Text(
                               package.badge!,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 9,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.midnight,
+                                color: package.isPopular ? Colors.white : AppColors.midnight,
                               ),
                             ),
                           ),

@@ -335,10 +335,10 @@ class _WidgetCustomizeScreenState extends ConsumerState<WidgetCustomizeScreen> {
                                               ),
                                               child: Text(
                                                 widget.badge,
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   fontSize: 8,
                                                   fontWeight: FontWeight.w800,
-                                                  color: AppColors.midnight,
+                                                  color: widget.mandatory ? Colors.white : AppColors.midnight,
                                                 ),
                                               ),
                                             ),

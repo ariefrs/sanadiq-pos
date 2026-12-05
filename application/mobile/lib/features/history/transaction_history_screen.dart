@@ -577,10 +577,10 @@ class _OrderCard extends StatelessWidget {
                     ),
                     child: Text(
                       syncStatus == 1 ? 'Tersinkron' : 'Menunggu sync',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 8.5,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.midnight,
+                        color: syncStatus == 1 ? Colors.white : AppColors.midnight,
                       ),
                     ),
                   ),

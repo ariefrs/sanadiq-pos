@@ -141,9 +141,14 @@ class _ShareReceiptSheetState extends State<ShareReceiptSheet> {
                           label: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(entry.$3, size: 13),
+                              Icon(entry.$3, size: 13,
+                                  color: _channel == entry.$1 ? Colors.white : AppColors.midnight),
                               const SizedBox(width: 4),
-                              Text(entry.$2, style: const TextStyle(fontSize: 10.5)),
+                              Text(entry.$2,
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    color: _channel == entry.$1 ? Colors.white : AppColors.midnight,
+                                  )),
                             ],
                           ),
                           selected: _channel == entry.$1,
@@ -218,7 +223,7 @@ class _ShareReceiptSheetState extends State<ShareReceiptSheet> {
                             style: TextStyle(
                               fontSize: 8,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.midnight,
+                              color: AppColors.onAccent,
                             ),
                           ),
                         ),

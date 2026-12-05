@@ -227,10 +227,10 @@ class _MerchantSettingsScreenState extends ConsumerState<MerchantSettingsScreen>
                                         width: 14,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2,
-                                          color: AppColors.midnight,
+                                          color: AppColors.onAccent,
                                         ),
                                       )
-                                    : const Icon(Icons.upload, size: 15, color: AppColors.midnight),
+                                    : const Icon(Icons.upload, size: 15, color: AppColors.onAccent),
                               ),
                             ),
                           ),
