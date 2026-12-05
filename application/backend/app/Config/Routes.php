@@ -6,6 +6,7 @@ use CodeIgniter\Router\RouteCollection;
  * @var RouteCollection $routes
  */
 $routes->get('/', 'Home::index');
+$routes->get('panduan', 'Home::panduan');
 $routes->get('lupa-password', 'PasswordController::forgotForm');
 $routes->get('reset-password', 'PasswordController::resetForm');
 

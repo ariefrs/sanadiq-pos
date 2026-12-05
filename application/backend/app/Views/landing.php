@@ -50,18 +50,30 @@ $apkUrl = '/apk/sndq.apk';
     -webkit-font-smoothing: antialiased;
   }
 
-  header {
-    background: var(--navy);
-    padding: 16px 24px;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+  header { background: var(--navy); padding: 16px 24px; }
+  .header-inner {
     max-width: 1120px;
     margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
   }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
   .brand img { height: 40px; width: auto; }
+  .nav { display: flex; align-items: center; gap: 6px; }
+  .nav a {
+    color: #DDE4F5;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 8px;
+    transition: background 150ms ease-out, color 150ms ease-out;
+  }
+  .nav a:hover { color: #fff; background: rgba(255,255,255,0.08); }
+  .nav a.active { color: #fff; background: rgba(255,255,255,0.14); }
   .brand .name {
     color: #fff;
     font-weight: 800;
@@ -230,12 +242,18 @@ $apkUrl = '/apk/sndq.apk';
 </head>
 <body>
 <header>
-  <div class="brand">
-    <img src="/assets/img/sndq-mark-white.png" alt="Logo SNDQ">
-    <div>
-      <div class="name">SNDQ</div>
-      <div class="tag">Solusi Niaga &amp; Qasir</div>
-    </div>
+  <div class="header-inner">
+    <a class="brand" href="/">
+      <img src="/assets/img/sndq-mark-white.png" alt="Logo SNDQ">
+      <div>
+        <div class="name">SNDQ</div>
+        <div class="tag">Solusi Niaga &amp; Qasir</div>
+      </div>
+    </a>
+    <nav class="nav">
+      <a href="/" class="active">Beranda</a>
+      <a href="/panduan">Panduan Pengguna</a>
+    </nav>
   </div>
 </header>
 
