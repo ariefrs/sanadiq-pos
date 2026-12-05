@@ -265,7 +265,7 @@ class _Brand extends StatelessWidget {
         BrandLogo.full(height: 150, onDark: true),
         const SizedBox(height: 14),
         Text(
-          'tap-to-order & tap-to-pay',
+          'Solusi Niaga & Qasir',
           style: TextStyle(
             color: AppColors.cloudWhite.withValues(alpha: 0.75),
             fontSize: 13,
