@@ -17,6 +17,10 @@ class SyncService
 {
     private BaseConnection $db;
 
+    /** Cache lookup kode→id agar satu batch tidak query berulang. */
+    private array $outletCache = [];
+    private array $deviceCache = [];
+
     public function __construct()
     {
         $this->db = db_connect();
@@ -134,26 +138,101 @@ class SyncService
      */
     private function buildOrderRow(int $merchantId, int $userId, array $order): array
     {
+        $outletId = isset($order['outlet_id']) && $order['outlet_id'] !== null
+            ? (int) $order['outlet_id']
+            : $this->resolveOutletId($merchantId, isset($order['outlet_code']) ? (string) $order['outlet_code'] : null);
+
+        $deviceId = isset($order['device_id']) && $order['device_id'] !== null
+            ? (int) $order['device_id']
+            : $this->resolveDeviceId($outletId, isset($order['device_code']) ? (string) $order['device_code'] : null);
+
         return [
-            'merchant_id'   => $merchantId,
-            'outlet_id'     => isset($order['outlet_id']) ? (int) $order['outlet_id'] : null,
-            'device_id'     => isset($order['device_id']) ? (int) $order['device_id'] : null,
-            'client_uuid'   => (string) $order['client_uuid'],
-            'order_no'      => (string) ($order['order_no'] ?? ''),
-            'sub_total'     => (float) ($order['sub_total'] ?? 0),
-            'discount_pct'  => (int) ($order['discount_pct'] ?? 0),
-            'discount'      => (float) ($order['discount'] ?? 0),
-            'vat'           => (float) ($order['vat'] ?? 0),
-            'total'         => (float) ($order['total'] ?? 0),
+            'merchant_id'    => $merchantId,
+            'outlet_id'      => $outletId,
+            'device_id'      => $deviceId,
+            'client_uuid'    => (string) $order['client_uuid'],
+            'order_no'       => (string) ($order['order_no'] ?? ''),
+            'tgl_order'      => $this->resolveTglOrder(isset($order['tgl_order']) ? (string) $order['tgl_order'] : null),
+            'sub_total'      => (float) ($order['sub_total'] ?? 0),
+            'discount_pct'   => (int) ($order['discount_pct'] ?? 0),
+            'discount'       => (float) ($order['discount'] ?? 0),
+            'vat'            => (float) ($order['vat'] ?? 0),
+            'total'          => (float) ($order['total'] ?? 0),
             'pembayaran_via' => isset($order['pembayaran_via']) ? (string) $order['pembayaran_via'] : null,
-            'status'        => (int) ($order['status'] ?? 2),
-            'jumlah_item'   => (int) ($order['jumlah_item'] ?? 0),
-            'sumber'        => isset($order['sumber']) ? (string) $order['sumber'] : 'Offline',
-            'customer_name' => isset($order['customer_name']) ? (string) $order['customer_name'] : null,
-            'sync_status'   => 1,
-            'created_by'    => $userId,
-            'platform'      => isset($order['platform']) ? (string) $order['platform'] : 'Mobile App',
+            'status'         => (int) ($order['status'] ?? 2),
+            'jumlah_item'    => (int) ($order['jumlah_item'] ?? 0),
+            'sumber'         => isset($order['sumber']) ? (string) $order['sumber'] : 'Offline',
+            'customer_name'  => isset($order['customer_name']) ? (string) $order['customer_name'] : null,
+            'sync_status'    => 1,
+            'created_by'     => $userId,
+            'platform'       => isset($order['platform']) ? (string) $order['platform'] : 'Mobile App',
         ];
+    }
+
+    /**
+     * Petakan `tgl_order` dari klien (ISO-8601 UTC) ke string UTC `Y-m-d H:i:s`.
+     * Bila kosong/tak lazim, pakai waktu sekarang agar kolom tetap valid.
+     */
+    private function resolveTglOrder(?string $value): string
+    {
+        $value = $value !== null ? trim($value) : '';
+        if ($value === '') {
+            return date('Y-m-d H:i:s');
+        }
+
+        try {
+            $dt = new \DateTime($value, new \DateTimeZone('UTC'));
+
+            return $dt->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+        } catch (\Throwable) {
+            return date('Y-m-d H:i:s');
+        }
+    }
+
+    /**
+     * Cari id outlet dari kode outlet milik merchant (fallback saat klien
+     * mengirim `outlet_code` alih-alih `outlet_id`).
+     */
+    private function resolveOutletId(int $merchantId, ?string $code): ?int
+    {
+        $code = $code !== null ? trim($code) : '';
+        if ($code === '') {
+            return null;
+        }
+        if (array_key_exists($code, $this->outletCache)) {
+            return $this->outletCache[$code];
+        }
+
+        $row = $this->db->table('tbl_outlets')
+            ->select('id')
+            ->where('merchant_id', $merchantId)
+            ->where('outlet_code', $code)
+            ->get()->getRowArray();
+
+        return $this->outletCache[$code] = $row !== null ? (int) $row['id'] : null;
+    }
+
+    /**
+     * Cari id device dari kode device dalam satu outlet.
+     */
+    private function resolveDeviceId(?int $outletId, ?string $code): ?int
+    {
+        $code = $code !== null ? trim($code) : '';
+        if ($outletId === null || $code === '') {
+            return null;
+        }
+        $key = $outletId . '|' . $code;
+        if (array_key_exists($key, $this->deviceCache)) {
+            return $this->deviceCache[$key];
+        }
+
+        $row = $this->db->table('tbl_devices')
+            ->select('id')
+            ->where('outlet_id', $outletId)
+            ->where('device_code', $code)
+            ->get()->getRowArray();
+
+        return $this->deviceCache[$key] = $row !== null ? (int) $row['id'] : null;
     }
 
     /**

@@ -23,7 +23,13 @@ class SyncController extends ApiController
     {
         // Validasi payload SEBELUM menyentuh database (lazy connection).
         $input = $this->jsonBody();
+
+        // Terima dua bentuk payload: {"orders":[...]} maupun array order
+        // mentah [...]. Versi APK lama mengirim daftar order secara langsung.
         $orders = $input['orders'] ?? null;
+        if (! is_array($orders) && array_is_list($input)) {
+            $orders = $input;
+        }
 
         if (! is_array($orders)) {
             return $this->fail('Field "orders" wajib berupa array.', 422);
@@ -53,6 +59,6 @@ class SyncController extends ApiController
             return $this->fail('Gagal memproses batch sync.', 500);
         }
 
-        return $this->respond($result, 'Batch sync selesai diproses.');
+        return $this->respondRaw($result, 'Batch sync selesai diproses.');
     }
 }
