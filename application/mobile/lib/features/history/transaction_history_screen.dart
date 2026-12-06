@@ -52,7 +52,11 @@ class HistoryRange {
       );
 }
 
-final historyRangeProvider = StateProvider<HistoryRange>((ref) => HistoryRange.today());
+final historyRangeProvider = StateProvider<HistoryRange>((ref) => HistoryRange.lastDays(7));
+
+/// Sinyal reload daftar penjualan — dinaikkan saat tab Penjualan dibuka agar
+/// data terbaru (termasuk yang baru di-sync) langsung dimuat ulang.
+final historyRefreshProvider = StateProvider<int>((ref) => 0);
 
 /// Ringkasan omzet pada rentang aktif.
 final historySummaryProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
@@ -251,6 +255,7 @@ class _TransactionHistoryScreenState extends ConsumerState<TransactionHistoryScr
   Widget build(BuildContext context) {
     final range = ref.watch(historyRangeProvider);
     final summary = ref.watch(historySummaryProvider);
+    ref.listen<int>(historyRefreshProvider, (_, __) => _load());
 
     return Scaffold(
       appBar: AppBar(
@@ -377,7 +382,8 @@ class _TransactionHistoryScreenState extends ConsumerState<TransactionHistoryScr
                 padding: EdgeInsets.all(32),
                 child: Center(
                   child: Text(
-                    'Tidak ada transaksi pada rentang ini.',
+                    'Tidak ada transaksi pada rentang ini. Coba ubah rentang tanggal atau tekan "Muat ulang".',
+                    textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 12, color: AppColors.slate),
                   ),
                 ),

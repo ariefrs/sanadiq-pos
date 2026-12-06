@@ -1,7 +1,7 @@
 name: sanadiq_pos
 description: "SNDQ — POS SaaS offline-first (Solusi Niaga & Qasir)."
 publish_to: 'none'
-version: 1.0.9+24
+version: 1.0.10+25
 
 environment:
   sdk: ^3.13.4

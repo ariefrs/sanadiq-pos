@@ -1,11 +1,13 @@
 {
-  "versionName": "1.0.9",
-  "versionCode": 24,
+  "versionName": "1.0.10",
+  "versionCode": 25,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
   "size": 67097959,
-  "sha256": "d49236c8518071c978b70a5e86df9040a0b368ec19203e97f4bd22dd71e111b1",
+  "sha256": "4627e4f2d7321b37cf148e985815d55e9e6992503d68c090a9a62778cd805ad9",
   "changelog": [
+    "Halaman Penjualan: default rentang 7 Hari agar transaksi terbaru selalu tampil",
+    "Halaman Penjualan: data otomatis dimuat ulang saat tab dibuka (termasuk setelah Sync)",
     "Ikon launcher kini menampilkan SNDQ lengkap (huruf S tidak hilang)",
     "Label tombol Download APK di halaman Panduan kini putih (mudah dibaca)",
     "Ikon & teks aktif di atas latar gelap kini putih/terang (mudah dibaca)",

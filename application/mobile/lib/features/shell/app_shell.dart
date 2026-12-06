@@ -67,7 +67,12 @@ class _AppShellState extends ConsumerState<AppShell> {
       body: IndexedStack(index: index, children: tabs.map((t) => t.page).toList()),
       bottomNavigationBar: NavigationBar(
         selectedIndex: index,
-        onDestinationSelected: (i) => setState(() => _index = i),
+        onDestinationSelected: (i) {
+          setState(() => _index = i);
+          if (tabs[i].label == 'Penjualan') {
+            ref.read(historyRefreshProvider.notifier).state++;
+          }
+        },
         destinations: [
           for (final tab in tabs)
             NavigationDestination(
