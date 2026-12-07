@@ -110,6 +110,17 @@ class _PosScreenState extends ConsumerState<PosScreen> {
             .toList(),
       );
 
+      // Potong stok lokal agar daftar produk POS langsung mencerminkan sisa
+      // stok (server menyusul lewat sync & pullCatalog berikutnya).
+      final stockDeltas = <int, int>{};
+      for (final item in cart.items) {
+        if (item.productId > 0) {
+          stockDeltas[item.productId] = (stockDeltas[item.productId] ?? 0) + item.qty;
+        }
+      }
+      await db.decrementStock(stockDeltas);
+      ref.invalidate(productsProvider);
+
       // Snapshot untuk dialog cetak — keranjang di-clear di bawah.
       final receiptItems = cart.items
           .map(

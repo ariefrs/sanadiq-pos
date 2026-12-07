@@ -6,13 +6,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/network/api_exception.dart';
+import '../../core/config/app_config.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
 import 'print_preview_screen.dart';
 import 'share_receipt_sheet.dart';
+import '../settings/receipt_template_screen.dart';
 
 final _currency = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
 final _dateFormat = DateFormat('d MMM yyyy, HH:mm', 'id_ID');
+
+/// Profil merchant (NPWP & alamat) untuk header/footer struk on-screen.
+final _merchantProfileProvider =
+    FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
+  try {
+    return await ref.watch(apiClientProvider).get('/merchants/me');
+  } catch (_) {
+    return const <String, dynamic>{};
+  }
+});
 
 final orderDetailProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, int>(
   (ref, orderId) async {
@@ -29,6 +41,8 @@ class ReceiptDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final detail = ref.watch(orderDetailProvider(orderId));
+    final tpl = ref.watch(receiptTemplateProvider).valueOrNull ?? const ReceiptTemplate();
+    final merchant = ref.watch(_merchantProfileProvider).valueOrNull ?? const <String, dynamic>{};
 
     return Scaffold(
       appBar: AppBar(
@@ -114,21 +128,59 @@ class ReceiptDetailScreen extends ConsumerWidget {
                 ),
                 child: Column(
                   children: [
-                    // Header toko
+                    // Header toko dari template struk (fallback nama outlet).
                     Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(
                         children: [
-                          const Icon(Icons.storefront, size: 22, color: AppColors.midnight),
-                          const SizedBox(height: 6),
+                          if (tpl.printLogo) ...[
+                            if ((merchant['logo'] as String?)?.isNotEmpty ?? false)
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: Image.network(
+                                  _absUrl(merchant['logo'] as String),
+                                  height: 52,
+                                  width: 52,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => const Icon(
+                                      Icons.storefront,
+                                      size: 22,
+                                      color: AppColors.midnight),
+                                ),
+                              )
+                            else
+                              const Icon(Icons.storefront, size: 22, color: AppColors.midnight),
+                            const SizedBox(height: 6),
+                          ],
                           Text(
-                            (data['nama_outlet'] as String?) ?? 'SNDQ',
+                            tpl.header1.isNotEmpty
+                                ? tpl.header1
+                                : ((data['nama_outlet'] as String?) ?? 'SNDQ'),
+                            textAlign: TextAlign.center,
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
                               color: AppColors.midnight,
                             ),
                           ),
+                          if (tpl.header2.isNotEmpty)
+                            Text(
+                              tpl.header2,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(fontSize: 10, color: AppColors.slate),
+                            ),
+                          if (_resolveAddress(tpl, merchant).isNotEmpty)
+                            Text(
+                              _resolveAddress(tpl, merchant),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(fontSize: 10, color: AppColors.slate),
+                            ),
+                          if (tpl.showNpwp && ((merchant['npwp'] as String?) ?? '').isNotEmpty)
+                            Text(
+                              'NPWP: ${merchant['npwp']}',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(fontSize: 10, color: AppColors.slate),
+                            ),
                           Text(
                             'Kasir: ${(data['cashier_name'] as String?) ?? '-'}',
                             style: const TextStyle(fontSize: 10.5, color: AppColors.slate),
@@ -280,9 +332,12 @@ class ReceiptDetailScreen extends ConsumerWidget {
                             ),
                           ),
                           const SizedBox(height: 4),
-                          const Text(
-                            'Terima kasih atas kunjungan Anda!',
-                            style: TextStyle(fontSize: 10, color: AppColors.slate),
+                          Text(
+                            tpl.footerMessage.isNotEmpty
+                                ? tpl.footerMessage
+                                : 'Terima kasih atas kunjungan Anda!',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 10, color: AppColors.slate),
                           ),
                         ],
                       ),
@@ -484,4 +539,25 @@ class _TotalLine extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Alamat gerai untuk header struk: dari template bila diisi, fallback ke
+/// profil merchant (alamat + kota + telepon).
+String _resolveAddress(ReceiptTemplate tpl, Map<String, dynamic> merchant) {
+  if (tpl.address.isNotEmpty) return tpl.address;
+  final parts = [
+    (merchant['address'] as String?) ?? '',
+    if ((merchant['city'] as String?)?.isNotEmpty ?? false)
+      (merchant['city'] as String?)!,
+    if ((merchant['phone'] as String?)?.isNotEmpty ?? false)
+      'Telp ${merchant['phone']}',
+  ].where((p) => p.isNotEmpty).toList();
+  return parts.join(', ');
+}
+
+/// Bangun URL absolut dari path relatif (mis. `/uploads/logo/x.jpg`).
+String _absUrl(String path) {
+  if (path.startsWith('http')) return path;
+  final base = Uri.parse(AppConfig.apiBaseUrl);
+  return '${base.origin}$path';
 }

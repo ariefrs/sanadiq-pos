@@ -66,4 +66,60 @@ class MerchantController extends ApiController
 
         return $this->respond($rows, 'Riwayat mutasi token.');
     }
+
+    /**
+     * Unggah logo merchant (multipart `logo`) → simpan ke /uploads/logo dan
+     * perbarui kolom `tbl_merchants.logo`. Path relatif dikembalikan agar
+     * mobile membangun URL absolut dari basis API.
+     */
+    public function logo()
+    {
+        $file = $this->request->getFile('logo');
+
+        if ($file === null || ! $file->isValid() || $file->getError() === UPLOAD_ERR_NO_FILE) {
+            return $this->fail('Berkas logo tidak ditemukan atau tidak valid.', 422);
+        }
+
+        $allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'];
+        if (! in_array(strtolower((string) $file->getMimeType()), $allowed, true)) {
+            return $this->fail('Format logo harus JPG, PNG, atau WEBP.', 422);
+        }
+
+        if ($file->getSize() > 4 * 1024 * 1024) {
+            return $this->fail('Ukuran logo maksimal 4 MB.', 422);
+        }
+
+        $merchantId = (int) CurrentUser::merchantId();
+
+        // Direktori publik: <docroot>/uploads/logo (FCPATH = public_html/sanadiq).
+        $dir = rtrim(FCPATH, '/\\') . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'logo';
+        if (! is_dir($dir) && ! mkdir($dir, 0775, true) && ! is_dir($dir)) {
+            return $this->fail('Gagal membuat direktori unggahan.', 500);
+        }
+
+        $ext   = strtolower($file->getClientExtension() ?: 'jpg');
+        $ext   = $ext === 'jpeg' ? 'jpg' : $ext;
+        $name  = 'merchant_' . $merchantId . '_' . time() . '.' . $ext;
+
+        try {
+            $file->move($dir, $name, true);
+        } catch (\Throwable $e) {
+            return $this->fail('Gagal menyimpan logo: ' . $e->getMessage(), 500);
+        }
+
+        $path = '/uploads/logo/' . $name;
+
+        // Hapus logo lama (bila ada) agar tidak menumpuk.
+        $old = (new MerchantModel())->find($merchantId);
+        if (is_array($old) && ! empty($old['logo'])) {
+            $oldFile = rtrim(FCPATH, '/\\') . str_replace('/', DIRECTORY_SEPARATOR, (string) $old['logo']);
+            if (is_file($oldFile)) {
+                @unlink($oldFile);
+            }
+        }
+
+        (new MerchantModel())->update($merchantId, ['logo' => $path]);
+
+        return $this->respondRaw(['logo' => $path], 'Logo merchant diperbarui.');
+    }
 }

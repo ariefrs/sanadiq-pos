@@ -20,3 +20,5 @@ deploy/out/
 
 # ==== HERMES AGENT RUNTIME (bukan bagian produk) ====
 .hermes/
+# Kotlin incremental compiler session files
+application/mobile/android/.kotlin/

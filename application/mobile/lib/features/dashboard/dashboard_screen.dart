@@ -21,6 +21,10 @@ const _ranges = <String, String>{
   '30d': '30 Hari',
 };
 
+/// Sinyal muat-ulang Dashboard — dinaikkan saat tab Dashboard dibuka agar
+/// angka (omzet/transaksi) langsung segar tanpa perlu tarik-turun manual.
+final dashboardRefreshProvider = StateProvider<int>((ref) => 0);
+
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
 
@@ -36,6 +40,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   Widget build(BuildContext context) {
     final data = ref.watch(dashboardProvider(_range));
     final auth = ref.watch(authControllerProvider);
+    ref.listen<int>(dashboardRefreshProvider, (_, __) {
+      setState(() => _updatedAt = DateTime.now());
+      ref.invalidate(dashboardProvider(_range));
+    });
 
     return Scaffold(
       appBar: AppBar(

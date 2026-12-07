@@ -71,6 +71,8 @@ class _AppShellState extends ConsumerState<AppShell> {
           setState(() => _index = i);
           if (tabs[i].label == 'Penjualan') {
             ref.read(historyRefreshProvider.notifier).state++;
+          } else if (tabs[i].label == 'Dashboard') {
+            ref.read(dashboardRefreshProvider.notifier).state++;
           }
         },
         destinations: [

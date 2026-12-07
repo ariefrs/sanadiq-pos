@@ -1,11 +1,15 @@
 {
-  "versionName": "1.0.10",
-  "versionCode": 25,
+  "versionName": "1.0.11",
+  "versionCode": 26,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
   "size": 67097959,
-  "sha256": "4627e4f2d7321b37cf148e985815d55e9e6992503d68c090a9a62778cd805ad9",
+  "sha256": "1b30cc3e64911cbc93372153df1fe0e116f4d0adea72ad73aaf63759f797487c",
   "changelog": [
+    "Struk kini memakai template yang diedit (nama gerai, slogan, alamat, footer)",
+    "Transaksi kini otomatis memotong stok produk (lokal & server)",
+    "Unggah logo merchant kini berfungsi (tampil di profil)",
+    "Dashboard & Penjualan dimuat ulang saat tab dibuka agar angka konsisten",
     "Halaman Penjualan: default rentang 7 Hari agar transaksi terbaru selalu tampil",
     "Halaman Penjualan: data otomatis dimuat ulang saat tab dibuka (termasuk setelah Sync)",
     "Ikon launcher kini menampilkan SNDQ lengkap (huruf S tidak hilang)",

@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../core/database/app_database.dart';
+import '../../core/config/app_config.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../settings/receipt_template_screen.dart';
@@ -55,6 +56,14 @@ class _PrintPreviewScreenState extends ConsumerState<PrintPreviewScreen> {
   }
 
   String get _merchantNpwp => (_merchant?['npwp'] as String?) ?? '';
+
+  /// URL absolut logo merchant untuk header pratinjau struk.
+  String? get _merchantLogo {
+    final logo = (_merchant?['logo'] as String?) ?? '';
+    if (logo.isEmpty) return null;
+    if (logo.startsWith('http')) return logo;
+    return '${Uri.parse(AppConfig.apiBaseUrl).origin}$logo';
+  }
 
   String get _merchantAddress {
     final parts = [
@@ -268,6 +277,17 @@ class _PrintPreviewScreenState extends ConsumerState<PrintPreviewScreen> {
                     style: const TextStyle(fontSize: 9.5, fontFamily: 'monospace'),
                   ),
                 const SizedBox(height: 6),
+                // Logo merchant di header (bila "Cetak logo" aktif).
+                if (_template.printLogo && _merchantLogo != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Image.network(
+                      _merchantLogo!,
+                      height: 44,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                    ),
+                  ),
                 // Header dari template (sama seperti yang dicetak).
                 if (_headerName.isNotEmpty)
                   Padding(

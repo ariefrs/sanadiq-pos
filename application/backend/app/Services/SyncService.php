@@ -97,6 +97,15 @@ class SyncService
 
                     if ((int) ($order['status'] ?? 0) === 2) {
                         $newSuccessfulOrderIds[] = $orderId;
+
+                        // Potong stok server untuk transaksi sukses + catat mutasi
+                        // (OUT/sales) agar Dashboard "Keluar" & stok kritis akurat.
+                        $this->decrementStock(
+                            $merchantId,
+                            (int) ($newOrderRows[$i]['outlet_id'] ?? 0),
+                            $orderId,
+                            ($order['details'] ?? $order['items'] ?? [])
+                        );
                     }
 
                     foreach (($order['details'] ?? $order['items'] ?? []) as $item) {
@@ -256,6 +265,60 @@ class SyncService
             'is_void'       => (int) ($item['is_void'] ?? 0),
             'keterangan'    => isset($item['keterangan']) ? (string) $item['keterangan'] : null,
         ];
+    }
+
+    /**
+     * Potong stok produk untuk order sukses + catat mutasi stok (OUT/sales).
+     * Idempotent secara alami karena hanya dipanggil untuk order BARU
+     * (order yang sudah ada dilewati lewat filter `client_uuid`).
+     *
+     * @param array<int, array<string, mixed>> $items
+     */
+    private function decrementStock(int $merchantId, int $outletId, int $orderId, array $items): void
+    {
+        foreach ($items as $item) {
+            $productId = (int) ($item['product_id'] ?? 0);
+            $qty       = (float) ($item['qty'] ?? 0);
+
+            if ($productId <= 0 || $qty <= 0) {
+                continue;
+            }
+            if ((int) ($item['is_void'] ?? 0) === 1) {
+                continue;
+            }
+
+            // Kunci baris produk agar dua order paralel tidak menyebabkan nilai
+            // balapan (lost update).
+            $product = $this->db->query(
+                'SELECT stok_saat_ini FROM tbl_products WHERE id = ? AND merchant_id = ? FOR UPDATE',
+                [$productId, $merchantId]
+            )->getRowArray();
+
+            if ($product === null) {
+                continue; // Produk tidak ada / bukan milik merchant — lewati.
+            }
+
+            $before = (float) $product['stok_saat_ini'];
+            $after  = $before - $qty;
+
+            $this->db->table('tbl_products')
+                ->where('id', $productId)
+                ->where('merchant_id', $merchantId)
+                ->update(['stok_saat_ini' => $after]);
+
+            if ($outletId > 0) {
+                $this->db->table('tbl_stock_mutations')->insert([
+                    'merchant_id'  => $merchantId,
+                    'outlet_id'    => $outletId,
+                    'product_id'   => $productId,
+                    'type'         => 1, // OUT
+                    'source'       => 1, // sales
+                    'reference_id' => $orderId,
+                    'qty'          => $qty,
+                    'balance_after' => $after,
+                ]);
+            }
+        }
     }
 
     /**

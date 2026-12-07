@@ -183,6 +183,23 @@ class AppDatabase extends _$AppDatabase {
 
   Future<List<LocalCategory>> allCategories() => select(localCategories).get();
 
+  /// Kurangi stok produk lokal setelah penjualan (offline-first), sehingga
+  /// daftar produk di POS langsung mencerminkan stok terkini sebelum server
+  /// menyusul lewat `pullCatalog`. `deltas` = peta productId → jumlah terjual.
+  Future<void> decrementStock(Map<int, int> deltas) async {
+    final entries = deltas.entries.where((e) => e.key > 0 && e.value > 0).toList();
+    if (entries.isEmpty) return;
+    await transaction(() async {
+      for (final e in entries) {
+        final row = await (select(localProducts)..where((t) => t.id.equals(e.key)))
+            .getSingleOrNull();
+        if (row == null) continue;
+        await (update(localProducts)..where((t) => t.id.equals(e.key)))
+            .write(LocalProductsCompanion(stok: Value(row.stok - e.value)));
+      }
+    });
+  }
+
   // ---------------- Order ----------------
 
   Future<int> countUnsyncedOrders() async {
