@@ -1,11 +1,12 @@
 {
-  "versionName": "1.0.11",
-  "versionCode": 26,
+  "versionName": "1.0.12",
+  "versionCode": 27,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
   "size": 67097959,
-  "sha256": "1b30cc3e64911cbc93372153df1fe0e116f4d0adea72ad73aaf63759f797487c",
+  "sha256": "d9ff4af688ab2eb8edff0a83f43841f5a13780ade8a004d778bf491ced1d3c4d",
   "changelog": [
+    "Logo merchant kini tampil di header struk (bila 'Cetak logo' aktif)",
     "Struk kini memakai template yang diedit (nama gerai, slogan, alamat, footer)",
     "Transaksi kini otomatis memotong stok produk (lokal & server)",
     "Unggah logo merchant kini berfungsi (tampil di profil)",
