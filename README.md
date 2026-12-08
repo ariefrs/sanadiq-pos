@@ -1,6 +1,6 @@
 # org.pexita.sanadiq.pos
 
-**Sanadiq POS**, adalah aplikasi Point of Service (POS) berbasis Cloud dan SaaS (Software as a Service) multi-merchant untuk UMKM kuliner binaan **Pexita** menggunakan model monetisasi berbasis token (_credit/token-based feature gating_). Aplikasi ini dirancang dengan pendekatan _mobile-first_ (Android/iOS via Flutter) dan _offline-first capability_ dengan sinkronisasi berkala setiap 30 menit, memungkinkan operasional kasir tetap berjalan lancar meski tanpa koneksi internet.
+**Sanadiq POS**, adalah aplikasi Point of Sales (POS) berbasis Cloud dan SaaS (Software as a Service) multi-merchant untuk UMKM kuliner binaan **Pexita** menggunakan model monetisasi berbasis token (_credit/token-based feature gating_). Aplikasi ini dirancang dengan pendekatan _mobile-first_ (Android/iOS via Flutter) dan _offline-first capability_ dengan sinkronisasi berkala setiap 30 menit, memungkinkan operasional kasir tetap berjalan lancar meski tanpa koneksi internet.
 
 ---
 
