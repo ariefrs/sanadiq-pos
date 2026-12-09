@@ -63,6 +63,8 @@ class AdminShell extends ConsumerWidget {
                     ],
                   ),
                 ),
+                // Selalu terlihat: berada di luar daftar menu yang bisa digulir.
+                _SidebarFooter(collapsed: collapsed),
               ],
             ),
           ),
@@ -224,6 +226,61 @@ class _NavTile extends ConsumerWidget {
   }
 }
 
+class _SidebarFooter extends ConsumerWidget {
+  const _SidebarFooter({required this.collapsed});
+  final bool collapsed;
+
+  Future<void> _logout(BuildContext context, WidgetRef ref) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Keluar'),
+        content: const Text('Yakin ingin keluar dari panel admin?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Batal')),
+          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Keluar')),
+        ],
+      ),
+    );
+    if (ok == true) await ref.read(authControllerProvider.notifier).logout();
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final fg = dark ? AppColors.inverseOnSurface : AppColors.onSurfaceVariant;
+
+    final label = Text(
+      'Keluar',
+      style: TextStyle(fontFamily: 'Inter', fontSize: 13.5, fontWeight: FontWeight.w500, color: fg),
+    );
+    final icon = Icon(Icons.logout, size: 20, color: fg);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 6, 10, 12),
+      child: InkWell(
+        key: const ValueKey('sidebar-logout'),
+        borderRadius: BorderRadius.circular(10),
+        onTap: () => _logout(context, ref),
+        child: Container(
+          height: 44,
+          padding: EdgeInsets.symmetric(horizontal: collapsed ? 0 : 12),
+          child: collapsed
+              ? Center(child: Tooltip(message: 'Keluar', child: icon))
+              : Row(
+                  children: [
+                    icon,
+                    const SizedBox(width: 12),
+                    Expanded(child: label),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
 class _TopBar extends ConsumerWidget {
   const _TopBar({required this.adminName, this.adminEmail});
   final String adminName;
@@ -236,60 +293,69 @@ class _TopBar extends ConsumerWidget {
     final collapsed = ref.watch(sidebarCollapsedProvider);
     final isDark = ref.watch(themeModeProvider) == ThemeMode.dark;
 
-    return Container(
-      height: 64,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      decoration: BoxDecoration(
-        color: dark ? AppColors.midnightSoft : AppColors.surfaceContainerLowest,
-        border: Border(bottom: BorderSide(color: theme.dividerColor)),
-      ),
-      child: Row(
-        children: [
-          // Toggle collapse (saat collapsed) + judul bagian.
-          if (collapsed)
-            IconButton(
-              tooltip: 'Expand sidebar',
-              icon: Icon(Icons.menu, color: Theme.of(context).colorScheme.onSurface),
-              onPressed: () => ref.read(sidebarCollapsedProvider.notifier).state = false,
-            ),
-          const Spacer(),
-          IconButton(
-            tooltip: isDark ? 'Mode terang' : 'Mode gelap',
-            icon: Icon(isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
-            onPressed: () => ref.read(themeModeProvider.notifier).state =
-                isDark ? ThemeMode.light : ThemeMode.dark,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Pada ruang sempit (ponsel, sidebar terbuka) nama & email disembunyikan
+        // agar isi bilah tidak meluber keluar layar.
+        final compact = constraints.maxWidth < 220;
+        final textColor = Theme.of(context).colorScheme.onSurface;
+        // Dua tombol 48px butuh lebar ~112px; di bawah itu tombol tema
+        // disembunyikan agar hanya notifikasi yang tampil (mis. ponsel sempit).
+        final showTheme = constraints.maxWidth >= 112;
+
+        return Container(
+          height: 64,
+          padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 20),
+          decoration: BoxDecoration(
+            color: dark ? AppColors.midnightSoft : AppColors.surfaceContainerLowest,
+            border: Border(bottom: BorderSide(color: theme.dividerColor)),
           ),
-          const SizedBox(width: 4),
-          IconButton(
-            tooltip: 'Notifikasi',
-            icon: const Icon(Icons.notifications_outlined),
-            onPressed: () => context.go('/notifications'),
-          ),
-          const SizedBox(width: 8),
-          const _AdminAvatar(),
-          const SizedBox(width: 10),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
-              Text(adminName, style: theme.textTheme.titleSmall),
-              if (adminEmail != null)
-                Text(adminEmail!, style: theme.textTheme.labelSmall),
+              // Toggle collapse (saat collapsed).
+              if (collapsed)
+                IconButton(
+                  tooltip: 'Expand sidebar',
+                  icon: Icon(Icons.menu, color: textColor),
+                  onPressed: () => ref.read(sidebarCollapsedProvider.notifier).state = false,
+                ),
+              const Spacer(),
+              if (showTheme)
+                IconButton(
+                  tooltip: isDark ? 'Mode terang' : 'Mode gelap',
+                  icon: Icon(isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
+                  onPressed: () => ref.read(themeModeProvider.notifier).state = isDark ? ThemeMode.light : ThemeMode.dark,
+                ),
+              IconButton(
+                tooltip: 'Notifikasi',
+                icon: const Icon(Icons.notifications_outlined),
+                onPressed: () => context.go('/notifications'),
+              ),
+              if (!compact) const SizedBox(width: 8),
+              if (!compact) ...[
+                Tooltip(
+                  message: adminEmail == null ? adminName : '$adminName\n$adminEmail',
+                  child: const _AdminAvatar(),
+                ),
+                const SizedBox(width: 10),
+              ],
+              // Nama & email menyusut mengikuti ruang tersisa.
+              if (!compact)
+                Flexible(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(adminName, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall),
+                      if (adminEmail != null)
+                        Text(adminEmail!, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.labelSmall),
+                    ],
+                  ),
+                ),
             ],
           ),
-          const SizedBox(width: 12),
-          PopupMenuButton<String>(
-            icon: const Icon(Icons.expand_more, size: 20),
-            tooltip: 'Menu akun',
-            onSelected: (v) {
-              if (v == 'logout') ref.read(authControllerProvider.notifier).logout();
-            },
-            itemBuilder: (context) => [
-              const PopupMenuItem(value: 'logout', child: Text('Keluar (Logout)')),
-            ],
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
