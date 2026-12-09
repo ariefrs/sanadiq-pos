@@ -71,7 +71,7 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                     DataCell(Text('${i.tokensRewarded}')),
                     DataCell(Text('Rp ${_rp(i.amountPaid)}')),
                     DataCell(_webhookPill(i.paymentStatus)),
-                    DataCell(Text(i.verifiedAt ?? '—', style: const TextStyle(fontSize: 12))),
+                    DataCell(Text(i.paidAt ?? '—', style: const TextStyle(fontSize: 12))),
                     DataCell(Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -147,6 +147,7 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
             _row('Status', i.paymentStatus),
             _row('Metode', i.paymentMethod ?? '—'),
             _row('Dibuat', i.createdAt),
+            _row('Dibayar', i.paidAt ?? '—'),
             _row('Diverifikasi', i.verifiedAt ?? '—'),
           ],
         ),

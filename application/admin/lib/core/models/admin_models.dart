@@ -201,6 +201,7 @@ class TopupInvoice {
     required this.createdAt,
     this.senderName,
     this.proofImage,
+    this.paidAt,
   });
 
   final int id;
@@ -218,6 +219,9 @@ class TopupInvoice {
 
   /// Path bukti transfer, relatif terhadap host API (mis. `/uploads/topup/x.jpg`).
   final String? proofImage;
+
+  /// Waktu pemilik mengunggah bukti transfer (`uploaded_at`) = saat dibayar.
+  final String? paidAt;
   final String? verifiedAt;
   final String createdAt;
 
@@ -238,6 +242,7 @@ class TopupInvoice {
         proofImage: (j['proof_image'] == null || j['proof_image'] == '')
             ? null
             : _toStr(j['proof_image']),
+        paidAt: j['uploaded_at'] == null ? null : _toStr(j['uploaded_at']),
         verifiedAt: j['verified_at'] == null ? null : _toStr(j['verified_at']),
         createdAt: _toStr(j['created_at']),
       );
