@@ -406,7 +406,8 @@ class TopupService
     private function notifyTelegram(int $merchantId, int $invoiceId): ?int
     {
         $token  = trim((string) env('TELEGRAM_BOT_TOKEN', ''));
-        $chatId = trim((string) env('TELEGRAM_CHAT_ID', ''));
+        // Nama key sesuai .env: TELEGRAM_ADMIN_CHAT_ID (fallback nama lama).
+        $chatId = trim((string) (env('TELEGRAM_ADMIN_CHAT_ID') ?? env('TELEGRAM_CHAT_ID', '')));
 
         if ($token === '' || $chatId === '') {
             return null; // belum dikonfigurasi — bukan error fatal.
