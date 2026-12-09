@@ -1,11 +1,12 @@
 {
-  "versionName": "1.0.12",
-  "versionCode": 27,
+  "versionName": "1.0.13",
+  "versionCode": 28,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
-  "size": 67097959,
-  "sha256": "d9ff4af688ab2eb8edff0a83f43841f5a13780ade8a004d778bf491ced1d3c4d",
+  "size": 67114343,
+  "sha256": "bd0924ea01788e341ab53cd00451e7330c31921ecf17815befb190d0f5282ba3",
   "changelog": [
+    "E-struk WhatsApp: penutup pesan kini nama gerai (bukan SNDQ) & pesan dapat diedit",
     "Logo merchant kini tampil di header struk (bila 'Cetak logo' aktif)",
     "Struk kini memakai template yang diedit (nama gerai, slogan, alamat, footer)",
     "Transaksi kini otomatis memotong stok produk (lokal & server)",
