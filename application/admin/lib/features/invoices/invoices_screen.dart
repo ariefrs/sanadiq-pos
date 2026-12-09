@@ -1,3 +1,5 @@
+import 'dart:html' as html;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -21,12 +23,19 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
 
   static const _options = ['All', 'Verified', 'Pending', 'Expired'];
 
+  /// Nilai `status` yang dikirim ke `/admin/invoices`.
+  ///
+  /// 'Pending' = belum dibayar + bukti sudah dilampirkan (menunggu verifikasi),
+  /// karena keduanya adalah antrean kerja admin.
   static String _statusOf(String label) => switch (label) {
         'Verified' => 'verified',
         'Pending' => 'pending',
         'Expired' => 'expired',
         _ => 'all',
       };
+
+  /// Status yang boleh diverifikasi manual (bukti sudah dilampirkan).
+  static bool _canVerify(String status) => status == 'waiting_verification' || status == 'pending';
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +80,13 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                           label: const Text('Inspect'),
                           onPressed: () => _inspect(i),
                         ),
-                        if (i.paymentStatus == 'pending')
+                        if (i.proofImage != null)
+                          TextButton.icon(
+                            icon: const Icon(Icons.image_outlined, size: 16),
+                            label: const Text('View Proof'),
+                            onPressed: () => _viewProof(context, i),
+                          ),
+                        if (_canVerify(i.paymentStatus))
                           TextButton.icon(
                             icon: const Icon(Icons.verified_outlined, size: 16),
                             label: const Text('Verify'),
@@ -93,18 +108,28 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
   Widget _webhookPill(String status) {
     final tone = switch (status) {
       'verified' => 'success',
-      'pending' => 'warning',
-      'expired' => 'error',
+      'pending' => 'neutral',
+      'waiting_verification' => 'warning',
+      'expired' || 'rejected' => 'error',
       _ => 'neutral',
     };
-    return StatusPill(
-      label: status.replaceFirst(status[0], status[0].toUpperCase()),
-      tone: tone,
-    );
+    final label = switch (status) {
+      'waiting_verification' => 'Waiting Verification',
+      'rejected' => 'Rejected',
+      _ => status.replaceFirst(status[0], status[0].toUpperCase()),
+    };
+    return StatusPill(label: label, tone: tone);
   }
 
-  void _inspect(TopupInvoice i) {
-    showDialog<void>(
+  /// Buka bukti transfer di tab baru. `proofImage` bersifat relatif terhadap
+  /// origin (admin & API berada di host yang sama), mis. `/uploads/topup/x.jpg`.
+  void _viewProof(BuildContext context, TopupInvoice i) {
+    final url = Uri.base.origin + (i.proofImage ?? '');
+    html.window.open(url, '_blank');
+  }
+
+  Future<void> _inspect(TopupInvoice i) {
+    return showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Detail Invoice'),
@@ -117,6 +142,8 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
             _row('Token', '${i.tokensRewarded}'),
             _row('Dibayar', 'Rp ${_rp(i.amountPaid)}'),
             _row('Total transfer', 'Rp ${_rp(i.transferTotal)}'),
+            _row('Pengirim', i.senderName ?? '—'),
+            _row('Bukti transfer', i.proofImage == null ? 'Belum ada' : 'Tersedia'),
             _row('Status', i.paymentStatus),
             _row('Metode', i.paymentMethod ?? '—'),
             _row('Dibuat', i.createdAt),

@@ -285,9 +285,15 @@ class AdminService
             ->orderBy('i.id', 'DESC');
 
         if ($status !== null && $status !== 'all') {
-            $map = ['verified' => 'verified', 'pending' => 'pending', 'expired' => 'expired'];
+            // 'pending' = antrean kerja admin: belum dibayar + bukti sudah
+            // dilampirkan (menunggu verifikasi).
+            $map = [
+                'verified' => ['verified'],
+                'pending'  => ['pending', 'waiting_verification'],
+                'expired'  => ['expired', 'rejected'],
+            ];
             if (isset($map[$status])) {
-                $builder->where('i.payment_status', $map[$status]);
+                $builder->whereIn('i.payment_status', $map[$status]);
             }
         }
 

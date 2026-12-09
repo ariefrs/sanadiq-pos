@@ -199,6 +199,8 @@ class TopupInvoice {
     required this.paymentMethod,
     required this.verifiedAt,
     required this.createdAt,
+    this.senderName,
+    this.proofImage,
   });
 
   final int id;
@@ -210,9 +212,16 @@ class TopupInvoice {
   final int tokensRewarded;
   final String paymentStatus;
   final String? paymentMethod;
+
+  /// Nama pemilik rekening pengirim (opsional, dari mobile).
+  final String? senderName;
+
+  /// Path bukti transfer, relatif terhadap host API (mis. `/uploads/topup/x.jpg`).
+  final String? proofImage;
   final String? verifiedAt;
   final String createdAt;
 
+  /// Lengkapi field opsional agar baris lama tanpa kolom tersebut tetap terbaca.
   factory TopupInvoice.fromJson(Map<String, dynamic> j) => TopupInvoice(
         id: _toInt(j['id']),
         orderId: _toStr(j['order_id']),
@@ -223,6 +232,12 @@ class TopupInvoice {
         tokensRewarded: _toInt(j['tokens_rewarded']),
         paymentStatus: _toStr(j['payment_status']),
         paymentMethod: j['payment_method'] == null ? null : _toStr(j['payment_method']),
+        senderName: (j['sender_name'] == null || j['sender_name'] == '')
+            ? null
+            : _toStr(j['sender_name']),
+        proofImage: (j['proof_image'] == null || j['proof_image'] == '')
+            ? null
+            : _toStr(j['proof_image']),
         verifiedAt: j['verified_at'] == null ? null : _toStr(j['verified_at']),
         createdAt: _toStr(j['created_at']),
       );
