@@ -46,6 +46,35 @@ class TopupService
     }
 
     /**
+     * Daftar rekening tujuan aktif dari env (untuk katalog top-up mobile).
+     *
+     * @return array<int, array{code:string, account_no:string, account_name:string}>
+     */
+    public function bankAccounts(): array
+    {
+        $accounts = [
+            ['code' => 'MANDIRI', 'no_key' => 'BANK_MANDIRI_ACCOUNT', 'name_key' => 'BANK_MANDIRI_NAME'],
+            ['code' => 'BCA', 'no_key' => 'BANK_BCA_ACCOUNT', 'name_key' => 'BANK_BCA_NAME'],
+            ['code' => 'BRI', 'no_key' => 'BANK_BRI_ACCOUNT', 'name_key' => 'BANK_BRI_NAME'],
+        ];
+
+        $result = [];
+        foreach ($accounts as $account) {
+            $no   = trim((string) env($account['no_key'], ''));
+            $name = trim((string) env($account['name_key'], ''));
+            if ($no !== '' && $name !== '') {
+                $result[] = [
+                    'code'         => $account['code'],
+                    'account_no'   => $no,
+                    'account_name' => $name,
+                ];
+            }
+        }
+
+        return $result;
+    }
+
+    /**
      * Buat invoice top-up (status pending).
      */
     public function createInvoice(int $merchantId, int $userId, int $packageId, ?string $paymentMethod = null): array
@@ -60,6 +89,53 @@ class TopupService
             throw new \RuntimeException('Paket tidak ditemukan atau nonaktif.');
         }
 
+        return $this->createInvoiceFromPackage($merchantId, $userId, $package, $paymentMethod);
+    }
+
+    /**
+     * Buat invoice dari kode paket (kontrak mobile: `package_code`).
+     */
+    public function createInvoiceByCode(int $merchantId, int $userId, string $code, ?string $paymentMethod = null): array
+    {
+        $package = $this->db->table('tbl_topup_packages')
+            ->where('code', $code)
+            ->where('is_active', 1)
+            ->get()
+            ->getRowArray();
+
+        if ($package === null) {
+            throw new \RuntimeException('Paket tidak ditemukan atau nonaktif.');
+        }
+
+        return $this->createInvoiceFromPackage($merchantId, $userId, $package, $paymentMethod);
+    }
+
+    /**
+     * Buat invoice top-up nominal bebas (slider), token dihitung dari
+     * `PRICE_PER_TOKEN` bila tidak diberikan eksplisit.
+     */
+    public function createCustomInvoice(int $merchantId, int $userId, float $amountPaid, int $tokens, ?string $paymentMethod = null): array
+    {
+        $rate   = (int) env('PRICE_PER_TOKEN', 5);
+        $tokens = $tokens > 0 ? $tokens : ($rate > 0 ? (int) floor($amountPaid / $rate) : 0);
+
+        if ($amountPaid <= 0 || $tokens <= 0) {
+            throw new \RuntimeException('Nominal top-up tidak valid.');
+        }
+
+        return $this->createInvoiceFromPackage($merchantId, $userId, [
+            'price'  => $amountPaid,
+            'tokens' => $tokens,
+        ], $paymentMethod);
+    }
+
+    /**
+     * Susun & simpan invoice top-up dari sebuah paket (atau nominal custom).
+     *
+     * @param array<string, mixed> $package (minimal: price, tokens)
+     */
+    private function createInvoiceFromPackage(int $merchantId, int $userId, array $package, ?string $paymentMethod = null): array
+    {
         $merchant = (new MerchantModel())->find($merchantId);
         $merchantCode = isset($merchant['code']) ? (string) $merchant['code'] : 'XXXX';
 
@@ -99,13 +175,15 @@ class TopupService
     }
 
     /**
-     * Lampirkan bukti transfer (menunggu verifikasi).
+     * Lampirkan bukti transfer (menunggu verifikasi) + kirim notifikasi Telegram.
+     *
+     * @return array{invoice:?array, telegram_sent:bool}
      */
-    public function uploadProof(int $merchantId, int $invoiceId, string $proofImage, ?string $senderName = null): ?array
+    public function uploadProof(int $merchantId, int $invoiceId, string $proofImage, ?string $senderName = null): array
     {
         $invoice = $this->findInvoice($invoiceId, $merchantId);
         if ($invoice === null) {
-            return null;
+            return ['invoice' => null, 'telegram_sent' => false];
         }
 
         $this->db->table('tbl_topup_invoices')
@@ -119,7 +197,52 @@ class TopupService
                 'uploaded_at'       => date('Y-m-d H:i:s'),
             ]);
 
-        return $this->findInvoice($invoiceId, $merchantId);
+        // Kirim notifikasi ke Telegram (bila bot dikonfigurasi) & catat jejak.
+        $telegramMessageId = $this->notifyTelegram($merchantId, $invoiceId);
+        $telegramSent = $telegramMessageId !== null;
+
+        if ($telegramSent) {
+            $this->db->table('tbl_topup_invoices')->where('id', $invoiceId)->update([
+                'telegram_sent_at'     => date('Y-m-d H:i:s'),
+                'telegram_message_id'  => $telegramMessageId,
+            ]);
+        }
+
+        return [
+            'invoice'       => $this->findInvoice($invoiceId, $merchantId),
+            'telegram_sent' => $telegramSent,
+        ];
+    }
+
+    /**
+     * Resolusi id invoice dari `order_id` (string) ATAU id numerik — mobile
+     * mengirim `order_id` string pada path, bukan id integer.
+     */
+    public function resolveInvoiceId(string $orderIdOrId, int $merchantId): ?int
+    {
+        if ($orderIdOrId === '') {
+            return null;
+        }
+
+        $numeric = filter_var($orderIdOrId, FILTER_VALIDATE_INT);
+        if ($numeric !== false && $numeric > 0) {
+            $row = $this->db->table('tbl_topup_invoices')
+                ->select('id')
+                ->where('id', (int) $numeric)
+                ->where('merchant_id', $merchantId)
+                ->get()->getRowArray();
+            if ($row !== null) {
+                return (int) $row['id'];
+            }
+        }
+
+        $row = $this->db->table('tbl_topup_invoices')
+            ->select('id')
+            ->where('order_id', $orderIdOrId)
+            ->where('merchant_id', $merchantId)
+            ->get()->getRowArray();
+
+        return $row !== null ? (int) $row['id'] : null;
     }
 
     /**
@@ -275,7 +398,71 @@ class TopupService
     // Helper
     // ---------------------------------------------------------------------
 
-    private function findInvoice(int $invoiceId, int $merchantId): ?array
+    /**
+     * Kirim notifikasi Telegram "bukti top-up baru" ke admin. Mengembalikan
+     * `message_id` bila terkirim, atau `null` bila bot belum dikonfigurasi /
+     * gagal — alur unggah bukti TIDAK digagalkan oleh kegagalan notifikasi.
+     */
+    private function notifyTelegram(int $merchantId, int $invoiceId): ?int
+    {
+        $token  = trim((string) env('TELEGRAM_BOT_TOKEN', ''));
+        $chatId = trim((string) env('TELEGRAM_CHAT_ID', ''));
+
+        if ($token === '' || $chatId === '') {
+            return null; // belum dikonfigurasi — bukan error fatal.
+        }
+
+        $invoice = $this->findInvoice($invoiceId, $merchantId);
+        $merchant = (new MerchantModel())->find($merchantId);
+        $merchantName = is_array($merchant) ? trim((string) ($merchant['name'] ?? '')) : '-';
+
+        $text = "🔔 Bukti top-up baru\n\n"
+            . 'Order: ' . ($invoice['order_id'] ?? '-') . "\n"
+            . 'Merchant: ' . $merchantName . "\n"
+            . 'Pengirim: ' . (trim((string) ($invoice['sender_name'] ?? '')) !== '' ? (string) $invoice['sender_name'] : '-') . "\n"
+            . 'Nominal: Rp ' . number_format((float) ($invoice['transfer_total'] ?? 0), 0, ',', '.') . "\n"
+            . 'Token: ' . (int) ($invoice['tokens_rewarded'] ?? 0) . "\n\n"
+            . 'Segera verifikasi di panel admin.';
+
+        $url = 'https://api.telegram.org/bot' . $token . '/sendMessage';
+        $ch  = curl_init($url);
+        if ($ch === false) {
+            return null;
+        }
+
+        curl_setopt_array($ch, [
+            CURLOPT_POST           => true,
+            CURLOPT_POSTFIELDS     => http_build_query([
+                'chat_id'              => $chatId,
+                'text'                 => $text,
+                'disable_web_page_preview' => true,
+            ]),
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 10,
+            CURLOPT_CONNECTTIMEOUT => 5,
+        ]);
+
+        $resp    = curl_exec($ch);
+        $curlErr = curl_error($ch);
+        curl_close($ch);
+
+        if ($resp === false) {
+            log_message('error', 'Telegram send failed: ' . $curlErr);
+
+            return null;
+        }
+
+        $data = json_decode((string) $resp, true);
+        if (! is_array($data) || empty($data['ok'])) {
+            log_message('error', 'Telegram API error: ' . substr((string) $resp, 0, 500));
+
+            return null;
+        }
+
+        return (int) ($data['result']['message_id'] ?? 0);
+    }
+
+    public function findInvoice(int $invoiceId, int $merchantId): ?array
     {
         $row = $this->db->table('tbl_topup_invoices')
             ->where('id', $invoiceId)

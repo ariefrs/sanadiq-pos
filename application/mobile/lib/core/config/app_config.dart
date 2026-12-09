@@ -20,12 +20,12 @@ class AppConfig {
   /// Interval sinkronisasi periodik (aturan: 30 menit).
   static const Duration syncInterval = Duration(minutes: 30);
 
-  static const Duration connectTimeout = Duration(seconds: 15);
+  static const Duration connectTimeout = Duration(seconds: 30);
   static const Duration receiveTimeout = Duration(seconds: 30);
 
   /// Versi aplikasi — samakan dengan `version:` di pubspec.yaml.
-  static const String appVersion = '1.0.13';
-  static const int buildNumber = 28;
+  static const String appVersion = '1.0.14';
+  static const int buildNumber = 29;
 
   /// Host yang dipakai, untuk ditampilkan di layar login (diagnosa).
   static String get apiHost {

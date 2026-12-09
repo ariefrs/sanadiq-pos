@@ -21,7 +21,15 @@ class TopupController extends ApiController
 
     public function packages()
     {
-        return $this->respond($this->service->packages(), 'Daftar paket top-up.');
+        $rows = $this->service->packages();
+
+        // Katalog lengkap: paket + rekening tujuan + tarif token (kontrak mobile).
+        return $this->respondRaw([
+            'data'               => $rows,
+            'banks'              => $this->service->bankAccounts(),
+            'invoice_ttl_hours'  => 24,
+            'token_rate'         => (int) env('PRICE_PER_TOKEN', 5),
+        ], 'Daftar paket top-up.');
     }
 
     public function invoices()
@@ -30,6 +38,42 @@ class TopupController extends ApiController
             $this->service->listInvoices((int) CurrentUser::merchantId()),
             'Daftar invoice top-up.'
         );
+    }
+
+    /**
+     * Buat invoice dari payload mobile (`package_code` / `tokens` + `amount_paid`).
+     */
+    public function request()
+    {
+        $input = $this->jsonBody();
+
+        $packageCode   = trim((string) ($input['package_code'] ?? ''));
+        $tokens        = (int) ($input['tokens'] ?? 0);
+        $amountPaid    = (float) ($input['amount_paid'] ?? 0);
+        $paymentMethod = isset($input['payment_method']) ? (string) $input['payment_method'] : null;
+
+        try {
+            if ($packageCode !== '') {
+                $invoice = $this->service->createInvoiceByCode(
+                    (int) CurrentUser::merchantId(),
+                    (int) CurrentUser::id(),
+                    $packageCode,
+                    $paymentMethod
+                );
+            } else {
+                $invoice = $this->service->createCustomInvoice(
+                    (int) CurrentUser::merchantId(),
+                    (int) CurrentUser::id(),
+                    $amountPaid,
+                    $tokens,
+                    $paymentMethod
+                );
+            }
+        } catch (\RuntimeException $e) {
+            return $this->fail($e->getMessage(), 422);
+        }
+
+        return $this->respond($invoice, 'Invoice top-up dibuat.', 201);
     }
 
     public function createInvoice()
@@ -54,27 +98,90 @@ class TopupController extends ApiController
         return $this->respond($invoice, 'Invoice top-up dibuat.', 201);
     }
 
-    public function uploadProof(int $id)
+    /**
+     * Detail invoice via `order_id` (string) atau id numerik.
+     */
+    public function show(string $id)
     {
-        $input = $this->jsonBody();
+        $merchantId = (int) CurrentUser::merchantId();
+        $invoiceId  = $this->service->resolveInvoiceId($id, $merchantId);
 
-        if (! $this->validate([
-            'proof_image' => 'required|max_length[255]',
-            'sender_name' => 'permit_empty|max_length[150]',
-        ])) {
-            return $this->fail(implode(' ', $this->validator->getErrors()), 422);
+        if ($invoiceId === null) {
+            return $this->fail('Invoice tidak ditemukan.', 404);
         }
 
-        $invoice = $this->service->uploadProof(
-            (int) CurrentUser::merchantId(),
-            $id,
-            (string) $input['proof_image'],
-            isset($input['sender_name']) ? (string) $input['sender_name'] : null
-        );
+        $invoice = $this->service->findInvoice($invoiceId, $merchantId);
 
         return $invoice === null
             ? $this->fail('Invoice tidak ditemukan.', 404)
-            : $this->respond($invoice, 'Bukti transfer dilampirkan.');
+            : $this->respondRaw($invoice, 'Detail invoice top-up.');
+    }
+
+    public function uploadProof(string $id)
+    {
+        $merchantId = (int) CurrentUser::merchantId();
+        $invoiceId  = $this->service->resolveInvoiceId($id, $merchantId);
+
+        if ($invoiceId === null) {
+            return $this->fail('Invoice tidak ditemukan.', 404);
+        }
+
+        // Bukti bisa berupa file multipart `proof` (mobile) atau string base64/
+        // path `proof_image` (kompatibilitas lama).
+        $proofPath = null;
+        $file = $this->request->getFile('proof');
+
+        if ($file !== null && $file->isValid() && $file->getError() !== UPLOAD_ERR_NO_FILE) {
+            $allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'application/pdf'];
+            if (! in_array(strtolower((string) $file->getMimeType()), $allowed, true)) {
+                return $this->fail('Format bukti harus JPG, PNG, WEBP, atau PDF.', 422);
+            }
+            if ($file->getSize() > 4 * 1024 * 1024) {
+                return $this->fail('Ukuran bukti maksimal 4 MB.', 422);
+            }
+
+            $dir = rtrim(FCPATH, '/\\') . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'topup';
+            if (! is_dir($dir) && ! mkdir($dir, 0775, true) && ! is_dir($dir)) {
+                return $this->fail('Gagal menyiapkan penyimpanan bukti.', 500);
+            }
+
+            $ext  = strtolower($file->getClientExtension() ?: 'jpg');
+            $ext  = $ext === 'jpeg' ? 'jpg' : $ext;
+            $name = 'topup_' . $invoiceId . '_' . time() . '.' . $ext;
+
+            try {
+                $file->move($dir, $name, true);
+            } catch (\Throwable $e) {
+                return $this->fail('Gagal menyimpan bukti: ' . $e->getMessage(), 500);
+            }
+
+            $proofPath = '/uploads/topup/' . $name;
+        } else {
+            $input = $this->jsonBody();
+            $proofPath = isset($input['proof_image']) ? (string) $input['proof_image'] : null;
+        }
+
+        if ($proofPath === null || $proofPath === '') {
+            return $this->fail('Bukti transfer wajib dilampirkan.', 422);
+        }
+
+        $senderName = $this->request->getPost('sender_name');
+        if ($senderName === null) {
+            $input = $this->jsonBody();
+            $senderName = $input['sender_name'] ?? null;
+        }
+
+        $result = $this->service->uploadProof(
+            $merchantId,
+            $invoiceId,
+            $proofPath,
+            $senderName !== null ? (string) $senderName : null
+        );
+
+        return $this->respondRaw([
+            'telegram_sent' => $result['telegram_sent'],
+            'invoice'       => $result['invoice'],
+        ], 'Bukti transfer dilampirkan.');
     }
 
     public function verify(int $id)

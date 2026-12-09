@@ -92,8 +92,10 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         // Top-up token
         $routes->get('topup/packages', 'Api\V1\TopupController::packages');
         $routes->get('topup/invoices', 'Api\V1\TopupController::invoices');
+        $routes->get('topup/invoices/(:any)', 'Api\V1\TopupController::show/$1');
+        $routes->post('topup/request', 'Api\V1\TopupController::request');
         $routes->post('topup/invoices', 'Api\V1\TopupController::createInvoice');
-        $routes->post('topup/invoices/(:num)/proof', 'Api\V1\TopupController::uploadProof/$1');
+        $routes->post('topup/invoices/(:any)/proof', 'Api\V1\TopupController::uploadProof/$1');
         $routes->post('topup/invoices/(:num)/verify', 'Api\V1\TopupController::verify/$1');
 
         // Laporan
