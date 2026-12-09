@@ -1,11 +1,14 @@
 {
-  "versionName": "1.0.13",
-  "versionCode": 28,
+  "versionName": "1.0.14",
+  "versionCode": 29,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
   "size": 67114343,
-  "sha256": "bd0924ea01788e341ab53cd00451e7330c31921ecf17815befb190d0f5282ba3",
+  "sha256": "bb5e4cfbb92ecf1c7a08bf36d6ff0864d2827e136c6d94ee936bbb4fd8d6a593",
   "changelog": [
+    "Top Up Token: perbaiki gagal \"waktu koneksi habis\" saat membuka halaman token",
+    "Top Up Token: rekening tujuan & nominal transfer kini tampil",
+    "Top Up Token: unggah bukti transfer kini tersimpan & notifikasi admin terkirim",
     "E-struk WhatsApp: penutup pesan kini nama gerai (bukan SNDQ) & pesan dapat diedit",
     "Logo merchant kini tampil di header struk (bila 'Cetak logo' aktif)",
     "Struk kini memakai template yang diedit (nama gerai, slogan, alamat, footer)",
