@@ -19,24 +19,40 @@ class ShareReceiptSheet extends StatefulWidget {
 
 class _ShareReceiptSheetState extends State<ShareReceiptSheet> {
   final _contactController = TextEditingController();
+  late final TextEditingController _messageController;
   String _channel = 'whatsapp';
   bool _saveToCrm = true;
 
   @override
+  void initState() {
+    super.initState();
+    _messageController = TextEditingController(text: _defaultMessage);
+  }
+
+  @override
   void dispose() {
     _contactController.dispose();
+    _messageController.dispose();
     super.dispose();
   }
 
   String get _orderNo => (widget.order['order_no'] as String?) ?? '-';
   String get _customer => (widget.order['customer_name'] as String?) ?? 'Pelanggan';
-  String get _outlet => (widget.order['nama_outlet'] as String?) ?? 'SNDQ';
+  String get _outlet => (widget.order['nama_outlet'] as String?) ??
+      (widget.order['merchant_name'] as String?) ??
+      'SNDQ';
   double get _total => (widget.order['total'] as num?)?.toDouble() ?? 0;
 
-  String get _message =>
+  /// Pesan default — menggunakan nama gerai/merchant, BUKAN "SNDQ".
+  String get _defaultMessage =>
       'Halo $_customer! Terima kasih telah berkunjung ke $_outlet. '
       'Berikut struk digital pesanan Anda ($_orderNo) sebesar '
-      '${_currency.format(_total)}. — SNDQ';
+      '${_currency.format(_total)}. — $_outlet';
+
+  /// Pesan akhir: hasil edit kasir/owner, fallback ke template default.
+  String get _message => _messageController.text.trim().isEmpty
+      ? _defaultMessage
+      : _messageController.text.trim();
 
   Future<void> _send() async {
     final contact = _contactController.text.trim();
@@ -183,7 +199,7 @@ class _ShareReceiptSheetState extends State<ShareReceiptSheet> {
                 controlAffinity: ListTileControlAffinity.leading,
                 activeColor: AppColors.mintDark,
                 title: const Text(
-                  'Simpan nomor ke data member CRM',
+                  'Simpan nomor ke data pelanggan',
                   style: TextStyle(fontSize: 11.5),
                 ),
                 subtitle: const Text(
@@ -208,7 +224,7 @@ class _ShareReceiptSheetState extends State<ShareReceiptSheet> {
                         const Icon(Icons.chat_bubble_outline, size: 13, color: AppColors.slate),
                         const SizedBox(width: 5),
                         const Text(
-                          'Isi pesan otomatis',
+                          'Isi pesan',
                           style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700),
                         ),
                         const Spacer(),
@@ -219,7 +235,7 @@ class _ShareReceiptSheetState extends State<ShareReceiptSheet> {
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: const Text(
-                            'Template SNDQ',
+                            'Dapat diedit',
                             style: TextStyle(
                               fontSize: 8,
                               fontWeight: FontWeight.w800,
@@ -230,9 +246,16 @@ class _ShareReceiptSheetState extends State<ShareReceiptSheet> {
                       ],
                     ),
                     const SizedBox(height: 6),
-                    Text(
-                      _message,
-                      style: const TextStyle(fontSize: 10.5, height: 1.4, color: AppColors.slate),
+                    TextField(
+                      controller: _messageController,
+                      maxLines: 4,
+                      minLines: 2,
+                      style: const TextStyle(fontSize: 11, height: 1.4),
+                      decoration: const InputDecoration(
+                        isDense: true,
+                        hintText: 'Tulis pesan struk WhatsApp di sini…',
+                        border: OutlineInputBorder(),
+                      ),
                     ),
                   ],
                 ),
