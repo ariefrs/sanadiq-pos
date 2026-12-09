@@ -114,6 +114,16 @@ declare(strict_types=1);
   .step a { color: var(--crimson); font-weight: 600; text-decoration: none; }
   .step a:hover { text-decoration: underline; }
 
+  .section-note { font-size: 15px; color: var(--text-secondary); max-width: 72ch; margin-bottom: 18px; }
+  .steps-5 { grid-template-columns: repeat(5, 1fr); }
+  .steps-5 .step { padding: 20px; }
+
+  .pkg-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .pkg-table th, .pkg-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  .pkg-table th { font-weight: 700; color: var(--navy); }
+  .pkg-table td:nth-child(n+2) { text-align: right; white-space: nowrap; }
+  .pkg-table .strike { color: var(--text-muted); text-decoration: line-through; }
+
   .feature-list { list-style: none; display: grid; gap: 14px; }
   .feature-list li {
     display: flex;
@@ -197,7 +207,7 @@ declare(strict_types=1);
   }
 
   @media (max-width: 820px) {
-    .steps { grid-template-columns: 1fr; }
+    .steps, .steps-5 { grid-template-columns: 1fr; }
     .page-head h1 { font-size: 28px; }
     main { padding: 36px 16px 56px; }
   }
@@ -257,6 +267,55 @@ declare(strict_types=1);
   </section>
 
   <section>
+    <h2>Top Up Token</h2>
+    <p class="section-note">Saldo token dipakai untuk mencatat setiap transaksi penjualan. Isinya bertambah setelah pembayaran Anda diverifikasi admin. Top up hanya dapat dilakukan oleh pemilik usaha (owner).</p>
+    <div class="steps steps-5">
+      <div class="step">
+        <div class="num">1</div>
+        <h3>Buka menu Token</h3>
+        <p>Masuk ke aplikasi, lalu buka menu <strong>Token</strong>. Di situ tertera saldo token Anda dan riwayat top up sebelumnya.</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h3>Pilih paket atau nominal</h3>
+        <p>Pilih salah satu paket yang tersedia, atau geser nominal untuk menentukan jumlah sendiri. Bagian bawah layar menampilkan jumlah token yang akan Anda dapat.</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h3>Transfer sesuai total</h3>
+        <p>Anda mendapat nomor invoice beserta <strong>kode unik 3 digit</strong> di akhir nominal. Transfer tepat sebesar <strong>total yang tertera, jangan dibulatkan</strong>, ke rekening tujuan yang tertera. Kode unik dipakai admin untuk mencocokkan pembayaran Anda.</p>
+      </div>
+      <div class="step">
+        <div class="num">4</div>
+        <h3>Unggah bukti transfer</h3>
+        <p>Buka kembali invoice yang berstatus <em>Menunggu Bayar</em>, lalu tekan <strong>Kirim Bukti Transfer Sekarang</strong>. Lampirkan foto bukti transfer yang jelas, dan isi nama pemilik rekening pengirim bila tersedia.</p>
+      </div>
+      <div class="step">
+        <div class="num">5</div>
+        <h3>Menunggu verifikasi admin</h3>
+        <p>Status invoice berubah menjadi <em>Menunggu Verifikasi</em>. Estimasi verifikasi 3&ndash;10 menit. Setelah disetujui, saldo token bertambah otomatis dan status menjadi <em>Terverifikasi</em>.</p>
+      </div>
+    </div>
+    <details class="faq" style="margin-top:20px;">
+      <summary>Paket token yang tersedia</summary>
+      <div class="answer">
+        <table class="pkg-table">
+          <thead>
+            <tr><th>Paket</th><th>Jumlah token</th><th>Harga</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Paket Starter</td><td>20.000</td><td>Rp 100.000</td></tr>
+            <tr><td>UMKM Favorit</td><td>50.000</td><td>Rp 250.000</td></tr>
+            <tr><td>Paket Pro Merchant</td><td>100.000</td><td>Rp 400.000 <span class="strike">Rp 500.000</span></td></tr>
+            <tr><td>Paket Enterprise</td><td>200.000</td><td>Rp 700.000 <span class="strike">Rp 1.000.000</span></td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:12px;">Untuk nominal sendiri, tarifnya Rp 5 per token. Daftar paket dan harga di aplikasi selalu yang terbaru.</p>
+      </div>
+    </details>
+  </section>
+
+  <section>
     <h2>Lupa password?</h2>
     <div class="card">
       <p>Jika Anda lupa password, minta tautan reset di <a href="/lupa-password">halaman lupa password</a>. Tautan akan dikirim ke email Anda, lalu Anda bisa membuat password baru.</p>
@@ -276,6 +335,22 @@ declare(strict_types=1);
     <details class="faq">
       <summary>Apa yang dimaksud token transaksi?</summary>
       <div class="answer">Token adalah kuota transaksi untuk fitur yang Anda aktifkan. Anda bisa mengisinya melalui paket yang tersedia di aplikasi.</div>
+    </details>
+    <details class="faq">
+      <summary>Berapa lama top up token saya diverifikasi?</summary>
+      <div class="answer">Estimasi 3&ndash;10 menit sejak bukti transfer Anda terkirim. Anda akan melihat status <em>Menunggu Verifikasi</em> pada invoice, lalu <em>Terverifikasi</em> setelah saldo token ditambahkan.</div>
+    </details>
+    <details class="faq">
+      <summary>Apa arti kode unik di akhir nominal transfer?</summary>
+      <div class="answer">Kode unik adalah 3 digit tambahan pada total transfer, misalnya Rp 100.357 untuk paket Rp 100.000. Kode ini membedakan pembayaran Anda dari pembayaran usaha lain, jadi transfer tepat sampai 3 digit terakhir dan jangan dibulatkan.</div>
+    </details>
+    <details class="faq">
+      <summary>Saya sudah transfer tetapi saldo token belum bertambah?</summary>
+      <div class="answer">Saldo baru ditambahkan setelah Anda mengunggah bukti transfer dan admin menyetujuinya. Pastikan bukti sudah terkirim dengan status <em>Menunggu Verifikasi</em>. Jika lebih dari 24 jam belum ada perubahan, hubungi <a href="mailto:admin@sndq.pexita.org">admin@sndq.pexita.org</a> dengan menyertakan nomor invoice.</div>
+    </details>
+    <details class="faq">
+      <summary>Apakah invoice top up bisa kedaluwarsa?</summary>
+      <div class="answer">Ya. Invoice berlaku selama 24 jam. Jika lewat waktu itu statusnya menjadi <em>Kedaluwarsa</em> dan Anda perlu membuat top up baru.</div>
     </details>
     <details class="faq">
       <summary>Bagaimana cara mengubah password saya?</summary>
