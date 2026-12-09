@@ -282,13 +282,13 @@ declare(strict_types=1);
       </div>
       <div class="step">
         <div class="num">3</div>
-        <h3>Transfer sesuai total</h3>
-        <p>Anda mendapat nomor invoice beserta <strong>kode unik 3 digit</strong> di akhir nominal. Transfer tepat sebesar <strong>total yang tertera, jangan dibulatkan</strong>, ke rekening tujuan yang tertera. Kode unik dipakai admin untuk mencocokkan pembayaran Anda.</p>
+        <h3>Bayar sesuai total</h3>
+        <p>Anda mendapat nomor invoice beserta <strong>kode unik 3 digit</strong> di akhir nominal. Bayar tepat sebesar <strong>total yang tertera, jangan dibulatkan</strong>, ke nomor tujuan yang tertera sesuai metode yang Anda pilih. Kode unik dipakai admin untuk mencocokkan pembayaran Anda.</p>
       </div>
       <div class="step">
         <div class="num">4</div>
-        <h3>Unggah bukti transfer</h3>
-        <p>Buka kembali invoice yang berstatus <em>Menunggu Bayar</em>, lalu tekan <strong>Kirim Bukti Transfer Sekarang</strong>. Lampirkan foto bukti transfer yang jelas, dan isi nama pemilik rekening pengirim bila tersedia.</p>
+        <h3>Unggah bukti pembayaran</h3>
+        <p>Buka kembali invoice yang berstatus <em>Menunggu Bayar</em>, lalu tekan <strong>Kirim Bukti Transfer Sekarang</strong>. Lampirkan tangkapan layar atau foto bukti pembayaran yang jelas, dan isi nama pemilik akun pengirim bila tersedia.</p>
       </div>
       <div class="step">
         <div class="num">5</div>
@@ -312,6 +312,10 @@ declare(strict_types=1);
         </table>
         <p style="margin-top:12px;">Untuk nominal sendiri, tarifnya Rp 5 per token. Daftar paket dan harga di aplikasi selalu yang terbaru.</p>
       </div>
+    </details>
+    <details class="faq">
+      <summary>Metode pembayaran apa saja yang tersedia untuk top up token?</summary>
+      <div class="answer">Top up token dapat dibayar lewat transfer bank ke <strong>Bank Mandiri</strong> atau lewat e-wallet <strong>OVO</strong>. Pilih salah satu pada bagian <em>Metode Pembayaran</em> sebelum membuat invoice. Nomor tujuan yang tampil menyesuaikan metode yang Anda pilih, dan bukti pembayaran diverifikasi oleh admin.</div>
     </details>
   </section>
 

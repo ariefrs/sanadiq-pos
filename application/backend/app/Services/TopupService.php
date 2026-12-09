@@ -58,32 +58,58 @@ class TopupService
     }
 
     /**
-     * Daftar rekening tujuan aktif dari env (untuk katalog top-up mobile).
+     * Daftar metode pembayaran / rekening tujuan aktif dari env (katalog top-up).
      *
-     * @return array<int, array{code:string, account_no:string, account_name:string}>
+     * Bank ditulis `BANK_<KODE>_ACCOUNT` / `BANK_<KODE>_NAME`; e-wallet
+     * `WALLET_<KODE>_ACCOUNT` / `WALLET_<KODE>_NAME`. Kosongkan nilainya
+     * untuk menonaktifkan metode.
+     *
+     * @return array<int, array{code:string, account_no:string, account_name:string, kind:string}>
      */
     public function bankAccounts(): array
     {
-        $accounts = [
-            ['code' => 'MANDIRI', 'no_key' => 'BANK_MANDIRI_ACCOUNT', 'name_key' => 'BANK_MANDIRI_NAME'],
-            ['code' => 'BCA', 'no_key' => 'BANK_BCA_ACCOUNT', 'name_key' => 'BANK_BCA_NAME'],
-            ['code' => 'BRI', 'no_key' => 'BANK_BRI_ACCOUNT', 'name_key' => 'BANK_BRI_NAME'],
-        ];
-
         $result = [];
-        foreach ($accounts as $account) {
-            $no   = trim((string) env($account['no_key'], ''));
-            $name = trim((string) env($account['name_key'], ''));
-            if ($no !== '' && $name !== '') {
+
+        foreach (['BANK', 'WALLET'] as $prefix) {
+            foreach (['MANDIRI', 'BCA', 'BRI', 'OVO', 'GOPAY', 'DANA', 'SHOPEEPAY', 'LINKAJA'] as $code) {
+                $no   = trim((string) env("{$prefix}_{$code}_ACCOUNT", ''));
+                $name = trim((string) env("{$prefix}_{$code}_NAME", ''));
+
+                // Hanya pasangan lengkap (nomor + nama) yang tersedia.
+                if ($no === '' || $name === '') {
+                    continue;
+                }
+
                 $result[] = [
-                    'code'         => $account['code'],
+                    'code'         => $code,
                     'account_no'   => $no,
                     'account_name' => $name,
+                    'kind'         => $prefix === 'BANK' ? 'bank' : 'ewallet',
                 ];
             }
         }
 
         return $result;
+    }
+
+    /**
+     * Rekening tujuan untuk sebuah metode pembayaran.
+     *
+     * Metode tidak dikenal/dinonaktifkan → rekening pertama yang tersedia,
+     * atau `null` bila tidak ada satu pun (endpoint tetap menjawab, invoice
+     * dibuat tanpa rekening tujuan).
+     */
+    private function accountForMethod(?string $code): array
+    {
+        $accounts = $this->bankAccounts();
+
+        foreach ($accounts as $account) {
+            if ($code !== null && $code !== '' && strcasecmp($account['code'], $code) === 0) {
+                return $account;
+            }
+        }
+
+        return $accounts[0] ?? ['code' => null, 'account_no' => null, 'account_name' => null, 'kind' => null];
     }
 
     /**
@@ -163,7 +189,9 @@ class TopupService
         $transferTotal = $amountPaid + $uniqueCode;
         $tokensRewarded = (int) $package['tokens'];
 
-        $bank = $this->firstBankAccount();
+        // Rekening tujuan mengikuti metode yang dipilih pengguna (mis. OVO →
+        // nomor OVO), bukan selalu rekening bank pertama.
+        $account = $this->accountForMethod($paymentMethod);
 
         $this->db->table('tbl_topup_invoices')->insert([
             'merchant_id'       => $merchantId,
@@ -176,8 +204,8 @@ class TopupService
             'payment_status'    => 'pending',
             'is_verified'       => 0,
             'payment_method'    => $paymentMethod,
-            'bank_account_no'   => $bank['no'] ?? null,
-            'bank_account_name' => $bank['name'] ?? null,
+            'bank_account_no'   => $account['account_no'],
+            'bank_account_name' => $account['account_name'],
             'expires_at'        => date('Y-m-d H:i:s', time() + 86400),
         ]);
 
@@ -434,7 +462,8 @@ class TopupService
             . 'Merchant: ' . $merchantName . "\n"
             . 'Pengirim: ' . (trim((string) ($invoice['sender_name'] ?? '')) !== '' ? (string) $invoice['sender_name'] : '-') . "\n"
             . 'Nominal: Rp ' . number_format((float) ($invoice['transfer_total'] ?? 0), 0, ',', '.') . "\n"
-            . 'Token: ' . (int) ($invoice['tokens_rewarded'] ?? 0) . "\n\n"
+            . 'Token: ' . (int) ($invoice['tokens_rewarded'] ?? 0) . "\n"
+            . 'Metode: ' . $this->methodLabel($invoice) . "\n\n"
             . 'Segera verifikasi di panel admin.';
 
         $url = 'https://api.telegram.org/bot' . $token . '/sendMessage';
@@ -487,6 +516,24 @@ class TopupService
     }
 
     /**
+     * Label metode pembayaran untuk notifikasi: kode + nomor tujuan
+     * (mis. `OVO 08975339171`), agar admin tahu bukti harus dicocokkan ke mana.
+     *
+     * @param array<string, mixed> $invoice
+     */
+    private function methodLabel(array $invoice): string
+    {
+        $code   = trim((string) ($invoice['payment_method'] ?? ''));
+        $number = trim((string) ($invoice['bank_account_no'] ?? ''));
+
+        if ($code === '') {
+            return $number !== '' ? $number : '-';
+        }
+
+        return $number !== '' ? "{$code} {$number}" : $code;
+    }
+
+    /**
      * Normalisasi kolom DECIMAL (MySQL mengembalikan sebagai string) menjadi
      * float agar konsumen Dart bisa `as num` tanpa error tipe.
      *
@@ -503,28 +550,6 @@ class TopupService
         }
 
         return $row;
-    }
-
-    /**
-     * @return array{no:?string, name:?string}
-     */
-    private function firstBankAccount(): array
-    {
-        $banks = [
-            ['BANK_MANDIRI_ACCOUNT', 'BANK_MANDIRI_NAME'],
-            ['BANK_BCA_ACCOUNT', 'BANK_BCA_NAME'],
-            ['BANK_BRI_ACCOUNT', 'BANK_BRI_NAME'],
-        ];
-
-        foreach ($banks as [$noKey, $nameKey]) {
-            $no = (string) env($noKey, '');
-            $name = (string) env($nameKey, '');
-            if ($no !== '' && $name !== '') {
-                return ['no' => $no, 'name' => $name];
-            }
-        }
-
-        return ['no' => null, 'name' => null];
     }
 
     private function billingStateAfterTopup(int $balanceAfter): int

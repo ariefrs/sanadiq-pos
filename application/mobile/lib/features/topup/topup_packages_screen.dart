@@ -300,7 +300,7 @@ class _TopupPackagesScreenState extends ConsumerState<TopupPackagesScreen> {
               ),
               const SizedBox(height: 20),
               const Text(
-                'Metode Pembayaran Transfer',
+                'Metode Pembayaran',
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.midnight),
               ),
               const SizedBox(height: 8),
@@ -314,7 +314,7 @@ class _TopupPackagesScreenState extends ConsumerState<TopupPackagesScreen> {
                     dense: true,
                     activeColor: AppColors.mintDark,
                     title: Text(
-                      'Bank ${bank.code}',
+                      bank.displayName,
                       style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                     ),
                     subtitle: Column(

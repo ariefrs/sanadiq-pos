@@ -202,6 +202,8 @@ class TopupInvoice {
     this.senderName,
     this.proofImage,
     this.paidAt,
+    this.accountNo,
+    this.accountName,
   });
 
   final int id;
@@ -222,8 +224,24 @@ class TopupInvoice {
 
   /// Waktu pemilik mengunggah bukti transfer (`uploaded_at`) = saat dibayar.
   final String? paidAt;
+
+  /// Nomor rekening / e-wallet tujuan pembayaran (null bila invoice lama).
+  final String? accountNo;
+
+  /// Nama pemilik rekening / e-wallet tujuan.
+  final String? accountName;
   final String? verifiedAt;
   final String createdAt;
+
+  /// Label metode: "OVO" untuk e-wallet, "Bank Mandiri" untuk transfer bank.
+  String get methodLabel {
+    final code = paymentMethod ?? '';
+    if (code.isEmpty) return '—';
+
+    const ewallets = {'OVO', 'GOPAY', 'DANA', 'SHOPEEPAY', 'LINKAJA'};
+
+    return ewallets.contains(code.toUpperCase()) ? code : 'Bank $code';
+  }
 
   /// Lengkapi field opsional agar baris lama tanpa kolom tersebut tetap terbaca.
   factory TopupInvoice.fromJson(Map<String, dynamic> j) => TopupInvoice(
@@ -243,6 +261,12 @@ class TopupInvoice {
             ? null
             : _toStr(j['proof_image']),
         paidAt: j['uploaded_at'] == null ? null : _toStr(j['uploaded_at']),
+        accountNo: (j['bank_account_no'] == null || j['bank_account_no'] == '')
+            ? null
+            : _toStr(j['bank_account_no']),
+        accountName: (j['bank_account_name'] == null || j['bank_account_name'] == '')
+            ? null
+            : _toStr(j['bank_account_name']),
         verifiedAt: j['verified_at'] == null ? null : _toStr(j['verified_at']),
         createdAt: _toStr(j['created_at']),
       );

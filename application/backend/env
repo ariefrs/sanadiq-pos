@@ -67,3 +67,15 @@
 #--------------------------------------------------------------------
 
 # logger.threshold = 4
+
+#--------------------------------------------------------------------
+# TOP-UP PAYMENT METHODS (KOSONGKAN UNTUK MENONAKTIFKAN)
+#--------------------------------------------------------------------
+# Transfer bank  : BANK_<KODE>_ACCOUNT / BANK_<KODE>_NAME
+# E-wallet       : WALLET_<KODE>_ACCOUNT / WALLET_<KODE>_NAME
+# Kode yang dikenali: MANDIRI, BCA, BRI, OVO, GOPAY, DANA, SHOPEEPAY, LINKAJA.
+# Bank ditampilkan sebagai "Bank <KODE>", e-wallet cukup <KODE>.
+# BANK_MANDIRI_ACCOUNT =
+# BANK_MANDIRI_NAME =
+# WALLET_OVO_ACCOUNT =
+# WALLET_OVO_NAME =

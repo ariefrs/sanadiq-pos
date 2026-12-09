@@ -52,16 +52,30 @@ class TopupPackage {
 }
 
 class BankAccount {
-  const BankAccount({required this.code, required this.accountNo, required this.accountName});
+  const BankAccount({
+    required this.code,
+    required this.accountNo,
+    required this.accountName,
+    this.kind = 'bank',
+  });
 
   final String code;
   final String accountNo;
   final String accountName;
 
+  /// `bank` atau `ewallet` (dari backend); default `bank` bila tidak dikirim.
+  final String kind;
+
+  bool get isEwallet => kind == 'ewallet';
+
+  /// Nama tampilan: "OVO" untuk e-wallet, "Bank Mandiri" untuk bank.
+  String get displayName => isEwallet ? code : 'Bank $code';
+
   factory BankAccount.fromJson(Map<String, dynamic> json) => BankAccount(
         code: json['code'] as String,
         accountNo: json['account_no'] as String,
         accountName: json['account_name'] as String,
+        kind: (json['kind'] as String?) ?? 'bank',
       );
 }
 
@@ -121,29 +135,35 @@ class TopupInvoice {
   bool get isWaiting => status == 'waiting_verification';
   bool get isPending => status == 'pending';
 
-    /// Respons invoice tunggal: field di level atas body. Toleransi juga bentuk
-    /// terbungkus `{data: {...}}` dari backend lama.
+  /// True bila invoice dibayar lewat e-wallet (OVO, GoPay, DANA, dst).
+  bool get isEwallet => const {'OVO', 'GOPAY', 'DANA', 'SHOPEEPAY', 'LINKAJA'}.contains(paymentMethod.toUpperCase());
+
+  /// Label metode: "OVO" atau "Bank Mandiri".
+  String get methodLabel => isEwallet ? paymentMethod : 'Bank $paymentMethod';
+
+  /// Respons invoice tunggal: field di level atas body. Toleransi juga bentuk
+  /// terbungkus `{data: {...}}` dari backend lama.
   factory TopupInvoice.fromJson(Map<String, dynamic> json) {
     final inner = json['data'];
     final j = inner is Map<String, dynamic> ? inner : json;
 
     return TopupInvoice(
-        orderId: j['order_id'] as String,
-        amountPaid: (j['amount_paid'] as num).toDouble(),
-        uniqueCode: (j['unique_code'] as num?)?.toInt() ?? 0,
-        transferTotal: (j['transfer_total'] as num?)?.toDouble() ??
-            (j['amount_paid'] as num).toDouble(),
-        tokens: (j['tokens_rewarded'] as num).toInt(),
-        status: (j['payment_status'] as String?) ?? 'pending',
-        paymentMethod: (j['payment_method'] as String?) ?? '',
-        bankAccountNo: (j['bank_account_no'] as String?) ?? '',
-        bankAccountName: (j['bank_account_name'] as String?) ?? '',
-        expiresAt: j['expires_at'] == null
-            ? null
-            : DateTime.tryParse(j['expires_at'].toString()),
-        proofImage: j['proof_image'] as String?,
-        rejectReason: j['reject_reason'] as String?,
-      );
+      orderId: j['order_id'] as String,
+      amountPaid: (j['amount_paid'] as num).toDouble(),
+      uniqueCode: (j['unique_code'] as num?)?.toInt() ?? 0,
+      transferTotal: (j['transfer_total'] as num?)?.toDouble() ??
+          (j['amount_paid'] as num).toDouble(),
+      tokens: (j['tokens_rewarded'] as num).toInt(),
+      status: (j['payment_status'] as String?) ?? 'pending',
+      paymentMethod: (j['payment_method'] as String?) ?? '',
+      bankAccountNo: (j['bank_account_no'] as String?) ?? '',
+      bankAccountName: (j['bank_account_name'] as String?) ?? '',
+      expiresAt: j['expires_at'] == null
+          ? null
+          : DateTime.tryParse(j['expires_at'].toString()),
+      proofImage: j['proof_image'] as String?,
+      rejectReason: j['reject_reason'] as String?,
+    );
   }
 }
 

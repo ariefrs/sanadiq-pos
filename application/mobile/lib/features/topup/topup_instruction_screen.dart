@@ -271,10 +271,10 @@ class _TopupInstructionScreenState extends ConsumerState<TopupInstructionScreen>
           ),
           const SizedBox(height: 16),
 
-          // Rekening tujuan
-          const Text(
-            'Rekening Tujuan',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.midnight),
+          // Rekening / nomor tujuan
+          Text(
+            inv.isEwallet ? 'Nomor Tujuan' : 'Rekening Tujuan',
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.midnight),
           ),
           const SizedBox(height: 8),
           Card(
@@ -306,16 +306,19 @@ class _TopupInstructionScreenState extends ConsumerState<TopupInstructionScreen>
               ),
               trailing: IconButton(
                 icon: const Icon(Icons.copy, size: 17),
-                onPressed: () => _copy(inv.bankAccountNo, 'Nomor rekening'),
+                onPressed: () => _copy(
+                  inv.bankAccountNo,
+                  inv.isEwallet ? 'Nomor tujuan' : 'Nomor rekening',
+                ),
               ),
             ),
           ),
           const SizedBox(height: 16),
 
           // Bukti transfer
-          const Text(
-            'Bukti Transfer',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.midnight),
+          Text(
+            inv.isEwallet ? 'Bukti Pembayaran' : 'Bukti Transfer',
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.midnight),
           ),
           const SizedBox(height: 8),
           Card(
@@ -391,9 +394,13 @@ class _TopupInstructionScreenState extends ConsumerState<TopupInstructionScreen>
                   const SizedBox(height: 10),
                   TextField(
                     controller: _senderController,
-                    decoration: const InputDecoration(
-                      labelText: 'Nama pemilik rekening pengirim (opsional)',
-                      hintText: 'Nama sesuai rekening pengirim',
+                    decoration: InputDecoration(
+                      labelText: inv.isEwallet
+                          ? 'Nama pemilik akun pengirim (opsional)'
+                          : 'Nama pemilik rekening pengirim (opsional)',
+                      hintText: inv.isEwallet
+                          ? 'Nama sesuai akun e-wallet pengirim'
+                          : 'Nama sesuai rekening pengirim',
                     ),
                   ),
                 ],
@@ -594,7 +601,7 @@ class _TopupStatusScreenState extends ConsumerState<TopupStatusScreen> {
                       _DetailRow(label: 'Paket', value: '${inv.tokens} Token'),
                       _DetailRow(
                         label: 'Metode',
-                        value: '${inv.paymentMethod} · kode unik ${inv.uniqueCode}',
+                        value: '${inv.methodLabel} · kode unik ${inv.uniqueCode}',
                       ),
                       _DetailRow(
                         label: 'Total Transfer',
