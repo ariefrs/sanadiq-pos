@@ -73,7 +73,9 @@ class TopupController extends ApiController
             return $this->fail($e->getMessage(), 422);
         }
 
-        return $this->respond($invoice, 'Invoice top-up dibuat.', 201);
+        // Objek tunggal → field di level atas body (bukan dibungkus `data`),
+        // sesuai kontrak `TopupInvoice.fromJson(res)` di mobile.
+        return $this->respondRaw($invoice, 'Invoice top-up dibuat.', 201);
     }
 
     public function createInvoice()

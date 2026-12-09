@@ -239,6 +239,7 @@ class AdminService
         $data = $this->resolvePricing($data);
 
         $this->db->table('tbl_topup_packages')->insert($data);
+        cache()->delete('topup_packages');
 
         return $this->db->table('tbl_topup_packages')
             ->where('id', (int) $this->db->insertID())
@@ -255,6 +256,7 @@ class AdminService
         $data = $this->resolvePricing($data);
 
         $this->db->table('tbl_topup_packages')->where('id', $id)->update($data);
+        cache()->delete('topup_packages');
 
         return $this->db->table('tbl_topup_packages')->where('id', $id)->get()->getRowArray();
     }
@@ -265,6 +267,7 @@ class AdminService
     public function deletePackage(int $id): void
     {
         $this->db->table('tbl_topup_packages')->where('id', $id)->update(['is_active' => 0]);
+        cache()->delete('topup_packages');
     }
 
     // ---------------------------------------------------------------------

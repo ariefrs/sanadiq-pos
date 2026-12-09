@@ -34,8 +34,21 @@ class TopupPackage {
         price: (json['price'] as num).toDouble(),
         priceBefore: (json['price_before'] as num?)?.toDouble(),
         badge: json['badge'] as String?,
-        isPopular: json['is_popular'] as bool? ?? false,
+        // is_popular dikirim backend sebagai bool; toleransi juga 0/1 & "0"/"1"
+        // (APK lama / backend lain) — cast langsung `as bool?` melempar
+        // "type 'int' is not a subtype of type 'bool?'".
+        isPopular: _asBool(json['is_popular']),
       );
+
+  static bool _asBool(Object? value) {
+    if (value is bool) return value;
+    if (value is num) return value != 0;
+    if (value is String) {
+      final v = value.trim().toLowerCase();
+      return v == '1' || v == 'true';
+    }
+    return false;
+  }
 }
 
 class BankAccount {
@@ -108,23 +121,30 @@ class TopupInvoice {
   bool get isWaiting => status == 'waiting_verification';
   bool get isPending => status == 'pending';
 
-  factory TopupInvoice.fromJson(Map<String, dynamic> json) => TopupInvoice(
-        orderId: json['order_id'] as String,
-        amountPaid: (json['amount_paid'] as num).toDouble(),
-        uniqueCode: (json['unique_code'] as num?)?.toInt() ?? 0,
-        transferTotal: (json['transfer_total'] as num?)?.toDouble() ??
-            (json['amount_paid'] as num).toDouble(),
-        tokens: (json['tokens_rewarded'] as num).toInt(),
-        status: (json['payment_status'] as String?) ?? 'pending',
-        paymentMethod: (json['payment_method'] as String?) ?? '',
-        bankAccountNo: (json['bank_account_no'] as String?) ?? '',
-        bankAccountName: (json['bank_account_name'] as String?) ?? '',
-        expiresAt: json['expires_at'] == null
+    /// Respons invoice tunggal: field di level atas body. Toleransi juga bentuk
+    /// terbungkus `{data: {...}}` dari backend lama.
+  factory TopupInvoice.fromJson(Map<String, dynamic> json) {
+    final inner = json['data'];
+    final j = inner is Map<String, dynamic> ? inner : json;
+
+    return TopupInvoice(
+        orderId: j['order_id'] as String,
+        amountPaid: (j['amount_paid'] as num).toDouble(),
+        uniqueCode: (j['unique_code'] as num?)?.toInt() ?? 0,
+        transferTotal: (j['transfer_total'] as num?)?.toDouble() ??
+            (j['amount_paid'] as num).toDouble(),
+        tokens: (j['tokens_rewarded'] as num).toInt(),
+        status: (j['payment_status'] as String?) ?? 'pending',
+        paymentMethod: (j['payment_method'] as String?) ?? '',
+        bankAccountNo: (j['bank_account_no'] as String?) ?? '',
+        bankAccountName: (j['bank_account_name'] as String?) ?? '',
+        expiresAt: j['expires_at'] == null
             ? null
-            : DateTime.tryParse(json['expires_at'].toString()),
-        proofImage: json['proof_image'] as String?,
-        rejectReason: json['reject_reason'] as String?,
+            : DateTime.tryParse(j['expires_at'].toString()),
+        proofImage: j['proof_image'] as String?,
+        rejectReason: j['reject_reason'] as String?,
       );
+  }
 }
 
 class TopupRepository {

@@ -40,6 +40,18 @@ class TopupService
 
         $rows = array_map(fn ($r) => $this->castNumeric($r, ['price', 'price_before']), $rows);
 
+        // is_popular & is_active disimpan TINYINT(0/1); kirim sebagai bool agar
+        // klien (Dart `as bool?`) tidak gagal cast dari int.
+        $rows = array_map(static function (array $r): array {
+            foreach (['is_popular', 'is_active'] as $flag) {
+                if (array_key_exists($flag, $r)) {
+                    $r[$flag] = (int) $r[$flag] === 1;
+                }
+            }
+
+            return $r;
+        }, $rows);
+
         cache()->save('topup_packages', $rows, (int) env('CACHE_MASTER_TTL', 21600));
 
         return $rows;
