@@ -1,11 +1,12 @@
 {
-  "versionName": "1.0.16",
-  "versionCode": 31,
+  "versionName": "1.0.17",
+  "versionCode": 32,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
   "size": 67114343,
-  "sha256": "fa5a1277c61ce7170b142815f6293876dc2004fbbae33e28eed78b964c63c68f",
+  "sha256": "fbf66b6c33d93e4fc7439a4920d25765d559ea35bd74e4dcedf5ccc430a476d0",
   "changelog": [
+    "Perbaiki base URL API: build rilis tak lagi jatuh ke alamat emulator (10.0.2.2) sehingga login tak lagi 'waktu koneksi habis'",
     "Top Up Token: metode pembayaran e-wallet OVO (pilihan bank atau e-wallet)",
     "Top Up Token: nomor tujuan menyesuaikan metode pembayaran yang dipilih",
     "Top Up Token: perbaiki gagal \"waktu koneksi habis\" saat membuka halaman token",

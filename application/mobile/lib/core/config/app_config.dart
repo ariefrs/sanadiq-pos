@@ -1,21 +1,18 @@
-import 'dart:io' show Platform;
-
-import 'package:flutter/foundation.dart';
-
 class AppConfig {
   AppConfig._();
 
-  /// Override saat build:
-  /// flutter run --dart-define=API_BASE_URL=http://192.168.1.10:3000/api/v1
+  /// Override saat run/build untuk development lokal:
+  ///   flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1   (emulator)
+  ///   flutter run --dart-define=API_BASE_URL=http://localhost:3000/api/v1   (desktop/web)
+  ///
+  /// Tanpa override, default ke server produksi. Jangan pernah menjadikan
+  /// loopback emulator (10.0.2.2) sebagai default — build rilis yang lupa
+  /// diberi --dart-define akan menunjuk ke host yang tidak ada di perangkat
+  /// asli (bug timeout 401 di login yang pernah terjadi).
   static const String _override = String.fromEnvironment('API_BASE_URL');
 
-  static String get apiBaseUrl {
-    if (_override.isNotEmpty) return _override;
-    if (kIsWeb) return 'http://localhost:3000/api/v1';
-    // Emulator Android memetakan host ke 10.0.2.2.
-    if (Platform.isAndroid) return 'http://10.0.2.2:3000/api/v1';
-    return 'http://localhost:3000/api/v1';
-  }
+  static String get apiBaseUrl =>
+      _override.isNotEmpty ? _override : 'https://sndq.pexita.org/api/v1';
 
   /// Interval sinkronisasi periodik (aturan: 30 menit).
   static const Duration syncInterval = Duration(minutes: 30);
@@ -24,8 +21,8 @@ class AppConfig {
   static const Duration receiveTimeout = Duration(seconds: 30);
 
   /// Versi aplikasi — samakan dengan `version:` di pubspec.yaml.
-  static const String appVersion = '1.0.15';
-  static const int buildNumber = 30;
+  static const String appVersion = '1.0.17';
+  static const int buildNumber = 32;
 
   /// Host yang dipakai, untuk ditampilkan di layar login (diagnosa).
   static String get apiHost {
