@@ -8,10 +8,10 @@ import '../dashboard/dashboard_screen.dart';
 import '../history/transaction_history_screen.dart';
 import '../pos/pos_screen.dart';
 import '../products/products_screen.dart';
-import '../reports/reports_screen.dart';
 import '../settings/settings_screen.dart';
 import '../shift/shift_screen.dart';
 import '../tokens/tokens_screen.dart';
+import '../users/users_screen.dart';
 
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
@@ -21,14 +21,11 @@ class AppShell extends ConsumerStatefulWidget {
 }
 
 class _ShellTab {
-  const _ShellTab(this.label, this.icon, this.page, {this.showLabel = true});
+  const _ShellTab(this.label, this.icon, this.page);
 
   final String label;
   final IconData icon;
   final Widget page;
-
-  /// `false` = tampil ikon saja di footer (tanpa label teks).
-  final bool showLabel;
 }
 
 class _AppShellState extends ConsumerState<AppShell> {
@@ -49,6 +46,10 @@ class _AppShellState extends ConsumerState<AppShell> {
       data: (set) => set.contains('PRODUCTS'),
       orElse: () => false,
     );
+    final usersEnabled = features.maybeWhen(
+      data: (set) => set.contains('USER_MANAGEMENT'),
+      orElse: () => false,
+    );
 
     final tabs = <_ShellTab>[
       if (isOwner) const _ShellTab('Dashboard', Icons.dashboard_outlined, DashboardScreen()),
@@ -56,8 +57,9 @@ class _AppShellState extends ConsumerState<AppShell> {
       if (productsEnabled) const _ShellTab('Produk', Icons.inventory_2_outlined, ProductsScreen()),
       const _ShellTab('Penjualan', Icons.receipt_long_outlined, TransactionHistoryScreen()),
       if (shiftEnabled) const _ShellTab('Shift', Icons.schedule_outlined, ShiftScreen()),
+      if (isOwner && usersEnabled) const _ShellTab('Pengguna', Icons.group_outlined, UsersScreen()),
       if (isOwner) const _ShellTab('Token', Icons.toll_outlined, TokensScreen()),
-      const _ShellTab('Pengaturan', Icons.settings_outlined, SettingsScreen(), showLabel: false),
+      const _ShellTab('Pengaturan', Icons.settings_outlined, SettingsScreen()),
     ];
 
     // Jaga indeks tetap valid saat jumlah tab berubah (mis. fitur dinonaktifkan).
@@ -65,9 +67,10 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     return Scaffold(
       body: IndexedStack(index: index, children: tabs.map((t) => t.page).toList()),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: index,
-        onDestinationSelected: (i) {
+      bottomNavigationBar: _ScrollableBottomNav(
+        tabs: tabs,
+        index: index,
+        onSelected: (i) {
           setState(() => _index = i);
           if (tabs[i].label == 'Penjualan') {
             ref.read(historyRefreshProvider.notifier).state++;
@@ -75,16 +78,6 @@ class _AppShellState extends ConsumerState<AppShell> {
             ref.read(dashboardRefreshProvider.notifier).state++;
           }
         },
-        destinations: [
-          for (final tab in tabs)
-            NavigationDestination(
-              icon: Icon(tab.icon),
-              // Settings: ikon saja (tanpa label) — diminta pengguna;
-              // tooltip tetap membawa nama agar tetap accessible.
-              label: tab.showLabel ? tab.label : '',
-              tooltip: tab.label,
-            ),
-        ],
       ),
       floatingActionButton: index == 0
           ? FloatingActionButton.small(
@@ -173,6 +166,100 @@ class _AppShellState extends ConsumerState<AppShell> {
                 },
                 icon: const Icon(Icons.logout),
                 label: const Text('Keluar'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Footer menu yang bisa digeser horizontal.
+///
+/// `NavigationBar` Material menata destinasi dengan lebar sama dan mulai
+/// bertabrakan saat lebih dari 5 item. Bar kustom ini memberi tiap item lebar
+/// tetap (ikon + label) dan menggeser baris saat tidak muat, sehingga ikon dan
+/// label tetap rapi. Label selalu tampil — termasuk "Pengaturan".
+class _ScrollableBottomNav extends StatelessWidget {
+  const _ScrollableBottomNav({
+    required this.tabs,
+    required this.index,
+    required this.onSelected,
+  });
+
+  final List<_ShellTab> tabs;
+  final int index;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Container(
+        decoration: const BoxDecoration(
+          color: AppColors.cloudWhite,
+          border: Border(top: BorderSide(color: AppColors.border)),
+        ),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Row(
+            children: [
+              for (var i = 0; i < tabs.length; i++)
+                _NavItem(
+                  tab: tabs[i],
+                  selected: i == index,
+                  onTap: () => onSelected(i),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem({required this.tab, required this.selected, required this.onTap});
+
+  final _ShellTab tab;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? AppColors.midnight : AppColors.slate;
+
+    return InkWell(
+      onTap: onTap,
+      child: SizedBox(
+        width: 74,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(tab.icon, size: 22, color: color),
+              const SizedBox(height: 3),
+              Text(
+                tab.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  color: color,
+                ),
+              ),
+              Container(
+                margin: const EdgeInsets.only(top: 4),
+                height: 3,
+                width: 18,
+                decoration: BoxDecoration(
+                  color: selected ? AppColors.midnight : Colors.transparent,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ],
           ),

@@ -31,8 +31,14 @@ class ReportService
             30
         );
 
+        $selectSql = 'COUNT(*) AS total_orders, COALESCE(SUM(total), 0) AS revenue, COALESCE(SUM(jumlah_item), 0) AS items_sold, '
+            . "COALESCE(SUM(CASE WHEN LOWER(COALESCE(pembayaran_via, '')) LIKE '%qris%' THEN total ELSE 0 END), 0) AS qris_total, "
+            . "COALESCE(SUM(CASE WHEN LOWER(COALESCE(pembayaran_via, '')) IN ('tunai','cash','cod') THEN total ELSE 0 END), 0) AS cash_total, "
+            . "COALESCE(SUM(CASE WHEN LOWER(COALESCE(pembayaran_via, '')) LIKE '%qris%' THEN 1 ELSE 0 END), 0) AS qris_count, "
+            . "COALESCE(SUM(CASE WHEN LOWER(COALESCE(pembayaran_via, '')) IN ('tunai','cash','cod') THEN 1 ELSE 0 END), 0) AS cash_count";
+
         $row = $this->db->table('tbl_orders')
-            ->select('COUNT(*) AS total_orders, COALESCE(SUM(total), 0) AS revenue, COALESCE(SUM(jumlah_item), 0) AS items_sold')
+            ->select($selectSql, false)
             ->where('merchant_id', $merchantId)
             ->where('status', 2)
             ->where('tgl_order >=', $start)
@@ -44,6 +50,10 @@ class ReportService
             'total_orders' => (int) ($row['total_orders'] ?? 0),
             'revenue'      => (float) ($row['revenue'] ?? 0),
             'items_sold'   => (int) ($row['items_sold'] ?? 0),
+            'qris_total'   => (float) ($row['qris_total'] ?? 0),
+            'qris_count'   => (int) ($row['qris_count'] ?? 0),
+            'cash_total'   => (float) ($row['cash_total'] ?? 0),
+            'cash_count'   => (int) ($row['cash_count'] ?? 0),
         ];
     }
 

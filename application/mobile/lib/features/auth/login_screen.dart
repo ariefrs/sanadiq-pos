@@ -23,6 +23,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _obscure = true;
 
   @override
+  void initState() {
+    super.initState();
+    // Tampilkan pesan sekali-pakai (mis. "Sesi berakhir") saat layar login
+    // muncul akibat sesi yang diakhiri server.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final notice = ref.read(authControllerProvider).notice;
+      if (notice != null) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(notice)));
+        ref.read(authControllerProvider.notifier).consumeNotice();
+      }
+    });
+  }
+
+  @override
   void dispose() {
     _email.dispose();
     _password.dispose();

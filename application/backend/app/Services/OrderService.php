@@ -23,7 +23,7 @@ class OrderService
      *
      * @return array<int, array<string, mixed>>
      */
-    public function list(int $merchantId, string $from, string $to, ?int $status, ?string $q, int $limit = 100): array
+    public function list(int $merchantId, string $from, string $to, ?int $status, ?string $q, int $limit = 100, ?string $payment = null): array
     {
         [$start, $end] = DateRange::normalize($from, $to);
         $limit = max(1, min($limit, 500));
@@ -47,6 +47,16 @@ class OrderService
                 ->like('o.order_no', $q)
                 ->orLike('o.customer_name', $q)
                 ->groupEnd();
+        }
+
+        // Filter metode pembayaran (semua/selesai/void tetap lewat `status`).
+        if ($payment !== null && $payment !== '') {
+            $p = strtolower(trim($payment));
+            if ($p === 'qris') {
+                $builder->where("LOWER(COALESCE(o.pembayaran_via, '')) LIKE '%qris%'", null, false);
+            } elseif ($p === 'tunai' || $p === 'cash') {
+                $builder->where("LOWER(COALESCE(o.pembayaran_via, '')) IN ('tunai','cash','cod')", null, false);
+            }
         }
 
         $rows = $builder->orderBy('o.tgl_order', 'DESC')

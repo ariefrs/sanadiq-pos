@@ -78,7 +78,8 @@ class TransactionHistoryScreen extends ConsumerStatefulWidget {
 class _TransactionHistoryScreenState extends ConsumerState<TransactionHistoryScreen> {
   final _searchController = TextEditingController();
   String _query = '';
-  int? _status; // null = semua, 2 = selesai, 9 = void
+  // Filter mode: 'semua' | 'selesai' | 'void' | 'qris' | 'tunai'.
+  String _filter = 'semua';
   bool _loading = false;
   List<Map<String, dynamic>> _orders = [];
   String? _error;
@@ -106,7 +107,10 @@ class _TransactionHistoryScreenState extends ConsumerState<TransactionHistoryScr
       final res = await api.get('/orders', query: {
         'from': range.from.toUtc().toIso8601String(),
         'to': range.to.toUtc().toIso8601String(),
-        if (_status != null) 'status': _status,
+        if (_filter == 'selesai') 'status': 2,
+        if (_filter == 'void') 'status': 9,
+        if (_filter == 'qris') 'payment': 'qris',
+        if (_filter == 'tunai') 'payment': 'tunai',
         if (_query.isNotEmpty) 'q': _query,
         'limit': 100,
       });
@@ -284,20 +288,46 @@ class _TransactionHistoryScreenState extends ConsumerState<TransactionHistoryScr
                 final s = (data['summary'] as Map<String, dynamic>?) ?? const {};
                 final total = (s['order_count'] as num?)?.toInt() ?? 0;
                 final gross = (s['gross_sales'] as num?)?.toDouble() ?? 0;
-                return Row(
+                final qrisTotal = (s['qris_total'] as num?)?.toDouble() ?? 0;
+                final qrisCount = (s['qris_count'] as num?)?.toInt() ?? 0;
+                final cashTotal = (s['cash_total'] as num?)?.toDouble() ?? 0;
+                final cashCount = (s['cash_count'] as num?)?.toInt() ?? 0;
+                return Column(
                   children: [
-                    _SummaryCard(
-                      label: 'Total Omzet',
-                      value: _currency.format(gross),
-                      hint: '$total transaksi',
-                      icon: Icons.payments_outlined,
+                    Row(
+                      children: [
+                        _SummaryCard(
+                          label: 'Total Omzet',
+                          value: _currency.format(gross),
+                          hint: '$total transaksi',
+                          icon: Icons.payments_outlined,
+                        ),
+                        const SizedBox(width: 8),
+                        _SummaryCard(
+                          label: 'Rata-rata',
+                          value: _currency.format(total == 0 ? 0 : gross / total),
+                          hint: 'per transaksi',
+                          icon: Icons.trending_up,
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    _SummaryCard(
-                      label: 'Rata-rata',
-                      value: _currency.format(total == 0 ? 0 : gross / total),
-                      hint: 'per transaksi',
-                      icon: Icons.trending_up,
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        _SummaryCard(
+                          label: 'QRIS',
+                          value: _currency.format(qrisTotal),
+                          hint: '$qrisCount transaksi',
+                          icon: Icons.qr_code_2,
+                        ),
+                        const SizedBox(width: 8),
+                        _SummaryCard(
+                          label: 'Tunai',
+                          value: _currency.format(cashTotal),
+                          hint: '$cashCount transaksi',
+                          icon: Icons.account_balance_wallet_outlined,
+                        ),
+                      ],
                     ),
                   ],
                 );
@@ -335,35 +365,40 @@ class _TransactionHistoryScreenState extends ConsumerState<TransactionHistoryScr
             ),
             const SizedBox(height: 10),
 
-            // Filter status
-            Row(
-              children: [
-                for (final entry in const [
-                  (null, 'Semua'),
-                  (2, 'Selesai'),
-                  (9, 'Void'),
-                ])
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(entry.$2),
-                      selected: _status == entry.$1,
-                      showCheckmark: false,
-                      onSelected: (_) {
-                        setState(() => _status = entry.$1);
-                        _load();
-                      },
-                      labelStyle: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: _status == entry.$1 ? AppColors.cloudWhite : AppColors.slate,
+            // Filter status & metode pembayaran
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final entry in const [
+                    ('semua', 'Semua'),
+                    ('selesai', 'Selesai'),
+                    ('void', 'Void'),
+                    ('qris', 'QRIS'),
+                    ('tunai', 'Tunai'),
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(entry.$2),
+                        selected: _filter == entry.$1,
+                        showCheckmark: false,
+                        onSelected: (_) {
+                          setState(() => _filter = entry.$1);
+                          _load();
+                        },
+                        labelStyle: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: _filter == entry.$1 ? AppColors.cloudWhite : AppColors.slate,
+                        ),
+                        selectedColor: AppColors.midnight,
+                        backgroundColor: Colors.white,
+                        side: const BorderSide(color: AppColors.border),
                       ),
-                      selectedColor: AppColors.midnight,
-                      backgroundColor: Colors.white,
-                      side: const BorderSide(color: AppColors.border),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(height: 12),
 

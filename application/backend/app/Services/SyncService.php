@@ -20,6 +20,8 @@ class SyncService
     /** Cache lookup kode→id agar satu batch tidak query berulang. */
     private array $outletCache = [];
     private array $deviceCache = [];
+    /** Cache outlet primer per user (kunci: merchantId|userId). */
+    private array $primaryOutletCache = [];
 
     public function __construct()
     {
@@ -147,9 +149,7 @@ class SyncService
      */
     private function buildOrderRow(int $merchantId, int $userId, array $order): array
     {
-        $outletId = isset($order['outlet_id']) && $order['outlet_id'] !== null
-            ? (int) $order['outlet_id']
-            : $this->resolveOutletId($merchantId, isset($order['outlet_code']) ? (string) $order['outlet_code'] : null);
+        $outletId = $this->resolveOrderOutletId($merchantId, $userId, $order);
 
         $deviceId = isset($order['device_id']) && $order['device_id'] !== null
             ? (int) $order['device_id']
@@ -219,6 +219,72 @@ class SyncService
             ->get()->getRowArray();
 
         return $this->outletCache[$code] = $row !== null ? (int) $row['id'] : null;
+    }
+
+    /**
+     * Tentukan outlet untuk order SECARA OTORITATIF di server.
+     *
+     * Urutan: (1) `outlet_id` dari klien bila valid & milik merchant,
+     * (2) lookup `outlet_code`, (3) outlet primer user (tbl_user_outlets),
+     * (4) outlet aktif pertama merchant. Hasilnya tidak NULL selama merchant
+     * punya outlet — mencegah `tbl_orders.outlet_id` kosong.
+     */
+    private function resolveOrderOutletId(int $merchantId, int $userId, array $order): ?int
+    {
+        $provided = isset($order['outlet_id']) && $order['outlet_id'] !== null
+            ? (int) $order['outlet_id']
+            : 0;
+
+        if ($provided > 0) {
+            $row = $this->db->table('tbl_outlets')
+                ->select('id')
+                ->where('id', $provided)
+                ->where('merchant_id', $merchantId)
+                ->get()->getRowArray();
+
+            if ($row !== null) {
+                return (int) $row['id'];
+            }
+        }
+
+        $byCode = $this->resolveOutletId(
+            $merchantId,
+            isset($order['outlet_code']) ? (string) $order['outlet_code'] : null
+        );
+
+        return $byCode ?? $this->resolvePrimaryOutletId($merchantId, $userId);
+    }
+
+    /**
+     * Outlet primer milik user (dari tbl_user_outlets), fallback ke outlet
+     * aktif pertama merchant. Hasil di-cache per batch.
+     */
+    private function resolvePrimaryOutletId(int $merchantId, int $userId): ?int
+    {
+        $key = $merchantId . '|' . $userId;
+        if (array_key_exists($key, $this->primaryOutletCache)) {
+            return $this->primaryOutletCache[$key];
+        }
+
+        $row = $this->db->query(
+            'SELECT outlet_id FROM tbl_user_outlets '
+            . 'WHERE user_id = ? AND merchant_id = ? '
+            . 'ORDER BY is_primary DESC, id ASC LIMIT 1',
+            [$userId, $merchantId]
+        )->getRowArray();
+
+        if ($row !== null && (int) $row['outlet_id'] > 0) {
+            return $this->primaryOutletCache[$key] = (int) $row['outlet_id'];
+        }
+
+        $fallback = $this->db->table('tbl_outlets')
+            ->select('id')
+            ->where('merchant_id', $merchantId)
+            ->where('is_active', 1)
+            ->orderBy('id', 'ASC')
+            ->get()->getRowArray();
+
+        return $this->primaryOutletCache[$key] = $fallback !== null ? (int) $fallback['id'] : null;
     }
 
     /**

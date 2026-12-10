@@ -149,6 +149,22 @@ class SettingsService
     }
 
     /**
+     * Apakah fitur tertentu aktif untuk merchant.
+     */
+    public function isFeatureActive(int $merchantId, string $featureKey): bool
+    {
+        $row = $this->db->table('tbl_merchant_settings ms')
+            ->select('ms.value')
+            ->join('tbl_settings s', 's.id = ms.setting_id', 'inner')
+            ->where('ms.merchant_id', $merchantId)
+            ->where('s.feature_key', $featureKey)
+            ->get()
+            ->getRowArray();
+
+        return $row !== null && (int) $row['value'] === 1;
+    }
+
+    /**
      * Aktifkan fitur (idempotent — aman dipanggil ulang).
      */
     public function activate(int $merchantId, int $userId, int $settingId): bool

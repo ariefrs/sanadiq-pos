@@ -51,6 +51,17 @@ class ApiException implements Exception {
       );
     }
 
+    // Backend CI4 membalas `{status:'error', message:'...'}` (pesan di level
+    // atas). Tampilkan pesan asli agar 401/422 tidak jatuh ke teks generik.
+    if (data is Map && data['message'] is String && (data['message'] as String).trim().isNotEmpty) {
+      return ApiException(
+        statusCode: response.statusCode,
+        code: ((data['status'] ?? 'ERROR').toString()).toUpperCase(),
+        message: (data['message'] as String).trim(),
+        details: data['data'],
+      );
+    }
+
     return ApiException(
       statusCode: response.statusCode,
       code: 'HTTP_${response.statusCode}',

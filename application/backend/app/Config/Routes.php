@@ -48,6 +48,7 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         $routes->post('products', 'Api\V1\CatalogController::createProduct');
         $routes->put('products/(:num)', 'Api\V1\CatalogController::updateProduct/$1');
         $routes->delete('products/(:num)', 'Api\V1\CatalogController::deleteProduct/$1');
+        $routes->post('products/(:num)/photo', 'Api\V1\CatalogController::uploadPhoto/$1');
 
         $routes->get('inventories', 'Api\V1\CatalogController::inventories');
         $routes->post('inventories', 'Api\V1\CatalogController::createInventory');
@@ -89,6 +90,11 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         $routes->get('outlets', 'Api\V1\OutletController::index');
         $routes->get('devices', 'Api\V1\OutletController::devices');
 
+        // Manajemen pengguna (kasir) — owner-only
+        $routes->get('users', 'Api\V1\UserController::index');
+        $routes->post('users', 'Api\V1\UserController::store');
+        $routes->delete('users/(:num)', 'Api\V1\UserController::deactivate/$1');
+
         // Top-up token
         $routes->get('topup/packages', 'Api\V1\TopupController::packages');
         $routes->get('topup/invoices', 'Api\V1\TopupController::invoices');
@@ -101,6 +107,11 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         // Laporan
         $routes->get('reports/sales', 'Api\V1\ReportController::sales');
         $routes->get('reports/token-logs', 'Api\V1\ReportController::tokenLogs');
+
+        // Shift kasir (tbl_closings)
+        $routes->get('reports/closings', 'Api\V1\ReportController::closings');
+        $routes->post('reports/closings/open', 'Api\V1\ReportController::openClosing');
+        $routes->post('reports/closings/(:num)/close', 'Api\V1\ReportController::closeClosing/$1');
 
         // Admin (Super Admin, role_id = 1)
         $routes->get('admin/dashboard', 'Api\V1\AdminController::dashboard');

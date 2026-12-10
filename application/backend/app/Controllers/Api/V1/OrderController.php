@@ -29,13 +29,16 @@ class OrderController extends ApiController
         $statusRaw = $this->request->getGet('status');
         $status = ($statusRaw !== null && $statusRaw !== '') ? (int) $statusRaw : null;
 
+        $payment = $this->request->getGet('payment');
+
         $list = $this->service->list(
             (int) CurrentUser::merchantId(),
             $from,
             $to,
             $status,
             is_string($q) && $q !== '' ? $q : null,
-            $limit
+            $limit,
+            is_string($payment) && $payment !== '' ? $payment : null
         );
 
         return $this->respond($list, 'Daftar penjualan.');

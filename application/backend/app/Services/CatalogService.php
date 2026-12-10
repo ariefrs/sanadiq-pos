@@ -130,6 +130,7 @@ class CatalogService
             'stok_saat_ini' => (float) ($data['stok_saat_ini'] ?? 0),
             'min_stok'      => (float) ($data['min_stok'] ?? 0),
             'harga'         => (float) ($data['harga'] ?? 0),
+            'foto'          => isset($data['foto']) && trim((string) $data['foto']) !== '' ? trim((string) $data['foto']) : null,
             'varian'        => isset($data['varian']) ? trim($data['varian']) : null,
             'is_active'     => (int) ($data['is_active'] ?? 1),
             'created_by'    => $userId,

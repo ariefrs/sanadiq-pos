@@ -1,8 +1,13 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
 
@@ -863,7 +868,7 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
   late final TextEditingController _varian;
   int? _categoryId;
   bool _saving = false;
-  bool _uploadingPhoto = false;
+  File? _photoFile;
   String? _fotoUrl;
 
   bool get _isEdit => widget.product != null;
@@ -899,6 +904,41 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
     super.dispose();
   }
 
+  Future<void> _pickPhoto() async {
+    try {
+      // maxWidth: 500 → lebar dibatasi 500px, tinggi mengikuti proporsi.
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 500,
+        imageQuality: 82,
+      );
+      if (picked == null) return;
+      setState(() => _photoFile = File(picked.path));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal memilih foto: $e')));
+    }
+  }
+
+  /// Unggah foto produk (multipart) ke endpoint produk yang sudah tersimpan.
+  Future<void> _uploadPhoto(int productId, File file) async {
+    final api = ref.read(apiClientProvider);
+    final form = FormData.fromMap({
+      'foto': await MultipartFile.fromFile(file.path, filename: file.uri.pathSegments.last),
+    });
+    try {
+      // Jangan set contentType manual: untuk `FormData`, Dio 5 otomatis
+      // mengisi `multipart/form-data; boundary=...`. Override tanpa boundary
+      // membuat CI4 gagal mem-parse file (`getFile('foto')` -> null).
+      await api.raw.post<Map<String, dynamic>>(
+        '/products/$productId/photo',
+        data: form,
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
@@ -915,11 +955,22 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
 
     final api = ref.read(apiClientProvider);
     try {
+      int? productId = widget.product?.id;
       if (_isEdit) {
         await api.patch('/products/${widget.product!.id}', data: data);
+        productId = widget.product!.id;
       } else {
-        await api.post('/products', data: data);
+        final res = await api.post('/products', data: data);
+        final created = res['data'];
+        if (created is Map<String, dynamic>) productId = created['id'] as int?;
       }
+
+      // Unggah foto bila pengguna memilih berkas baru (produk sudah bersid).
+      final photo = _photoFile;
+      if (photo != null && productId != null) {
+        await _uploadPhoto(productId, photo);
+      }
+
       if (!mounted) return;
       Navigator.pop(context, true);
     } catch (e) {
@@ -939,6 +990,53 @@ class _ProductFormDialogState extends ConsumerState<_ProductFormDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      width: 72,
+                      height: 72,
+                      color: AppColors.surfaceContainer,
+                      child: _photoFile != null
+                          ? Image.file(_photoFile!, fit: BoxFit.cover)
+                          : (_fotoUrl != null && _fotoUrl!.isNotEmpty)
+                              ? Image.network(
+                                  _absoluteUrl(_fotoUrl!),
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) =>
+                                      const Icon(Icons.image_outlined, color: AppColors.outline),
+                                )
+                              : const Icon(Icons.image_outlined, color: AppColors.outline),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Foto produk',
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 2),
+                        const Text(
+                          'Maks. lebar 500px, dikompres otomatis.',
+                          style: TextStyle(fontSize: 10, color: AppColors.slate),
+                        ),
+                        const SizedBox(height: 6),
+                        OutlinedButton.icon(
+                          onPressed: _saving ? null : _pickPhoto,
+                          icon: const Icon(Icons.photo_camera_outlined, size: 16),
+                          label: Text(
+                            _photoFile != null ? 'Ganti foto' : 'Pilih foto',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
               TextFormField(
                 controller: _name,
                 decoration: const InputDecoration(labelText: 'Nama produk'),

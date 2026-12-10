@@ -88,6 +88,15 @@ class AuthService
                 'created_by'   => $ownerId,
             ]);
 
+            // Hubungkan Owner ke outlet primer (dipakai untuk bootstrap sesi
+            // kasir & resolusi outlet saat menambah kasir).
+            $db->table('tbl_user_outlets')->insert([
+                'merchant_id' => $merchantId,
+                'user_id'     => $ownerId,
+                'outlet_id'   => $outletId,
+                'is_primary'  => 1,
+            ]);
+
             (new DeviceModel())->insert([
                 'merchant_id'  => $merchantId,
                 'outlet_id'    => $outletId,

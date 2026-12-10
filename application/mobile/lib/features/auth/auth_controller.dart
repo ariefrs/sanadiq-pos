@@ -14,6 +14,7 @@ class AuthState {
     this.user,
     this.merchant,
     this.error,
+    this.notice,
     this.loading = false,
   });
 
@@ -21,6 +22,9 @@ class AuthState {
   final Map<String, dynamic>? user;
   final Map<String, dynamic>? merchant;
   final String? error;
+
+  /// Pesan sekali-pakai untuk layar login (mis. "Sesi berakhir").
+  final String? notice;
   final bool loading;
 
   bool get isAuthenticated => status == AuthStatus.authenticated;
@@ -30,14 +34,17 @@ class AuthState {
     Map<String, dynamic>? user,
     Map<String, dynamic>? merchant,
     String? error,
+    String? notice,
     bool? loading,
     bool clearError = false,
+    bool clearNotice = false,
   }) {
     return AuthState(
       status: status ?? this.status,
       user: user ?? this.user,
       merchant: merchant ?? this.merchant,
       error: clearError ? null : (error ?? this.error),
+      notice: clearNotice ? null : (notice ?? this.notice),
       loading: loading ?? this.loading,
     );
   }
@@ -56,6 +63,7 @@ class AuthController extends StateNotifier<AuthState> {
         _db = db,
         _sync = sync,
         super(const AuthState()) {
+    _api.onSessionExpired = _handleSessionExpired;
     _restore();
   }
 
@@ -63,6 +71,27 @@ class AuthController extends StateNotifier<AuthState> {
   final SecureStore _store;
   final AppDatabase _db;
   final SyncService _sync;
+
+  bool _expiring = false;
+
+  /// Refresh token ditolak server → akhiri sesi & kembalikan ke login.
+  void _handleSessionExpired() {
+    if (_expiring) return;
+    _expiring = true;
+    _store.clear();
+    _db.clearAll();
+    state = const AuthState(
+      status: AuthStatus.unauthenticated,
+      notice: 'Sesi Anda berakhir. Silakan masuk kembali.',
+    );
+  }
+
+  /// Dipanggil layar login setelah menampilkan [notice] agar tidak berulang.
+  void consumeNotice() {
+    if (state.notice != null) {
+      state = state.copyWith(clearNotice: true);
+    }
+  }
 
   Future<void> _restore() async {
     final token = await _store.accessToken;
@@ -101,6 +130,7 @@ class AuthController extends StateNotifier<AuthState> {
     try {
       final res = await _api.post('/auth/login', data: {'email': email, 'password': password});
       await _persistSession(res);
+      _expiring = false;
       state = state.copyWith(status: AuthStatus.authenticated, loading: false);
       _sync.start();
       await _bootstrapLocalData();
@@ -140,6 +170,7 @@ class AuthController extends StateNotifier<AuthState> {
         'password': password,
       });
       await _persistSession(res);
+      _expiring = false;
       state = state.copyWith(status: AuthStatus.authenticated, loading: false);
       _sync.start();
       await _bootstrapLocalData();
@@ -162,6 +193,7 @@ class AuthController extends StateNotifier<AuthState> {
     }
     await _store.clear();
     await _db.clearAll();
+    _expiring = false;
     state = const AuthState(status: AuthStatus.unauthenticated);
   }
 

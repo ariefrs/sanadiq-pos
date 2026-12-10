@@ -625,6 +625,7 @@ INSERT INTO `tbl_settings` (`feature_key`, `name`, `cost`, `description`) VALUES
 ('INVENTORY_MGMT',  'Manajemen Stok',              2, 'Bahan baku, mutasi stok, stock opname, penerimaan barang.'),
 ('MULTI_OUTLET',    'Multi Outlet',                3, 'Menambah dan mengelola lebih dari satu outlet.'),
 ('CASHIER_SHIFT',   'Shift Kasir',                 2, 'Buka/tutup shift, rekonsiliasi kas, dan selisih.'),
+('USER_MANAGEMENT', 'Manajemen Pengguna',          3, 'Tambah dan kelola akun kasir. Biaya ditagih per order sukses.'),
 ('RECIPE_BOM',      'Resep / Bill of Materials',   2, 'Konversi pemotongan stok bahan baku saat produk terjual.'),
 ('PAYMENTS',        'Pembayaran Non-Tunai',        1, 'Pencatatan pembayaran non-tunai (QRIS mandiri merchant, transfer, dan e-wallet).'),
 ('NOTIFICATIONS',   'Notifikasi & Inbox',          1, 'Push notification dan inbox owner/kasir.')

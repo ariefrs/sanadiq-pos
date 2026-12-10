@@ -26,38 +26,41 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
 
   Future<void> _openShift() async {
     final cashController = TextEditingController(text: '100000');
+    var selectedShift = 1;
     final shift = await showDialog<int>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Buka Shift'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: cashController,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Modal awal laci (Rp)'),
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<int>(
-              initialValue: 1,
-              decoration: const InputDecoration(labelText: 'Shift'),
-              items: const [
-                DropdownMenuItem(value: 1, child: Text('Shift 1')),
-                DropdownMenuItem(value: 2, child: Text('Shift 2')),
-                DropdownMenuItem(value: 3, child: Text('Full Day')),
-              ],
-              onChanged: (_) {},
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Buka Shift'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: cashController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Modal awal laci (Rp)'),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<int>(
+                initialValue: selectedShift,
+                decoration: const InputDecoration(labelText: 'Shift'),
+                items: const [
+                  DropdownMenuItem(value: 1, child: Text('Shift 1')),
+                  DropdownMenuItem(value: 2, child: Text('Shift 2')),
+                  DropdownMenuItem(value: 3, child: Text('Full Day')),
+                ],
+                onChanged: (v) => setDialogState(() => selectedShift = v ?? 1),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, selectedShift),
+              child: const Text('Buka'),
             ),
           ],
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, 1),
-            child: const Text('Buka'),
-          ),
-        ],
       ),
     );
     if (shift == null) return;

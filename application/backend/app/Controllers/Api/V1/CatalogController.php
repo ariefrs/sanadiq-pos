@@ -153,6 +153,67 @@ class CatalogController extends ApiController
         return $ok ? $this->respond(null, 'Produk dihapus.') : $this->fail('Produk tidak ditemukan.', 404);
     }
 
+    /**
+     * Unggah foto produk (multipart `foto`) → simpan ke /uploads/products dan
+     * perbarui kolom `tbl_products.foto`. Path relatif dikembalikan agar mobile
+     * membangun URL absolut. Foto lama dihapus agar tidak menumpuk.
+     */
+    public function uploadPhoto(int $id)
+    {
+        $merchantId = (int) CurrentUser::merchantId();
+        $product = $this->service->getProduct($merchantId, $id);
+
+        if ($product === null) {
+            return $this->fail('Produk tidak ditemukan.', 404);
+        }
+
+        $file = $this->request->getFile('foto');
+
+        if ($file === null || ! $file->isValid() || $file->getError() === UPLOAD_ERR_NO_FILE) {
+            return $this->fail('Berkas foto tidak ditemukan atau tidak valid.', 422);
+        }
+
+        $allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'];
+        if (! in_array(strtolower((string) $file->getMimeType()), $allowed, true)) {
+            return $this->fail('Format foto harus JPG, PNG, atau WEBP.', 422);
+        }
+
+        if ($file->getSize() > 4 * 1024 * 1024) {
+            return $this->fail('Ukuran foto maksimal 4 MB.', 422);
+        }
+
+        // Direktori publik: <docroot>/uploads/products (FCPATH = public_html/sanadiq).
+        $dir = rtrim(FCPATH, '/\\') . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'products';
+        if (! is_dir($dir) && ! mkdir($dir, 0775, true) && ! is_dir($dir)) {
+            return $this->fail('Gagal membuat direktori unggahan.', 500);
+        }
+
+        $ext  = strtolower($file->getClientExtension() ?: 'jpg');
+        $ext  = $ext === 'jpeg' ? 'jpg' : $ext;
+        $name = 'product_' . $merchantId . '_' . $id . '_' . time() . '.' . $ext;
+
+        try {
+            $file->move($dir, $name, true);
+        } catch (\Throwable $e) {
+            return $this->fail('Gagal menyimpan foto: ' . $e->getMessage(), 500);
+        }
+
+        $path = '/uploads/products/' . $name;
+
+        // Hapus foto lama (bila ada) agar tidak menumpuk.
+        $old = $product['foto'] ?? null;
+        if (! empty($old)) {
+            $oldFile = rtrim(FCPATH, '/\\') . str_replace('/', DIRECTORY_SEPARATOR, (string) $old);
+            if (is_file($oldFile)) {
+                @unlink($oldFile);
+            }
+        }
+
+        $this->service->updateProduct($merchantId, (int) CurrentUser::id(), $id, ['foto' => $path]);
+
+        return $this->respondRaw(['foto' => $path], 'Foto produk diperbarui.');
+    }
+
     // -----------------------------------------------------------------
     // Resep / BOM
     // -----------------------------------------------------------------
