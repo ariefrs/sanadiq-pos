@@ -1,5 +1,11 @@
 # Deploy SNDQ ke Hostinger — tanpa SSH (File Manager + phpMyAdmin)
 
+> **Aturan deployment lengkap** (target server, aturan emas, alur rilis APK &
+> admin, checklist, dan pelajaran insiden) ada di
+> [`deploy/DEPLOYMENT-RULES.md`](DEPLOYMENT-RULES.md). Baca itu dulu sebelum
+> merilis. Skrip penegak: `deploy/verify_apk_release.sh` (pra-publish APK) dan
+> `deploy/verify_live.sh` (pasca-deploy).
+
 SSH tidak tersedia, jadi rilis di-upload sebagai ZIP lewat File Manager dan
 database diimpor lewat phpMyAdmin. Tidak butuh kredensial SSH.
 

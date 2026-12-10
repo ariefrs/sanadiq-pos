@@ -4,6 +4,8 @@
 .env.*
 !.env.example
 !deploy/.env.production.example
+deploy/deploy.env
+!deploy/deploy.env.example
 *.jks
 *.keystore
 key.properties
