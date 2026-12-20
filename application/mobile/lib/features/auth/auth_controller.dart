@@ -94,34 +94,48 @@ class AuthController extends StateNotifier<AuthState> {
   }
 
   Future<void> _restore() async {
-    final token = await _store.accessToken;
-    if (token == null || token.isEmpty) {
-      state = state.copyWith(status: AuthStatus.unauthenticated);
-      return;
-    }
-
-    final user = _decode(await _store.userJson);
-    state = state.copyWith(status: AuthStatus.authenticated, user: user);
-
     try {
-      final me = await _api.get('/auth/me');
-      final meUser = (me['data'] as Map<String, dynamic>?)?['user'] as Map<String, dynamic>? ?? const <String, dynamic>{};
-      final merged = <String, dynamic>{...?user, ...meUser};
-      state = state.copyWith(user: merged);
-      await _store.saveSession(
-        accessToken: token,
-        refreshToken: (await _store.refreshToken) ?? '',
-        merchantCode: (meUser['merchant_code'] as String?) ?? (await _store.merchantCode) ?? '',
-        outletCode: (await _store.outletCode) ?? '',
-        deviceCode: (await _store.deviceCode) ?? 'D1',
-        userJson: jsonEncode(merged),
-      );
-      _sync.start();
-    } on ApiException catch (e) {
-      if (e.isUnauthorized) {
-        await _store.clear();
+      final token = await _store.accessToken;
+      if (token == null || token.isEmpty) {
         state = state.copyWith(status: AuthStatus.unauthenticated);
+        return;
       }
+
+      final user = _decode(await _store.userJson);
+      state = state.copyWith(status: AuthStatus.authenticated, user: user);
+
+      try {
+        final me = await _api.get('/auth/me');
+        final meUser = (me['data'] as Map<String, dynamic>?)?['user'] as Map<String, dynamic>? ?? const <String, dynamic>{};
+        final merged = <String, dynamic>{...?user, ...meUser};
+        state = state.copyWith(user: merged);
+        await _store.saveSession(
+          accessToken: token,
+          refreshToken: (await _store.refreshToken) ?? '',
+          merchantCode: (meUser['merchant_code'] as String?) ?? (await _store.merchantCode) ?? '',
+          outletCode: (await _store.outletCode) ?? '',
+          deviceCode: (await _store.deviceCode) ?? 'D1',
+          userJson: jsonEncode(merged),
+        );
+        _sync.start();
+      } on ApiException catch (e) {
+        if (e.isUnauthorized) {
+          await _store.clear();
+          state = state.copyWith(status: AuthStatus.unauthenticated);
+        }
+      }
+    } catch (_) {
+      // Jangan pernah membiarkan status tetap `unknown` (splash menggantung).
+      // Secure storage (flutter_secure_storage) bisa melempar PlatformException
+      // pada sebagian perangkat — mis. setelah update APK, keystore gagal
+      // membuka encryptedSharedPreferences. Tanpa catch ini `_restore` mati
+      // diam-diam dan layar splash tak pernah berganti.
+      try {
+        await _store.clear();
+      } catch (_) {
+        // abaikan bila penyimpanan tidak bisa dibersihkan
+      }
+      state = state.copyWith(status: AuthStatus.unauthenticated);
     }
   }
 
