@@ -120,8 +120,18 @@ final hasFeatureProvider = Provider.family<bool, String>((ref, featureKey) {
 
 /// Apakah onboarding sudah pernah diselesaikan (flag di SQLite lokal).
 final onboardingDoneProvider = FutureProvider<bool>((ref) async {
-  final value = await ref.watch(databaseProvider).getMeta('onboarding_done');
-  return value == '1';
+  try {
+    final value = await ref
+        .watch(databaseProvider)
+        .getMeta('onboarding_done')
+        .timeout(const Duration(seconds: 8));
+    return value == '1';
+  } catch (_) {
+    // DB lokal gagal terbuka atau melambat (mis. isolate drift tak kunjung
+    // siap di sebagian perangkat): anggap belum onboarding agar layar splash
+    // tidak menggantung tanpa akhir — pengguna tetap bisa masuk ke onboarding.
+    return false;
+  }
 });
 
 /// Helper: decode user JSON dari secure storage.

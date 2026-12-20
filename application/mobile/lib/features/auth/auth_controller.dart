@@ -95,7 +95,9 @@ class AuthController extends StateNotifier<AuthState> {
 
   Future<void> _restore() async {
     try {
-      final token = await _store.accessToken;
+      // Batas waktu agar pembacaan secure storage yang menggantung (bukan
+      // sekadar melempar) tidak membuat layar splash stuck selamanya.
+      final token = await _store.accessToken.timeout(const Duration(seconds: 8));
       if (token == null || token.isEmpty) {
         state = state.copyWith(status: AuthStatus.unauthenticated);
         return;
