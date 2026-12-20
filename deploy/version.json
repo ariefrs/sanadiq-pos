@@ -1,11 +1,12 @@
 {
-  "versionName": "1.0.19",
-  "versionCode": 34,
+  "versionName": "1.0.20",
+  "versionCode": 35,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
-  "size": 67334195,
-  "sha256": "db807e16cadeb63889b0ff257d7096f02cecf87f56147dbdd2e21dfc84f19430",
+  "size": 67334191,
+  "sha256": "8a772cfe76b6c6438a26020752340d58833f7d118466071db02eb55bd7fc6240",
   "changelog": [
+    "Perbaikan kritis: layar loading tidak lagi menggantung — pembacaan sesi & data lokal kini berbatas waktu dan berakhir ke layar berikutnya",
     "Perbaikan kritis: aplikasi tidak lagi macet di layar loading bila pembacaan sesi gagal (mis. setelah update)",
     "Shift Kasir: buka/tutup shift dengan rekonsiliasi kas (selisih uang fisik vs modal + penjualan tunai)",
     "Manajemen Pengguna: Owner dapat menambah & menonaktifkan akun kasir (menu Pengguna)",
