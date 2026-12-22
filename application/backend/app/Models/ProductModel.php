@@ -17,5 +17,6 @@ class ProductModel extends Model
         'merchant_id', 'category_id', 'sku', 'nama_product', 'satuan',
         'foto', 'slug', 'hash', 'stok_saat_ini', 'min_stok', 'harga',
         'varian', 'is_active', 'created_by', 'updated_by',
+        'deleted_at',
     ];
 }

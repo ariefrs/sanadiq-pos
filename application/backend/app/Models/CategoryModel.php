@@ -15,5 +15,6 @@ class CategoryModel extends Model
 
     protected $allowedFields = [
         'merchant_id', 'category_name', 'category_type', 'slug',
+        'deleted_at',
     ];
 }

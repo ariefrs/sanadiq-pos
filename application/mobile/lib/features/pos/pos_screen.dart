@@ -484,71 +484,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                     padding: const EdgeInsets.all(12),
                     itemCount: cart.items.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemBuilder: (context, index) {
-                      final item = cart.items[index];
-                      return Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceMuted,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          item.namaProduct,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w700,
-                                            color: AppColors.midnight,
-                                            fontSize: 13,
-                                          ),
-                                        ),
-                                      ),
-                                      if (item.isManual) ...[
-                                        const SizedBox(width: 6),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                                          decoration: BoxDecoration(
-                                            color: AppColors.cyan.withValues(alpha: 0.18),
-                                            borderRadius: BorderRadius.circular(4),
-                                          ),
-                                          child: const Text(
-                                            'manual',
-                                            style: TextStyle(
-                                              fontSize: 9,
-                                              fontWeight: FontWeight.w700,
-                                              color: AppColors.cyanDark,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    _currency.format(item.lineTotal),
-                                    style: const TextStyle(fontSize: 12, color: AppColors.slate),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            _QtyStepper(
-                              qty: item.qty,
-                              onMinus: () => ref.read(cartProvider.notifier).decrement(item.key),
-                              onPlus: () => ref.read(cartProvider.notifier).increment(item.key),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
+                    itemBuilder: (context, index) =>
+                        _CartLine(item: cart.items[index]),
                   ),
           ),
           const Divider(height: 1),
@@ -603,26 +540,43 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         child: Row(
           children: [
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '${cart.itemCount} item',
-                    style: TextStyle(
-                      color: AppColors.cloudWhite.withValues(alpha: 0.7),
-                      fontSize: 11,
-                    ),
+              child: InkWell(
+                onTap: _showCartSheet,
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.shopping_cart_outlined,
+                        size: 20,
+                        color: AppColors.cloudWhite.withValues(alpha: 0.7),
+                      ),
+                      const SizedBox(width: 10),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${cart.itemCount} item • ubah',
+                            style: TextStyle(
+                              color: AppColors.cloudWhite.withValues(alpha: 0.7),
+                              fontSize: 11,
+                            ),
+                          ),
+                          Text(
+                            _currency.format(cart.total),
+                            style: const TextStyle(
+                              color: AppColors.cloudWhite,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                  Text(
-                    _currency.format(cart.total),
-                    style: const TextStyle(
-                      color: AppColors.cloudWhite,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
             FilledButton.icon(
@@ -633,6 +587,21 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  /// Buka lembar keranjang agar kasir bisa meninjau, mengubah qty, atau
+  /// menghapus item sebelum menyelesaikan pembayaran (bug: item yang dibatalkan
+  /// pembeli tak bisa dihapus di layar ponsel).
+  void _showCartSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => const _CartSheet(),
     );
   }
 }
@@ -811,6 +780,166 @@ class _ProductCard extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Baris keranjang dengan stepper qty dan tombol hapus eksplisit — dipakai di
+/// panel keranjang (layar lebar) maupun di lembar keranjang layar ponsel.
+class _CartLine extends ConsumerWidget {
+  const _CartLine({required this.item});
+
+  final CartItem item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        item.namaProduct,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.midnight,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                    if (item.isManual) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                        decoration: BoxDecoration(
+                          color: AppColors.cyan.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: const Text(
+                          'manual',
+                          style: TextStyle(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.cyanDark,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _currency.format(item.lineTotal),
+                  style: const TextStyle(fontSize: 12, color: AppColors.slate),
+                ),
+              ],
+            ),
+          ),
+          _QtyStepper(
+            qty: item.qty,
+            onMinus: () => ref.read(cartProvider.notifier).decrement(item.key),
+            onPlus: () => ref.read(cartProvider.notifier).increment(item.key),
+          ),
+          const SizedBox(width: 6),
+          SizedBox(
+            height: 32,
+            width: 32,
+            child: Material(
+              color: AppColors.error.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(8),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => ref.read(cartProvider.notifier).remove(item.key),
+                child: const Icon(Icons.delete_outline, size: 16, color: AppColors.error),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Lembar bawah untuk meninjau & mengubah keranjang di layar ponsel.
+class _CartSheet extends ConsumerWidget {
+  const _CartSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cart = ref.watch(cartProvider);
+
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Row(
+                children: [
+                  const Icon(Icons.shopping_cart_outlined, color: AppColors.midnight),
+                  const SizedBox(width: 8),
+                  const Text(
+                    'Ubah Keranjang',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.midnight),
+                  ),
+                  const Spacer(),
+                  if (!cart.isEmpty)
+                    TextButton(
+                      onPressed: () => ref.read(cartProvider.notifier).clear(),
+                      child: const Text('Kosongkan', style: TextStyle(color: AppColors.error)),
+                    ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Flexible(
+              child: cart.isEmpty
+                  ? const _EmptyState(
+                      icon: Icons.touch_app_outlined,
+                      title: 'Keranjang kosong',
+                      subtitle: 'Ketuk produk untuk menambah pesanan.',
+                    )
+                  : ListView.separated(
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.all(12),
+                      itemCount: cart.items.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 8),
+                      itemBuilder: (_, index) => _CartLine(item: cart.items[index]),
+                    ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _TotalRow(label: 'Total', value: _currency.format(cart.total), emphasize: true),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.check),
+                    label: const Text('Selesai'),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

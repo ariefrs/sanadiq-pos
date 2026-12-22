@@ -17,5 +17,6 @@ class InventoryModel extends Model
         'merchant_id', 'category_id', 'sku', 'nama_item', 'satuan',
         'foto', 'slug', 'hash', 'stok_saat_ini', 'min_stok',
         'created_by', 'updated_by',
+        'deleted_at',
     ];
 }

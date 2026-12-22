@@ -36,6 +36,9 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
     // Dilindungi JWT.
     $routes->group('', ['filter' => 'jwt'], static function (RouteCollection $routes): void {
         $routes->get('auth/me', 'Api\V1\AuthController::me');
+        $routes->patch('auth/me', 'Api\V1\AuthController::updateMe');
+        $routes->post('auth/me/password', 'Api\V1\AuthController::changePassword');
+        $routes->post('auth/me/photo', 'Api\V1\AuthController::uploadPhoto');
 
         // Katalog
         $routes->get('categories', 'Api\V1\CatalogController::categories');
@@ -47,6 +50,9 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         $routes->get('products/(:num)', 'Api\V1\CatalogController::product/$1');
         $routes->post('products', 'Api\V1\CatalogController::createProduct');
         $routes->put('products/(:num)', 'Api\V1\CatalogController::updateProduct/$1');
+        // Mobile memakai PATCH untuk update penuh (form edit) maupun parsial
+        // (toggle is_active); tanpa route ini permintaan berakhir 404.
+        $routes->patch('products/(:num)', 'Api\V1\CatalogController::updateProduct/$1');
         $routes->delete('products/(:num)', 'Api\V1\CatalogController::deleteProduct/$1');
         $routes->post('products/(:num)/photo', 'Api\V1\CatalogController::uploadPhoto/$1');
 
@@ -78,6 +84,7 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
 
         // Profil merchant, billing (saldo token), log mutasi
         $routes->get('merchants/me', 'Api\V1\MerchantController::me');
+        $routes->patch('merchants/me', 'Api\V1\MerchantController::updateMe');
         $routes->get('merchants/me/billing', 'Api\V1\MerchantController::billing');
         $routes->get('merchants/me/logs', 'Api\V1\MerchantController::logs');
         $routes->post('merchants/me/logo', 'Api\V1\MerchantController::logo');

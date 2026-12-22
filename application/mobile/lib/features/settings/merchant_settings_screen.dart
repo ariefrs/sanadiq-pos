@@ -156,10 +156,12 @@ class _MerchantSettingsScreenState extends ConsumerState<MerchantSettingsScreen>
       final form = FormData.fromMap({
         'logo': await MultipartFile.fromFile(file.path, filename: p.basename(file.path)),
       });
+      // Jangan set contentType manual: untuk `FormData`, Dio 5 otomatis
+      // mengisi `multipart/form-data; boundary=...`. Override tanpa boundary
+      // membuat CI4 gagal mem-parse file (`getFile('logo')` -> null).
       final res = await ref.read(apiClientProvider).raw.post<Map<String, dynamic>>(
             '/merchants/me/logo',
             data: form,
-            options: Options(contentType: 'multipart/form-data'),
           );
 
       if (!mounted) return;

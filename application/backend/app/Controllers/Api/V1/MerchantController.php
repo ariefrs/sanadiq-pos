@@ -14,14 +14,76 @@ class MerchantController extends ApiController
 {
     public function me()
     {
-        $merchant = (new MerchantModel())->find((int) CurrentUser::merchantId());
+        $merchantId = (int) CurrentUser::merchantId();
+
+        if ($merchantId === 0) {
+            return $this->fail('Merchant tidak teridentifikasi.', 403);
+        }
+
+        return $this->merchantProfile($merchantId);
+    }
+
+    /**
+     * Perbarui profil merchant aktif (identitas, alamat, kontak, zona waktu).
+     * Mobile memakai PATCH /merchants/me dengan payload lengkap dari formulir
+     * Pengaturan Merchant.
+     */
+    public function updateMe()
+    {
+        $merchantId = (int) CurrentUser::merchantId();
+
+        if ($merchantId === 0) {
+            return $this->fail('Merchant tidak teridentifikasi.', 403);
+        }
+
+        if (! $this->validate([
+            'name'        => 'required|max_length[100]',
+            'description' => 'permit_empty|max_length[255]',
+            'address'     => 'permit_empty',
+            'city'        => 'permit_empty|max_length[100]',
+            'province'    => 'permit_empty|max_length[100]',
+            'zip_code'    => 'permit_empty|max_length[20]',
+            'phone'       => 'permit_empty|max_length[30]',
+            'email'       => 'permit_empty|valid_email|max_length[100]',
+            'website'     => 'permit_empty|max_length[100]',
+            'npwp'        => 'permit_empty|max_length[50]',
+            'timezone'    => 'permit_empty|max_length[64]',
+        ])) {
+            return $this->fail(implode(' ', $this->validator->getErrors()), 422);
+        }
+
+        $input = $this->jsonBody();
+
+        $fields = [];
+        foreach (['name', 'description', 'address', 'city', 'province', 'zip_code', 'phone', 'email', 'website', 'npwp', 'timezone'] as $key) {
+            if (array_key_exists($key, $input)) {
+                $value = $input[$key];
+                $fields[$key] = ($value === null || trim((string) $value) === '') ? null : trim((string) $value);
+            }
+        }
+
+        // Kolom `timezone` NOT NULL — jangan pernah menulis null.
+        if (isset($fields['timezone']) && $fields['timezone'] === null) {
+            $fields['timezone'] = 'Asia/Jakarta';
+        }
+
+        (new MerchantModel())->update($merchantId, $fields);
+
+        return $this->merchantProfile($merchantId);
+    }
+
+    /**
+     * Baris profil merchant dengan kolom `status` diganti nama agar tidak
+     * menimpa kunci envelope `status` pada respons.
+     */
+    private function merchantProfile(int $merchantId)
+    {
+        $merchant = (new MerchantModel())->find($merchantId);
 
         if (! is_array($merchant)) {
             return $this->fail('Merchant tidak ditemukan.', 404);
         }
 
-        // Kolom `status` (aktif/nonaktif gerai) diganti nama agar tidak
-        // menimpa kunci envelope `status` pada respons.
         if (array_key_exists('status', $merchant)) {
             $merchant['merchant_status'] = (int) $merchant['status'];
             unset($merchant['status']);

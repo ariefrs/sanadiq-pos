@@ -1,20 +1,16 @@
 {
-  "versionName": "1.0.20",
-  "versionCode": 35,
+  "versionName": "1.0.21",
+  "versionCode": 36,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
-  "size": 67334191,
-  "sha256": "8a772cfe76b6c6438a26020752340d58833f7d118466071db02eb55bd7fc6240",
+  "size": 67334203,
+  "sha256": "bd7e09aacd0e363d19955ec9e814be1f12a0bf4086c12f5fba2ff74f73f40884",
   "changelog": [
-    "Perbaikan kritis: layar loading tidak lagi menggantung — pembacaan sesi & data lokal kini berbatas waktu dan berakhir ke layar berikutnya",
-    "Perbaikan kritis: aplikasi tidak lagi macet di layar loading bila pembacaan sesi gagal (mis. setelah update)",
-    "Shift Kasir: buka/tutup shift dengan rekonsiliasi kas (selisih uang fisik vs modal + penjualan tunai)",
-    "Manajemen Pengguna: Owner dapat menambah & menonaktifkan akun kasir (menu Pengguna)",
-    "Penugasan outlet: kasir terhubung ke outlet; multi-outlet memilih outlet saat menambah kasir",
-    "Perbaikan sesi: token kedaluwarsa kini berakhir bersih dengan pesan \"Sesi berakhir\" (bukan 401 mentah)",
-    "Daftar Penjualan: total QRIS & Tunai di header, tombol filter QRIS/Tunai",
-    "Katalog: unggah foto produk (lebar maks 500px, terkompresi)",
-    "Pembayaran: kartu & filter QRIS/Tunai di riwayat transaksi"
+    "Kasir bisa menghapus item dari keranjang sebelum menyelesaikan pembayaran (item yang dibatalkan pembeli)",
+    "Perbaikan edit produk & nonaktif produk (ubah kategori kini berfungsi)",
+    "Perbaikan hapus kategori (Kelola Kategori)",
+    "Perbaikan ubah nama profil & pengaturan merchant",
+    "Perbaikan unggah foto profil & logo merchant"
   ],
   "force": false
 }
