@@ -1,15 +1,14 @@
 {
-  "versionName": "1.0.21",
-  "versionCode": 36,
+  "versionName": "1.0.22",
+  "versionCode": 37,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
-  "size": 67334203,
-  "sha256": "bd7e09aacd0e363d19955ec9e814be1f12a0bf4086c12f5fba2ff74f73f40884",
+  "size": 70971451,
+  "sha256": "338cbde5d3940e8a0e5216f76cd38c52da19ca821809238614d35a2a512a68c3",
   "changelog": [
-    "Kasir bisa menghapus item dari keranjang sebelum menyelesaikan pembayaran (item yang dibatalkan pembeli)",
-    "Perbaikan edit produk & nonaktif produk (ubah kategori kini berfungsi)",
-    "Perbaikan hapus kategori (Kelola Kategori)",
-    "Perbaikan ubah nama profil & pengaturan merchant",
+    "Cetak struk: logo merchant kini tercetak di header, sejajar tengah dengan nama gerai",
+    "Kasir bisa menghapus item dari keranjang sebelum menyelesaikan pembayaran",
+    "Perbaikan edit/nonaktif produk, hapus kategori, ubah nama profil & pengaturan merchant",
     "Perbaikan unggah foto profil & logo merchant"
   ],
   "force": false

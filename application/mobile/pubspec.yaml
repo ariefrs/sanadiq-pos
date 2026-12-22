@@ -1,7 +1,7 @@
 name: sanadiq_pos
 description: "SNDQ — POS SaaS offline-first (Solusi Niaga & Qasir)."
 publish_to: 'none'
-version: 1.0.21+36
+version: 1.0.22+37
 
 environment:
   sdk: ^3.13.4
@@ -45,6 +45,9 @@ dependencies:
   # Top-up: unggah bukti transfer
   image_picker: ^1.1.2
   flutter_image_compress: ^2.3.0
+
+  # Cetak logo struk: unduh & decode gambar jadi raster ESC/POS
+  image: ^4.13.1
 
   # Ekspor laporan: buka file hasil unduhan
   open_filex: ^4.5.0

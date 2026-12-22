@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
@@ -10,6 +11,7 @@ import '../../core/database/app_database.dart';
 import '../../core/config/app_config.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/escpos_image.dart';
 import '../settings/receipt_template_screen.dart';
 
 final _currency = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
@@ -109,7 +111,7 @@ class _PrintPreviewScreenState extends ConsumerState<PrintPreviewScreen> {
       }
 
       final printer = printers.firstWhere((p) => p.isDefault, orElse: () => printers.first);
-      final text = _buildText(kitchenOnly: kitchenOnly);
+      final payload = await _buildPayload(kitchenOnly: kitchenOnly);
 
       if (printer.type == 'bluetooth') {
         // Android 12+ wajib izin runtime sebelum koneksi BLE.
@@ -127,9 +129,9 @@ class _PrintPreviewScreenState extends ConsumerState<PrintPreviewScreen> {
           );
           return;
         }
-        await _printBluetooth(printer, text);
+        await _printBluetooth(printer, payload);
       } else {
-        await _printLan(printer, text);
+        await _printLan(printer, payload);
       }
 
       if (!mounted) return;
@@ -151,20 +153,20 @@ class _PrintPreviewScreenState extends ConsumerState<PrintPreviewScreen> {
   }
 
   /// Cetak via printer LAN: koneksi TCP mentah ke host:port (umumnya 9100).
-  Future<void> _printLan(LocalPrinter printer, String text) async {
+  Future<void> _printLan(LocalPrinter printer, List<int> payload) async {
     final socket = await Socket.connect(
       printer.address,
       printer.port,
       timeout: const Duration(seconds: 5),
     );
-    socket.add([0x1B, 0x40, 0x1B, 0x61, 0x01, ...text.codeUnits, 0x0A, 0x0A, 0x0A, 0x1D, 0x56, 0x00]);
+    socket.add(payload);
     await socket.flush();
     await socket.close();
     socket.destroy();
   }
 
   /// Cetak via printer Bluetooth (BLE): kirim perintah ESC/POS per chunk.
-  Future<void> _printBluetooth(LocalPrinter printer, String text) async {
+  Future<void> _printBluetooth(LocalPrinter printer, List<int> payload) async {
     final device = BluetoothDevice.fromId(printer.address);
     await device.connect(timeout: const Duration(seconds: 10));
     try {
@@ -186,9 +188,6 @@ class _PrintPreviewScreenState extends ConsumerState<PrintPreviewScreen> {
             'Pastikan printer dalam mode terbuka (pairing selesai).';
       }
 
-      final payload = <int>[
-        0x1B, 0x40, 0x1B, 0x61, 0x01, ...text.codeUnits, 0x0A, 0x0A, 0x0A, 0x1D, 0x56, 0x00,
-      ];
       // BLE MTU biasanya 20-512 — kirim bertahap agar tidak terpotong.
       for (var i = 0; i < payload.length; i += 180) {
         final end = (i + 180).clamp(0, payload.length);
@@ -196,6 +195,50 @@ class _PrintPreviewScreenState extends ConsumerState<PrintPreviewScreen> {
       }
     } finally {
       await device.disconnect();
+    }
+  }
+
+  /// Rakit payload ESC/POS lengkap: init + align tengah + (opsional) logo
+  /// raster + teks struk + feed & potong kertas.
+  Future<List<int>> _buildPayload({required bool kitchenOnly}) async {
+    final payload = <int>[
+      0x1B, 0x40, // ESC @ — reset printer
+      0x1B, 0x61, 0x01, // ESC a 1 — rata tengah
+    ];
+
+    // Logo merchant di header (hanya struk pelanggan, bukan tiket dapur).
+    if (!kitchenOnly && _template.printLogo && _merchantLogo != null) {
+      final raster = await _downloadRaster(_merchantLogo!);
+      if (raster.isNotEmpty) {
+        payload.addAll(raster);
+        payload.add(0x0A); // pindah baris setelah gambar
+      }
+    }
+
+    payload.addAll(_buildText(kitchenOnly: kitchenOnly).codeUnits);
+    payload.addAll([0x0A, 0x0A, 0x0A, 0x1D, 0x56, 0x00]); // feed & cut
+    return payload;
+  }
+
+  /// Unduh gambar logo lalu ubah jadi raster ESC/POS; kosong bila gagal.
+  Future<List<int>> _downloadRaster(String url) async {
+    final client = HttpClient();
+    try {
+      final request = await client.getUrl(Uri.parse(url));
+      final response = await request.close();
+      if (response.statusCode != 200) return const <int>[];
+
+      final builder = BytesBuilder(copy: false);
+      await for (final chunk in response) {
+        builder.add(chunk);
+      }
+      final bytes = builder.takeBytes();
+      if (bytes.isEmpty) return const <int>[];
+      return EscPosImageEncoder.encode(bytes);
+    } catch (_) {
+      return const <int>[];
+    } finally {
+      client.close();
     }
   }
 
