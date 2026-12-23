@@ -1,13 +1,13 @@
 {
-  "versionName": "1.0.23",
-  "versionCode": 38,
+  "versionName": "1.0.24",
+  "versionCode": 39,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
-  "size": 70971455,
-  "sha256": "5d5832f7456a212c4bf5601fc9e72ec6b8e3dba58ca4d472a978a2af62fc1058",
+  "size": 70971451,
+  "sha256": "5ff0f52e36d40d1accbf09b14d9a47ad3a55a3eb506904f210b60589be076cc4",
   "changelog": [
-    "Nomor struk kini memuat detik (YYMMDDHHMMSS) — mencegah tabrakan nomor order saat perangkat login ulang",
-    "Perbaikan: token & stok tidak lagi terpotong ganda akibat sinkronisasi order ganda"
+    "Cetak struk: slogan/sub-header kini di bawah nama gerai (rata tengah), tidak lagi di bagian bawah",
+    "Item struk: deskripsi rata kiri, harga rata kanan pada baris yang sama"
   ],
   "force": false
 }

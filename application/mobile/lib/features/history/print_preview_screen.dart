@@ -198,15 +198,15 @@ class _PrintPreviewScreenState extends ConsumerState<PrintPreviewScreen> {
     }
   }
 
-  /// Rakit payload ESC/POS lengkap: init + align tengah + (opsional) logo
-  /// raster + teks struk + feed & potong kertas.
+  /// Rakit payload ESC/POS lengkap: init + logo raster (terpusat) + teks struk
+  /// dengan alignment per-bagian + feed & potong kertas.
   Future<List<int>> _buildPayload({required bool kitchenOnly}) async {
     final payload = <int>[
       0x1B, 0x40, // ESC @ — reset printer
-      0x1B, 0x61, 0x01, // ESC a 1 — rata tengah
     ];
 
     // Logo merchant di header (hanya struk pelanggan, bukan tiket dapur).
+    // Raster sudah terpusat (left-padding di encoder), tak butuh alignment teks.
     if (!kitchenOnly && _template.printLogo && _merchantLogo != null) {
       final raster = await _downloadRaster(_merchantLogo!);
       if (raster.isNotEmpty) {
@@ -215,7 +215,7 @@ class _PrintPreviewScreenState extends ConsumerState<PrintPreviewScreen> {
       }
     }
 
-    payload.addAll(_buildText(kitchenOnly: kitchenOnly).codeUnits);
+    payload.addAll(_buildTextBytes(kitchenOnly: kitchenOnly));
     payload.addAll([0x0A, 0x0A, 0x0A, 0x1D, 0x56, 0x00]); // feed & cut
     return payload;
   }
@@ -242,55 +242,81 @@ class _PrintPreviewScreenState extends ConsumerState<PrintPreviewScreen> {
     }
   }
 
-  String _buildText({required bool kitchenOnly}) {
+  /// Susun teks struk sebagai byte ESC/POS, dengan alignment per bagian:
+  /// header (logo + nama gerai + slogan) rata tengah, item rata kiri dengan
+  /// harga rata kanan, footer kembali rata tengah.
+  List<int> _buildTextBytes({required bool kitchenOnly}) {
     final t = ref.read(receiptTemplateProvider).valueOrNull ?? const ReceiptTemplate();
     final storeName = (t.header1.isNotEmpty)
         ? t.header1
         : (widget.outletName ?? 'SNDQ');
 
-    final buffer = StringBuffer();
+    const esc = 0x1B;
+    const a = 0x61;
+    final alignCenter = <int>[esc, a, 0x01];
+    final alignLeft = <int>[esc, a, 0x00];
+
+    final out = BytesBuilder(copy: false);
+    void line(String s) {
+      out.add(s.codeUnits);
+      out.add(<int>[0x0A]);
+    }
+
+    // Lebar 58mm font A = 32 kolom (sama dengan panjang garis pembatas).
+    String justify(String left, String right, {int width = 32}) {
+      final pad = width - left.length - right.length;
+      if (pad <= 1) return '$left $right';
+      return left + (' ' * pad) + right;
+    }
+
     if (kitchenOnly) {
-      buffer
-        ..writeln('TIKET DAPUR')
-        ..writeln('--------------------------------');
+      out.add(alignCenter);
+      line('TIKET DAPUR');
+      line('--------------------------------');
     } else {
-      // Header dari template struk (nama gerai, slogan, alamat & kontak).
-      buffer
-        ..writeln(storeName)
-        ..writeln('--------------------------------');
+      // Header struk: nama gerai + slogan, keduanya rata tengah.
+      // Logo dicetak terpisah di _buildPayload. Slogan (`header2`) DI SINI
+      // (di bawah nama gerai), BUKAN di footer.
+      out.add(alignCenter);
+      line(storeName);
+      if (t.header2.isNotEmpty) line(t.header2);
+      line('--------------------------------');
     }
-    buffer
-      ..writeln('No: ${widget.orderNo}')
-      ..writeln('Antrean: ${widget.queueNumber ?? '-'}')
-      ..writeln('--------------------------------');
+
+    // Meta transaksi + item: rata kiri; harga rata kanan pada baris yang sama.
+    out.add(alignLeft);
+    line('No: ${widget.orderNo}');
+    line('Antrean: ${widget.queueNumber ?? '-'}');
+    line('--------------------------------');
     for (final item in widget.items) {
-      buffer.writeln('${item['qty']}x ${item['nama_product']}');
+      final qtyName = '${item['qty']}x ${item['nama_product']}';
       final note = item['keterangan'] as String?;
-      if (note != null && note.isNotEmpty) buffer.writeln('  - $note');
-      if (!kitchenOnly) {
-        buffer.writeln('   ${_currency.format((item['total_details'] as num?)?.toDouble() ?? 0)}');
+      if (kitchenOnly) {
+        line(qtyName);
+      } else {
+        final price = _currency.format((item['total_details'] as num?)?.toDouble() ?? 0);
+        line(justify(qtyName, price));
       }
+      if (note != null && note.isNotEmpty) line('  - $note');
     }
-    buffer.writeln('--------------------------------');
+    line('--------------------------------');
     if (!kitchenOnly) {
-      buffer
-        ..writeln('TOTAL  ${_currency.format(widget.total)}')
-        ..writeln('--------------------------------');
-      // Informasi gerai di bawah total (alamat, NPWP bila diaktifkan),
-      // lalu pesan penutup dari template. Alamat fallback dari profil
+      line(justify('TOTAL', _currency.format(widget.total)));
+      line('--------------------------------');
+      // Footer gerai & pesan penutup: rata tengah. Alamat fallback dari profil
       // merchant; NPWP selalu dari profil merchant (terpusat).
-      if (t.header2.isNotEmpty) buffer.writeln(t.header2);
+      out.add(alignCenter);
       if (t.address.isNotEmpty) {
-        buffer.writeln(t.address);
+        line(t.address);
       } else if (_merchantAddress.isNotEmpty) {
-        buffer.writeln(_merchantAddress);
+        line(_merchantAddress);
       }
       if (t.showNpwp && _merchantNpwp.isNotEmpty) {
-        buffer.writeln('NPWP: $_merchantNpwp');
+        line('NPWP: $_merchantNpwp');
       }
-      if (t.footerMessage.isNotEmpty) buffer.writeln(t.footerMessage);
+      if (t.footerMessage.isNotEmpty) line(t.footerMessage);
     }
-    return buffer.toString();
+    return out.takeBytes();
   }
 
   @override
