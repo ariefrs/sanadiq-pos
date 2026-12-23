@@ -24,6 +24,8 @@ class PosScreen extends ConsumerStatefulWidget {
 
 class _PosScreenState extends ConsumerState<PosScreen> {
   final _searchController = TextEditingController();
+  final _customerController = TextEditingController();
+  final _queueController = TextEditingController();
   String _query = '';
   int? _categoryId;
   bool _processing = false;
@@ -31,6 +33,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _customerController.dispose();
+    _queueController.dispose();
     super.dispose();
   }
 
@@ -93,6 +97,12 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           pembayaranVia: Value(method),
           status: const Value(2),
           jumlahItem: Value(cart.itemCount),
+          queueNumber: cart.queueNumber.trim().isEmpty
+              ? const Value.absent()
+              : Value(int.tryParse(cart.queueNumber.trim())),
+          customerName: cart.customerName.trim().isEmpty
+              ? const Value.absent()
+              : Value(cart.customerName.trim()),
           syncStatus: const Value(0),
         ),
         details: cart.items
@@ -132,8 +142,13 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           )
           .toList();
       final receiptTotal = cart.total;
+      final receiptCustomerName = cart.customerName.trim();
+      final receiptQueueNumber = cart.queueNumber.trim();
+      final receiptCashierName = (ref.read(authControllerProvider).user?['name'] as String?) ?? '';
 
       ref.read(cartProvider.notifier).clear();
+      _customerController.clear();
+      _queueController.clear();
       ref.invalidate(pendingSyncCountProvider);
 
       final syncResult = await ref.read(syncServiceProvider).syncNow();
@@ -151,6 +166,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         orderNo: numbers.orderNo,
         items: receiptItems,
         total: receiptTotal,
+        queueNumber: receiptQueueNumber.isEmpty ? null : receiptQueueNumber,
+        customerName: receiptCustomerName.isEmpty ? null : receiptCustomerName,
+        cashierName: receiptCashierName.isEmpty ? null : receiptCashierName,
       );
     } catch (e) {
       if (!mounted) return;
@@ -168,6 +186,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
     required String orderNo,
     required List<Map<String, dynamic>> items,
     required double total,
+    String? queueNumber,
+    String? customerName,
+    String? cashierName,
   }) async {
     final print = await showDialog<bool>(
       context: context,
@@ -192,6 +213,9 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           orderNo: orderNo,
           items: items,
           total: total,
+          queueNumber: queueNumber,
+          customerName: customerName,
+          cashierName: cashierName,
         ),
       ),
     );
@@ -493,6 +517,27 @@ class _PosScreenState extends ConsumerState<PosScreen> {
             padding: const EdgeInsets.all(16),
             child: Column(
               children: [
+                // Nama pelanggan & nomor antrean (opsional, tersimpan di order).
+                TextField(
+                  controller: _customerController,
+                  textCapitalization: TextCapitalization.words,
+                  onChanged: (v) => ref.read(cartProvider.notifier).setCustomerName(v),
+                  decoration: const InputDecoration(
+                    labelText: 'Nama pelanggan (opsional)',
+                    prefixIcon: Icon(Icons.person_outline, size: 18),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _queueController,
+                  keyboardType: TextInputType.number,
+                  onChanged: (v) => ref.read(cartProvider.notifier).setQueueNumber(v),
+                  decoration: const InputDecoration(
+                    labelText: 'Nomor antrean (opsional)',
+                    prefixIcon: Icon(Icons.numbers, size: 18),
+                  ),
+                ),
+                const SizedBox(height: 12),
                 _TotalRow(label: 'Subtotal', value: _currency.format(cart.subTotal)),
                 if (cart.discount > 0)
                   _TotalRow(label: 'Diskon', value: '- ${_currency.format(cart.discount)}'),
@@ -875,11 +920,34 @@ class _CartLine extends ConsumerWidget {
 }
 
 /// Lembar bawah untuk meninjau & mengubah keranjang di layar ponsel.
-class _CartSheet extends ConsumerWidget {
+class _CartSheet extends ConsumerStatefulWidget {
   const _CartSheet();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_CartSheet> createState() => _CartSheetState();
+}
+
+class _CartSheetState extends ConsumerState<_CartSheet> {
+  late final TextEditingController _customerController;
+  late final TextEditingController _queueController;
+
+  @override
+  void initState() {
+    super.initState();
+    final cart = ref.read(cartProvider);
+    _customerController = TextEditingController(text: cart.customerName);
+    _queueController = TextEditingController(text: cart.queueNumber);
+  }
+
+  @override
+  void dispose() {
+    _customerController.dispose();
+    _queueController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final cart = ref.watch(cartProvider);
 
     return SafeArea(
@@ -924,6 +992,37 @@ class _CartSheet extends ConsumerWidget {
                       itemBuilder: (_, index) => _CartLine(item: cart.items[index]),
                     ),
             ),
+            if (!cart.isEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                child: Column(
+                  children: [
+                    TextField(
+                      controller: _customerController,
+                      textCapitalization: TextCapitalization.words,
+                      onChanged: (v) =>
+                          ref.read(cartProvider.notifier).setCustomerName(v),
+                      decoration: const InputDecoration(
+                        labelText: 'Nama pelanggan (opsional)',
+                        hintText: 'Mis. Bu Sari',
+                        prefixIcon: Icon(Icons.person_outline, size: 18),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _queueController,
+                      keyboardType: TextInputType.number,
+                      onChanged: (v) =>
+                          ref.read(cartProvider.notifier).setQueueNumber(v),
+                      decoration: const InputDecoration(
+                        labelText: 'Nomor antrean (opsional)',
+                        hintText: 'Mis. 8',
+                        prefixIcon: Icon(Icons.numbers, size: 18),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.all(16),
               child: Column(

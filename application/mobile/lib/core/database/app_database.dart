@@ -47,6 +47,7 @@ class LocalOrders extends Table {
   TextColumn get pembayaranVia => text().withDefault(const Constant('Tunai'))();
   IntColumn get status => integer().withDefault(const Constant(2))();
   IntColumn get jumlahItem => integer().withDefault(const Constant(0))();
+  IntColumn get queueNumber => integer().nullable()();
   TextColumn get customerName => text().nullable()();
   IntColumn get syncStatus => integer().withDefault(const Constant(0))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
@@ -109,7 +110,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -122,6 +123,11 @@ class AppDatabase extends _$AppDatabase {
           // SELECT ... FROM local_printers gagal dengan "no such table".
           if (from < 2) {
             await m.createTable(localPrinters);
+          }
+          // v2 → v3: kolom queue_number di local_orders (nama pelanggan &
+          // nomor antrean di keranjang kasir).
+          if (from < 3) {
+            await m.addColumn(localOrders, localOrders.queueNumber);
           }
         },
         beforeOpen: (details) async {
@@ -138,6 +144,11 @@ class AppDatabase extends _$AppDatabase {
             'created_at INTEGER NOT NULL DEFAULT 0)',
           );
           await customStatement('PRAGMA foreign_keys = ON');
+          // v2 → v3: kolom queue_number pada local_orders (cadangan bila
+          // migrasi onUpgrade terlewat pada DB lama).
+          await customStatement(
+            'ALTER TABLE local_orders ADD COLUMN queue_number INTEGER NULL',
+          ).catchError((_) {});
         },
       );
 

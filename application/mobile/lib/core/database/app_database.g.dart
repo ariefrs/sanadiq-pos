@@ -1082,6 +1082,17 @@ class $LocalOrdersTable extends LocalOrders
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _queueNumberMeta = const VerificationMeta(
+    'queueNumber',
+  );
+  @override
+  late final GeneratedColumn<int> queueNumber = GeneratedColumn<int>(
+    'queue_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _customerNameMeta = const VerificationMeta(
     'customerName',
   );
@@ -1132,6 +1143,7 @@ class $LocalOrdersTable extends LocalOrders
     pembayaranVia,
     status,
     jumlahItem,
+    queueNumber,
     customerName,
     syncStatus,
     createdAt,
@@ -1236,6 +1248,15 @@ class $LocalOrdersTable extends LocalOrders
         jumlahItem.isAcceptableOrUnknown(data['jumlah_item']!, _jumlahItemMeta),
       );
     }
+    if (data.containsKey('queue_number')) {
+      context.handle(
+        _queueNumberMeta,
+        queueNumber.isAcceptableOrUnknown(
+          data['queue_number']!,
+          _queueNumberMeta,
+        ),
+      );
+    }
     if (data.containsKey('customer_name')) {
       context.handle(
         _customerNameMeta,
@@ -1318,6 +1339,10 @@ class $LocalOrdersTable extends LocalOrders
         DriftSqlType.int,
         data['${effectivePrefix}jumlah_item'],
       )!,
+      queueNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}queue_number'],
+      ),
       customerName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}customer_name'],
@@ -1353,6 +1378,7 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
   final String pembayaranVia;
   final int status;
   final int jumlahItem;
+  final int? queueNumber;
   final String? customerName;
   final int syncStatus;
   final DateTime createdAt;
@@ -1370,6 +1396,7 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
     required this.pembayaranVia,
     required this.status,
     required this.jumlahItem,
+    this.queueNumber,
     this.customerName,
     required this.syncStatus,
     required this.createdAt,
@@ -1390,6 +1417,9 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
     map['pembayaran_via'] = Variable<String>(pembayaranVia);
     map['status'] = Variable<int>(status);
     map['jumlah_item'] = Variable<int>(jumlahItem);
+    if (!nullToAbsent || queueNumber != null) {
+      map['queue_number'] = Variable<int>(queueNumber);
+    }
     if (!nullToAbsent || customerName != null) {
       map['customer_name'] = Variable<String>(customerName);
     }
@@ -1413,6 +1443,9 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
       pembayaranVia: Value(pembayaranVia),
       status: Value(status),
       jumlahItem: Value(jumlahItem),
+      queueNumber: queueNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(queueNumber),
       customerName: customerName == null && nullToAbsent
           ? const Value.absent()
           : Value(customerName),
@@ -1440,6 +1473,7 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
       pembayaranVia: serializer.fromJson<String>(json['pembayaranVia']),
       status: serializer.fromJson<int>(json['status']),
       jumlahItem: serializer.fromJson<int>(json['jumlahItem']),
+      queueNumber: serializer.fromJson<int?>(json['queueNumber']),
       customerName: serializer.fromJson<String?>(json['customerName']),
       syncStatus: serializer.fromJson<int>(json['syncStatus']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -1462,6 +1496,7 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
       'pembayaranVia': serializer.toJson<String>(pembayaranVia),
       'status': serializer.toJson<int>(status),
       'jumlahItem': serializer.toJson<int>(jumlahItem),
+      'queueNumber': serializer.toJson<int?>(queueNumber),
       'customerName': serializer.toJson<String?>(customerName),
       'syncStatus': serializer.toJson<int>(syncStatus),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -1482,6 +1517,7 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
     String? pembayaranVia,
     int? status,
     int? jumlahItem,
+    Value<int?> queueNumber = const Value.absent(),
     Value<String?> customerName = const Value.absent(),
     int? syncStatus,
     DateTime? createdAt,
@@ -1499,6 +1535,7 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
     pembayaranVia: pembayaranVia ?? this.pembayaranVia,
     status: status ?? this.status,
     jumlahItem: jumlahItem ?? this.jumlahItem,
+    queueNumber: queueNumber.present ? queueNumber.value : this.queueNumber,
     customerName: customerName.present ? customerName.value : this.customerName,
     syncStatus: syncStatus ?? this.syncStatus,
     createdAt: createdAt ?? this.createdAt,
@@ -1528,6 +1565,9 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
       jumlahItem: data.jumlahItem.present
           ? data.jumlahItem.value
           : this.jumlahItem,
+      queueNumber: data.queueNumber.present
+          ? data.queueNumber.value
+          : this.queueNumber,
       customerName: data.customerName.present
           ? data.customerName.value
           : this.customerName,
@@ -1554,6 +1594,7 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
           ..write('pembayaranVia: $pembayaranVia, ')
           ..write('status: $status, ')
           ..write('jumlahItem: $jumlahItem, ')
+          ..write('queueNumber: $queueNumber, ')
           ..write('customerName: $customerName, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt')
@@ -1576,6 +1617,7 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
     pembayaranVia,
     status,
     jumlahItem,
+    queueNumber,
     customerName,
     syncStatus,
     createdAt,
@@ -1597,6 +1639,7 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
           other.pembayaranVia == this.pembayaranVia &&
           other.status == this.status &&
           other.jumlahItem == this.jumlahItem &&
+          other.queueNumber == this.queueNumber &&
           other.customerName == this.customerName &&
           other.syncStatus == this.syncStatus &&
           other.createdAt == this.createdAt);
@@ -1616,6 +1659,7 @@ class LocalOrdersCompanion extends UpdateCompanion<LocalOrder> {
   final Value<String> pembayaranVia;
   final Value<int> status;
   final Value<int> jumlahItem;
+  final Value<int?> queueNumber;
   final Value<String?> customerName;
   final Value<int> syncStatus;
   final Value<DateTime> createdAt;
@@ -1633,6 +1677,7 @@ class LocalOrdersCompanion extends UpdateCompanion<LocalOrder> {
     this.pembayaranVia = const Value.absent(),
     this.status = const Value.absent(),
     this.jumlahItem = const Value.absent(),
+    this.queueNumber = const Value.absent(),
     this.customerName = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -1651,6 +1696,7 @@ class LocalOrdersCompanion extends UpdateCompanion<LocalOrder> {
     this.pembayaranVia = const Value.absent(),
     this.status = const Value.absent(),
     this.jumlahItem = const Value.absent(),
+    this.queueNumber = const Value.absent(),
     this.customerName = const Value.absent(),
     this.syncStatus = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -1673,6 +1719,7 @@ class LocalOrdersCompanion extends UpdateCompanion<LocalOrder> {
     Expression<String>? pembayaranVia,
     Expression<int>? status,
     Expression<int>? jumlahItem,
+    Expression<int>? queueNumber,
     Expression<String>? customerName,
     Expression<int>? syncStatus,
     Expression<DateTime>? createdAt,
@@ -1691,6 +1738,7 @@ class LocalOrdersCompanion extends UpdateCompanion<LocalOrder> {
       if (pembayaranVia != null) 'pembayaran_via': pembayaranVia,
       if (status != null) 'status': status,
       if (jumlahItem != null) 'jumlah_item': jumlahItem,
+      if (queueNumber != null) 'queue_number': queueNumber,
       if (customerName != null) 'customer_name': customerName,
       if (syncStatus != null) 'sync_status': syncStatus,
       if (createdAt != null) 'created_at': createdAt,
@@ -1711,6 +1759,7 @@ class LocalOrdersCompanion extends UpdateCompanion<LocalOrder> {
     Value<String>? pembayaranVia,
     Value<int>? status,
     Value<int>? jumlahItem,
+    Value<int?>? queueNumber,
     Value<String?>? customerName,
     Value<int>? syncStatus,
     Value<DateTime>? createdAt,
@@ -1729,6 +1778,7 @@ class LocalOrdersCompanion extends UpdateCompanion<LocalOrder> {
       pembayaranVia: pembayaranVia ?? this.pembayaranVia,
       status: status ?? this.status,
       jumlahItem: jumlahItem ?? this.jumlahItem,
+      queueNumber: queueNumber ?? this.queueNumber,
       customerName: customerName ?? this.customerName,
       syncStatus: syncStatus ?? this.syncStatus,
       createdAt: createdAt ?? this.createdAt,
@@ -1777,6 +1827,9 @@ class LocalOrdersCompanion extends UpdateCompanion<LocalOrder> {
     if (jumlahItem.present) {
       map['jumlah_item'] = Variable<int>(jumlahItem.value);
     }
+    if (queueNumber.present) {
+      map['queue_number'] = Variable<int>(queueNumber.value);
+    }
     if (customerName.present) {
       map['customer_name'] = Variable<String>(customerName.value);
     }
@@ -1805,6 +1858,7 @@ class LocalOrdersCompanion extends UpdateCompanion<LocalOrder> {
           ..write('pembayaranVia: $pembayaranVia, ')
           ..write('status: $status, ')
           ..write('jumlahItem: $jumlahItem, ')
+          ..write('queueNumber: $queueNumber, ')
           ..write('customerName: $customerName, ')
           ..write('syncStatus: $syncStatus, ')
           ..write('createdAt: $createdAt')
@@ -3837,6 +3891,7 @@ typedef $$LocalOrdersTableCreateCompanionBuilder =
       Value<String> pembayaranVia,
       Value<int> status,
       Value<int> jumlahItem,
+      Value<int?> queueNumber,
       Value<String?> customerName,
       Value<int> syncStatus,
       Value<DateTime> createdAt,
@@ -3856,6 +3911,7 @@ typedef $$LocalOrdersTableUpdateCompanionBuilder =
       Value<String> pembayaranVia,
       Value<int> status,
       Value<int> jumlahItem,
+      Value<int?> queueNumber,
       Value<String?> customerName,
       Value<int> syncStatus,
       Value<DateTime> createdAt,
@@ -3958,6 +4014,11 @@ class $$LocalOrdersTableFilterComposer
 
   ColumnFilters<int> get jumlahItem => $composableBuilder(
     column: $table.jumlahItem,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get queueNumber => $composableBuilder(
+    column: $table.queueNumber,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4076,6 +4137,11 @@ class $$LocalOrdersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get queueNumber => $composableBuilder(
+    column: $table.queueNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get customerName => $composableBuilder(
     column: $table.customerName,
     builder: (column) => ColumnOrderings(column),
@@ -4147,6 +4213,11 @@ class $$LocalOrdersTableAnnotationComposer
 
   GeneratedColumn<int> get jumlahItem => $composableBuilder(
     column: $table.jumlahItem,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get queueNumber => $composableBuilder(
+    column: $table.queueNumber,
     builder: (column) => column,
   );
 
@@ -4231,6 +4302,7 @@ class $$LocalOrdersTableTableManager
                 Value<String> pembayaranVia = const Value.absent(),
                 Value<int> status = const Value.absent(),
                 Value<int> jumlahItem = const Value.absent(),
+                Value<int?> queueNumber = const Value.absent(),
                 Value<String?> customerName = const Value.absent(),
                 Value<int> syncStatus = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -4248,6 +4320,7 @@ class $$LocalOrdersTableTableManager
                 pembayaranVia: pembayaranVia,
                 status: status,
                 jumlahItem: jumlahItem,
+                queueNumber: queueNumber,
                 customerName: customerName,
                 syncStatus: syncStatus,
                 createdAt: createdAt,
@@ -4267,6 +4340,7 @@ class $$LocalOrdersTableTableManager
                 Value<String> pembayaranVia = const Value.absent(),
                 Value<int> status = const Value.absent(),
                 Value<int> jumlahItem = const Value.absent(),
+                Value<int?> queueNumber = const Value.absent(),
                 Value<String?> customerName = const Value.absent(),
                 Value<int> syncStatus = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -4284,6 +4358,7 @@ class $$LocalOrdersTableTableManager
                 pembayaranVia: pembayaranVia,
                 status: status,
                 jumlahItem: jumlahItem,
+                queueNumber: queueNumber,
                 customerName: customerName,
                 syncStatus: syncStatus,
                 createdAt: createdAt,

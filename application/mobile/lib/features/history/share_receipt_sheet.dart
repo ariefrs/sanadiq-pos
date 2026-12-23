@@ -1,23 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../settings/receipt_template_screen.dart';
 
 final _currency = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
 
 /// Bottom sheet kirim e-struk: WhatsApp, SMS, atau Email.
-class ShareReceiptSheet extends StatefulWidget {
+///
+/// Isi pesan mengikuti template struk (menu Pengaturan) — nama gerai, slogan,
+/// item, total, dan pesan penutup — sehingga konsisten dengan struk cetak.
+class ShareReceiptSheet extends ConsumerStatefulWidget {
   const ShareReceiptSheet({super.key, required this.order});
 
   final Map<String, dynamic> order;
 
   @override
-  State<ShareReceiptSheet> createState() => _ShareReceiptSheetState();
+  ConsumerState<ShareReceiptSheet> createState() => _ShareReceiptSheetState();
 }
 
-class _ShareReceiptSheetState extends State<ShareReceiptSheet> {
+class _ShareReceiptSheetState extends ConsumerState<ShareReceiptSheet> {
   final _contactController = TextEditingController();
   late final TextEditingController _messageController;
   String _channel = 'whatsapp';
@@ -43,11 +48,57 @@ class _ShareReceiptSheetState extends State<ShareReceiptSheet> {
       'SNDQ';
   double get _total => (widget.order['total'] as num?)?.toDouble() ?? 0;
 
-  /// Pesan default — menggunakan nama gerai/merchant, BUKAN "SNDQ".
-  String get _defaultMessage =>
-      'Halo $_customer! Terima kasih telah berkunjung ke $_outlet. '
-      'Berikut struk digital pesanan Anda ($_orderNo) sebesar '
-      '${_currency.format(_total)}. — $_outlet';
+  ReceiptTemplate get _template =>
+      ref.read(receiptTemplateProvider).valueOrNull ?? const ReceiptTemplate();
+
+  /// Bangun isi e-struk mengikuti template struk.
+  String _buildFromTemplate() {
+    final t = _template;
+    final storeName = t.header1.isNotEmpty ? t.header1 : _outlet;
+    final lines = <String>[
+      storeName,
+      if (t.header2.isNotEmpty) t.header2,
+      '------------------------------',
+      'No: $_orderNo',
+    ];
+    if (t.showCashierName) {
+      final cashier = (widget.order['cashier_name'] as String?) ?? '';
+      if (cashier.isNotEmpty) lines.add('Kasir: $cashier');
+    }
+    if (t.showQueueNumber && widget.order['queue_number'] != null) {
+      lines.add('Antrean: ${widget.order['queue_number']}');
+    }
+    if (t.showCustomerName && _customer.isNotEmpty) {
+      lines.add('Pelanggan: $_customer');
+    }
+    lines.add('------------------------------');
+    for (final d in (widget.order['details'] as List<dynamic>? ?? const [])
+        .cast<Map<String, dynamic>>()) {
+      final qty = (d['qty'] as num?)?.toInt() ?? 1;
+      final name = (d['nama_product'] as String?) ?? '-';
+      final price = _currency.format((d['total_details'] as num?)?.toDouble() ?? 0);
+      lines.add('${qty}x $name  $price');
+    }
+    lines
+      ..add('------------------------------')
+      ..add('TOTAL  ${_currency.format(_total)}')
+      ..add('------------------------------');
+    if (t.footerMessage.isNotEmpty) lines.add(t.footerMessage);
+    return lines.join('\n');
+  }
+
+  /// Pesan default — mengikuti template struk (fallback: kalimat singkat).
+  String get _defaultMessage {
+    final t = _template;
+    // Bila template masih default seluruhnya (belum dikustomisasi), pakai
+    // pesan singkat lama agar tidak berubah perilaku secara tiba-tiba.
+    if (t.header1.isEmpty && t.header2.isEmpty && !t.showCashierName) {
+      return 'Halo $_customer! Terima kasih telah berkunjung ke $_outlet. '
+          'Berikut struk digital pesanan Anda ($_orderNo) sebesar '
+          '${_currency.format(_total)}. — $_outlet';
+    }
+    return _buildFromTemplate();
+  }
 
   /// Pesan akhir: hasil edit kasir/owner, fallback ke template default.
   String get _message => _messageController.text.trim().isEmpty

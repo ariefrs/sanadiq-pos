@@ -92,6 +92,72 @@ class MerchantController extends ApiController
         return $this->respondRaw($merchant, 'Profil merchant.');
     }
 
+    /**
+     * Ambil template struk thermal merchant (JSON) — sumber server.
+     *
+     * Dikembalikan sebagai objek langsung (bukan string JSON) agar mobile bisa
+     * langsung memakainya. `null` berarti merchant belum menyimpan template.
+     */
+    public function receiptTemplate()
+    {
+        $merchantId = (int) CurrentUser::merchantId();
+        if ($merchantId === 0) {
+            return $this->fail('Merchant tidak teridentifikasi.', 403);
+        }
+
+        $row = db_connect()->table('tbl_merchants')
+            ->select('receipt_template')
+            ->where('id', $merchantId)
+            ->get()->getRowArray();
+
+        $template = null;
+        if ($row !== null && ! empty($row['receipt_template'])) {
+            $decoded = json_decode((string) $row['receipt_template'], true);
+            if (is_array($decoded)) {
+                $template = $decoded;
+            }
+        }
+
+        return $this->respondRaw(['receipt_template' => $template], 'Template struk.');
+    }
+
+    /**
+     * Simpan template struk thermal merchant ke server (body = objek template).
+     *
+     * Menerima seluruh objek template dari mobile, disimpan sebagai JSON di
+     * `tbl_merchants.receipt_template` agar sinkron lintas perangkat & APK update.
+     */
+    public function updateReceiptTemplate()
+    {
+        $merchantId = (int) CurrentUser::merchantId();
+        if ($merchantId === 0) {
+            return $this->fail('Merchant tidak teridentifikasi.', 403);
+        }
+
+        $input = $this->jsonBody();
+        if ($input === []) {
+            return $this->fail('Payload template kosong.', 422);
+        }
+
+        // Hanya izinkan nilai skalar / array; tolak `null` tingkat atas.
+        if (array_key_exists('receipt_template', $input) && is_array($input['receipt_template'])) {
+            $input = $input['receipt_template'];
+        }
+
+        $json = json_encode($input);
+        if ($json === false || $json === 'null') {
+            return $this->fail('Template tidak valid.', 422);
+        }
+
+        if (strlen($json) > 8192) {
+            return $this->fail('Template terlalu besar (maks 8 KB).', 422);
+        }
+
+        (new MerchantModel())->update($merchantId, ['receipt_template' => $json]);
+
+        return $this->respondRaw(['receipt_template' => $input], 'Template struk disimpan.');
+    }
+
     public function billing()
     {
         $row = db_connect()->table('tbl_merchants')

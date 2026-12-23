@@ -365,6 +365,8 @@ class ReceiptDetailScreen extends ConsumerWidget {
                           .cast<Map<String, dynamic>>(),
                       total: (data['total'] as num?)?.toDouble() ?? 0,
                       queueNumber: data['queue_number']?.toString(),
+                      cashierName: (data['cashier_name'] as String?),
+                      customerName: (data['customer_name'] as String?),
                       outletName: (data['nama_outlet'] as String?) ?? 'SNDQ',
                     ),
                   ),

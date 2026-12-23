@@ -95,6 +95,7 @@ class SyncService {
           'jumlah_item': order.jumlahItem,
           'sumber': 'Offline',
           'customer_name': order.customerName,
+          'queue_number': order.queueNumber,
           'details': details
               .map((d) => {
                     'product_id': d.productId,

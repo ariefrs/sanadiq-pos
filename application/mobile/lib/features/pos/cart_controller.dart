@@ -42,10 +42,17 @@ class CartItem {
 }
 
 class CartState {
-  const CartState({this.items = const [], this.discountPct = 0});
+  const CartState({
+    this.items = const [],
+    this.discountPct = 0,
+    this.customerName = '',
+    this.queueNumber = '',
+  });
 
   final List<CartItem> items;
   final int discountPct;
+  final String customerName;
+  final String queueNumber;
 
   double get subTotal => items.fold(0, (sum, i) => sum + i.lineTotal);
   double get discount => subTotal * discountPct / 100;
@@ -53,8 +60,18 @@ class CartState {
   int get itemCount => items.fold(0, (sum, i) => sum + i.qty);
   bool get isEmpty => items.isEmpty;
 
-  CartState copyWith({List<CartItem>? items, int? discountPct}) =>
-      CartState(items: items ?? this.items, discountPct: discountPct ?? this.discountPct);
+  CartState copyWith({
+    List<CartItem>? items,
+    int? discountPct,
+    String? customerName,
+    String? queueNumber,
+  }) =>
+      CartState(
+        items: items ?? this.items,
+        discountPct: discountPct ?? this.discountPct,
+        customerName: customerName ?? this.customerName,
+        queueNumber: queueNumber ?? this.queueNumber,
+      );
 }
 
 class CartController extends StateNotifier<CartState> {
@@ -106,6 +123,14 @@ class CartController extends StateNotifier<CartState> {
 
   void setDiscount(int pct) {
     state = state.copyWith(discountPct: pct.clamp(0, 100));
+  }
+
+  void setCustomerName(String name) {
+    state = state.copyWith(customerName: name);
+  }
+
+  void setQueueNumber(String number) {
+    state = state.copyWith(queueNumber: number);
   }
 
   void clear() => state = const CartState();

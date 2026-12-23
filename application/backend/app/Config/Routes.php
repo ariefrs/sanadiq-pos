@@ -88,6 +88,8 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         $routes->get('merchants/me/billing', 'Api\V1\MerchantController::billing');
         $routes->get('merchants/me/logs', 'Api\V1\MerchantController::logs');
         $routes->post('merchants/me/logo', 'Api\V1\MerchantController::logo');
+        $routes->get('merchants/me/receipt-template', 'Api\V1\MerchantController::receiptTemplate');
+        $routes->patch('merchants/me/receipt-template', 'Api\V1\MerchantController::updateReceiptTemplate');
 
         // Statistik & log token (halaman Statistik / Log Mutasi)
         $routes->get('tokens/stats', 'Api\V1\TokenController::stats');
@@ -114,6 +116,8 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         // Laporan
         $routes->get('reports/sales', 'Api\V1\ReportController::sales');
         $routes->get('reports/token-logs', 'Api\V1\ReportController::tokenLogs');
+        $routes->get('reports/export/preview', 'Api\V1\ReportController::exportPreview');
+        $routes->get('reports/export', 'Api\V1\ReportController::export');
 
         // Shift kasir (tbl_closings)
         $routes->get('reports/closings', 'Api\V1\ReportController::closings');

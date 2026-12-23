@@ -211,6 +211,7 @@ class SyncService
             'status'         => (int) ($order['status'] ?? 2),
             'jumlah_item'    => (int) ($order['jumlah_item'] ?? 0),
             'sumber'         => isset($order['sumber']) ? (string) $order['sumber'] : 'Offline',
+            'queue_number'   => isset($order['queue_number']) && $order['queue_number'] !== null && $order['queue_number'] !== '' ? (int) $order['queue_number'] : null,
             'customer_name'  => isset($order['customer_name']) ? (string) $order['customer_name'] : null,
             'sync_status'    => 1,
             'created_by'     => $userId,

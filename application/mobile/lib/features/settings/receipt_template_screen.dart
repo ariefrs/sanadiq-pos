@@ -17,6 +17,9 @@ class ReceiptTemplate {
     this.header2 = '',
     this.address = '',
     this.showNpwp = false,
+    this.showCashierName = true,
+    this.showQueueNumber = true,
+    this.showCustomerName = true,
     this.fontType = 'B',
     this.boldHeader = true,
     this.tightSpacing = true,
@@ -29,6 +32,9 @@ class ReceiptTemplate {
   final String header2;
   final String address;
   final bool showNpwp;
+  final bool showCashierName;
+  final bool showQueueNumber;
+  final bool showCustomerName;
   final String fontType; // A | B | double
   final bool boldHeader;
   final bool tightSpacing;
@@ -41,6 +47,9 @@ class ReceiptTemplate {
     String? header2,
     String? address,
     bool? showNpwp,
+    bool? showCashierName,
+    bool? showQueueNumber,
+    bool? showCustomerName,
     String? fontType,
     bool? boldHeader,
     bool? tightSpacing,
@@ -53,6 +62,9 @@ class ReceiptTemplate {
       header2: header2 ?? this.header2,
       address: address ?? this.address,
       showNpwp: showNpwp ?? this.showNpwp,
+      showCashierName: showCashierName ?? this.showCashierName,
+      showQueueNumber: showQueueNumber ?? this.showQueueNumber,
+      showCustomerName: showCustomerName ?? this.showCustomerName,
       fontType: fontType ?? this.fontType,
       boldHeader: boldHeader ?? this.boldHeader,
       tightSpacing: tightSpacing ?? this.tightSpacing,
@@ -67,6 +79,9 @@ class ReceiptTemplate {
         'header2': header2,
         'address': address,
         'showNpwp': showNpwp,
+        'showCashierName': showCashierName,
+        'showQueueNumber': showQueueNumber,
+        'showCustomerName': showCustomerName,
         'fontType': fontType,
         'boldHeader': boldHeader,
         'tightSpacing': tightSpacing,
@@ -80,6 +95,9 @@ class ReceiptTemplate {
         header2: json['header2'] as String? ?? '',
         address: json['address'] as String? ?? '',
         showNpwp: json['showNpwp'] as bool? ?? false,
+        showCashierName: json['showCashierName'] as bool? ?? true,
+        showQueueNumber: json['showQueueNumber'] as bool? ?? true,
+        showCustomerName: json['showCustomerName'] as bool? ?? true,
         // 'npwp' diabaikan bila ada di JSON lama — sumbernya kini merchant.
         fontType: json['fontType'] as String? ?? 'B',
         boldHeader: json['boldHeader'] as bool? ?? true,
@@ -91,7 +109,25 @@ class ReceiptTemplate {
 
 const _templateKey = 'receipt_template';
 
+/// Sumber kebenaran template struk adalah server (`tbl_merchants.receipt_template`),
+/// sehingga setelan tetap ada saat APK di-update / ganti perangkat. SQLite lokal
+/// dipakai hanya sebagai cache offline (mode offline / request gagal).
 final receiptTemplateProvider = FutureProvider<ReceiptTemplate>((ref) async {
+  // 1. Coba server dulu.
+  try {
+    final res = await ref.watch(apiClientProvider).get('/merchants/me/receipt-template');
+    final tpl = (res['receipt_template'] as Map<String, dynamic>?);
+    if (tpl != null) {
+      // Cache ke lokal agar tetap tersedia offline.
+      final parsed = ReceiptTemplate.fromJson(tpl);
+      await ref.read(databaseProvider).setMeta(_templateKey, jsonEncode(parsed.toJson()));
+      return parsed;
+    }
+  } catch (_) {
+    // offline / gagal: jatuh ke cache lokal.
+  }
+
+  // 2. Cache lokal (mode offline).
   final raw = await ref.watch(databaseProvider).getMeta(_templateKey);
   if (raw == null || raw.isEmpty) return const ReceiptTemplate();
   try {
@@ -229,6 +265,38 @@ class _ReceiptTemplateScreenState extends ConsumerState<ReceiptTemplateScreen> {
                           style: const TextStyle(fontSize: 10),
                         ),
                       ),
+                      const Divider(height: 16),
+                      const Text(
+                        'Info Transaksi di Struk',
+                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: AppColors.slate),
+                      ),
+                      CheckboxListTile(
+                        value: t.showCashierName,
+                        onChanged: (v) => setState(() => _draft = t.copyWith(showCashierName: v ?? true)),
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        activeColor: AppColors.mintDark,
+                        title: const Text('Tampilkan nama kasir', style: TextStyle(fontSize: 11.5)),
+                      ),
+                      CheckboxListTile(
+                        value: t.showQueueNumber,
+                        onChanged: (v) => setState(() => _draft = t.copyWith(showQueueNumber: v ?? true)),
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        activeColor: AppColors.mintDark,
+                        title: const Text('Tampilkan nomor antrean', style: TextStyle(fontSize: 11.5)),
+                      ),
+                      CheckboxListTile(
+                        value: t.showCustomerName,
+                        onChanged: (v) => setState(() => _draft = t.copyWith(showCustomerName: v ?? true)),
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        activeColor: AppColors.mintDark,
+                        title: const Text('Tampilkan nama pelanggan', style: TextStyle(fontSize: 11.5)),
+                      ),
                     ],
                   ),
                 ),
@@ -342,6 +410,14 @@ class _ReceiptTemplateScreenState extends ConsumerState<ReceiptTemplateScreen> {
   Future<void> _save(ReceiptTemplate template) async {
     setState(() => _saving = true);
     try {
+      // Simpan ke SERVER (sumber kebenaran) + cache lokal (offline).
+      try {
+        await ref
+            .read(apiClientProvider)
+            .patch('/merchants/me/receipt-template', data: template.toJson());
+      } catch (_) {
+        // Offline: tetap simpan lokal, akan tersinkron saat online.
+      }
       await ref.read(databaseProvider).setMeta(_templateKey, jsonEncode(template.toJson()));
       ref.invalidate(receiptTemplateProvider);
       if (!mounted) return;

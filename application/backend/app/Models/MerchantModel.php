@@ -20,6 +20,6 @@ class MerchantModel extends Model
         'phone', 'email', 'website', 'npwp',
         'billing_address', 'billing_city', 'billing_province',
         'billing_zip_code', 'billing_phone', 'billing_email', 'billing_tax_id',
-        'billing_state', 'merchants_qr', 'status', 'last_billed_at',
+        'billing_state', 'receipt_template', 'merchants_qr', 'status', 'last_billed_at',
     ];
 }

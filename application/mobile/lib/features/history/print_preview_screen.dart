@@ -24,6 +24,8 @@ class PrintPreviewScreen extends ConsumerStatefulWidget {
     required this.items,
     required this.total,
     this.queueNumber,
+    this.cashierName,
+    this.customerName,
     this.outletName,
   });
 
@@ -31,6 +33,8 @@ class PrintPreviewScreen extends ConsumerStatefulWidget {
   final List<Map<String, dynamic>> items;
   final double total;
   final String? queueNumber;
+  final String? cashierName;
+  final String? customerName;
 
   /// Nama outlet — dipakai sebagai fallback bila template tidak diisi.
   final String? outletName;
@@ -286,7 +290,15 @@ class _PrintPreviewScreenState extends ConsumerState<PrintPreviewScreen> {
     // Meta transaksi + item: rata kiri; harga rata kanan pada baris yang sama.
     out.add(alignLeft);
     line('No: ${widget.orderNo}');
-    line('Antrean: ${widget.queueNumber ?? '-'}');
+    if (t.showCashierName && (widget.cashierName?.isNotEmpty ?? false)) {
+      line('Kasir: ${widget.cashierName}');
+    }
+    if (t.showQueueNumber && (widget.queueNumber?.isNotEmpty ?? false)) {
+      line('Antrean: ${widget.queueNumber}');
+    }
+    if (t.showCustomerName && (widget.customerName?.isNotEmpty ?? false)) {
+      line('Pelanggan: ${widget.customerName}');
+    }
     line('--------------------------------');
     for (final item in widget.items) {
       final qtyName = '${item['qty']}x ${item['nama_product']}';
@@ -340,9 +352,19 @@ class _PrintPreviewScreenState extends ConsumerState<PrintPreviewScreen> {
                   'NO. STRUK: ${widget.orderNo}',
                   style: const TextStyle(fontSize: 9.5, fontFamily: 'monospace'),
                 ),
-                if (widget.queueNumber != null)
+                if (_template.showCashierName && (widget.cashierName?.isNotEmpty ?? false))
+                  Text(
+                    'KASIR: ${widget.cashierName}',
+                    style: const TextStyle(fontSize: 9.5, fontFamily: 'monospace'),
+                  ),
+                if (_template.showQueueNumber && (widget.queueNumber?.isNotEmpty ?? false))
                   Text(
                     'ANTREAN: ${widget.queueNumber}',
+                    style: const TextStyle(fontSize: 9.5, fontFamily: 'monospace'),
+                  ),
+                if (_template.showCustomerName && (widget.customerName?.isNotEmpty ?? false))
+                  Text(
+                    'PELANGGAN: ${widget.customerName}',
                     style: const TextStyle(fontSize: 9.5, fontFamily: 'monospace'),
                   ),
                 const SizedBox(height: 6),

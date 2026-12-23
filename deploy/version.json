@@ -1,13 +1,16 @@
 {
-  "versionName": "1.0.24",
-  "versionCode": 39,
+  "versionName": "1.0.25",
+  "versionCode": 40,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
-  "size": 70971451,
-  "sha256": "5ff0f52e36d40d1accbf09b14d9a47ad3a55a3eb506904f210b60589be076cc4",
+  "size": 70987899,
+  "sha256": "a7b4674ccccfd412a2d08276d678ac2da813ffac4f058e593d4572c6e58f11d0",
   "changelog": [
-    "Cetak struk: slogan/sub-header kini di bawah nama gerai (rata tengah), tidak lagi di bagian bawah",
-    "Item struk: deskripsi rata kiri, harga rata kanan pada baris yang sama"
+    "Template struk kini tersimpan di server (tidak hilang saat update/ganti perangkat)",
+    "Struk: atur tampilkan/sembunyikan nama kasir, nomor antrean, dan nama pelanggan",
+    "Keranjang: bisa isi nama pelanggan & nomor antrean sebelum bayar",
+    "E-struk kini mengikuti template struk di menu pengaturan",
+    "Unduh laporan lengkap (Excel + PDF) kini berfungsi"
   ],
   "force": false
 }

@@ -6,6 +6,7 @@ namespace App\Controllers\Api\V1;
 
 use App\Services\ClosingService;
 use App\Services\CurrentUser;
+use App\Services\ReportExportService;
 use App\Services\ReportService;
 
 /**
@@ -15,11 +16,13 @@ class ReportController extends ApiController
 {
     private ReportService $service;
     private ClosingService $closingService;
+    private ReportExportService $export;
 
     public function __construct()
     {
         $this->service = new ReportService();
         $this->closingService = new ClosingService();
+        $this->export = new ReportExportService();
     }
 
     public function sales()
@@ -50,6 +53,60 @@ class ReportController extends ApiController
             $this->service->tokenLogs((int) CurrentUser::merchantId(), $limit),
             'Mutasi token.'
         );
+    }
+
+    /**
+     * Pratinjau laporan (ringkasan jumlah) untuk layar "Unduh Laporan".
+     * Dipanggil mobile sebagai GET /reports/export/preview?from=&to=.
+     */
+    public function exportPreview()
+    {
+        $from = (string) ($this->request->getGet('from') ?? '');
+        $to   = (string) ($this->request->getGet('to') ?? '');
+
+        return $this->respondRaw(
+            $this->export->preview((int) CurrentUser::merchantId(), $from, $to),
+            'Ringkasan ekspor.'
+        );
+    }
+
+    /**
+     * Unduh berkas laporan (xlsx|pdf). Dipanggil mobile sebagai
+     * GET /reports/export?format=&from=&to=&sheets=.
+     */
+    public function export()
+    {
+        $format = strtolower((string) ($this->request->getGet('format') ?? 'xlsx'));
+        $from   = (string) ($this->request->getGet('from') ?? '');
+        $to     = (string) ($this->request->getGet('to') ?? '');
+        $sheets = array_values(array_filter(explode(',', (string) ($this->request->getGet('sheets') ?? 'summary,transactions'))));
+
+        $allowed = ['summary', 'transactions', 'items', 'audit', 'stock', 'tokens'];
+        $sheets  = array_values(array_intersect($sheets, $allowed));
+        if ($sheets === []) {
+            $sheets = ['summary', 'transactions'];
+        }
+
+        $merchantId = (int) CurrentUser::merchantId();
+
+        if ($format === 'pdf') {
+            $data     = $this->export->buildPdf($merchantId, $from, $to, $sheets);
+            $mime     = 'application/pdf';
+            $ext      = 'pdf';
+        } else {
+            $data     = $this->export->buildXlsx($merchantId, $from, $to, $sheets);
+            $mime     = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+            $ext      = 'xlsx';
+        }
+
+        $stamp = date('Ymd-His');
+        $filename = 'laporan-sndq-' . $stamp . '.' . $ext;
+
+        return $this->response
+            ->setHeader('Content-Type', $mime)
+            ->setHeader('Content-Disposition', 'attachment; filename="' . $filename . '"')
+            ->setHeader('Content-Length', (string) strlen($data))
+            ->setBody($data);
     }
 
     // -----------------------------------------------------------------

@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS `tbl_merchants` (
     `billing_email` VARCHAR(100) NULL,
     `billing_tax_id` VARCHAR(50) NULL,
     `billing_state` TINYINT NOT NULL DEFAULT 0 COMMENT '0=active, 1=low, 2=grace, 3=suspended',
+    `receipt_template` JSON NULL COMMENT 'Template struk thermal JSON (tersimpan server, sinkron lintas perangkat)',
     `merchants_qr` VARCHAR(255) NULL,
     `status` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '1=active, 0=inactive',
     `last_billed_at` DATETIME NULL,
