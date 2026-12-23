@@ -273,7 +273,11 @@ class AppDatabase extends _$AppDatabase {
       await delete(localProducts).go();
       await delete(localCategories).go();
       await delete(localSettings).go();
-      await delete(localMeta).go();
+      // JANGAN menghapus `last_sequence`: counter ini bersifat per-perangkat dan
+      // harus tetap monotonik meski pengguna logout/sesi berakhir. Bila ikut
+      // terhapus, perangkat akan menghasilkan order_no {SEQ_4} yang sama lagi
+      // (tabrakan "duplicate order_no" di server).
+      await (delete(localMeta)..where((t) => t.key.isNotValue('last_sequence'))).go();
       await delete(localPrinters).go();
     });
   }

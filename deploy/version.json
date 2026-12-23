@@ -1,15 +1,13 @@
 {
-  "versionName": "1.0.22",
-  "versionCode": 37,
+  "versionName": "1.0.23",
+  "versionCode": 38,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
-  "size": 70971451,
-  "sha256": "338cbde5d3940e8a0e5216f76cd38c52da19ca821809238614d35a2a512a68c3",
+  "size": 70971455,
+  "sha256": "5d5832f7456a212c4bf5601fc9e72ec6b8e3dba58ca4d472a978a2af62fc1058",
   "changelog": [
-    "Cetak struk: logo merchant kini tercetak di header, sejajar tengah dengan nama gerai",
-    "Kasir bisa menghapus item dari keranjang sebelum menyelesaikan pembayaran",
-    "Perbaikan edit/nonaktif produk, hapus kategori, ubah nama profil & pengaturan merchant",
-    "Perbaikan unggah foto profil & logo merchant"
+    "Nomor struk kini memuat detik (YYMMDDHHMMSS) — mencegah tabrakan nomor order saat perangkat login ulang",
+    "Perbaikan: token & stok tidak lagi terpotong ganda akibat sinkronisasi order ganda"
   ],
   "force": false
 }

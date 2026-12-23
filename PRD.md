@@ -40,7 +40,7 @@ Aplikasi ini mengusung pendekatan _mobile-first_ (Android/iOS/Tablet via Flutter
 
 ### C. Modul Transaksi Kasir (POS), Pembayaran & Offline Batch Sync
 
-- **Penomoran Struk Unik Lintas Perangkat:** Setiap pesanan (`tbl_orders`) menggunakan format `order_no` standar **`{MC}-ORD-{YYMMDD}-{OUT_2}-{DEV_2}-{SEQ_4}`** agar tidak terjadi tabrakan nomor struk meski beberapa kasir beroperasi _offline_ secara bersamaan dalam satu outlet.
+- **Penomoran Struk Unik Lintas Perangkat:** Setiap pesanan (`tbl_orders`) menggunakan format `order_no` standar **`{MC}-ORD-{YYMMDDHHMMSS}-{OUT_2}-{DEV_2}-{SEQ_4}`** agar tidak terjadi tabrakan nomor struk meski beberapa kasir beroperasi _offline_ secara bersamaan dalam satu outlet.
 - **Metode Pembayaran Tanpa Payment Gateway Kasir:**
   - Aplikasi **tidak** terhubung ke _payment gateway_ pihak ketiga pada alur pembayaran kasir.
   - Kasir mendukung pencatatan pembayaran **Tunai (`CASH`)** (dengan kalkulator uang diterima & kembalian) serta **QRIS Mandiri Merchant (`QRIS_MERCHANT`)** (menampilkan gambar QRIS statis milik _merchant_ masing-masing dan mencatat konfirmasi pembayaran di struk).

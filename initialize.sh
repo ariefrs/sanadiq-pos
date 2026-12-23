@@ -74,7 +74,7 @@ Anda mengembangkan aplikasi POS kuliner untuk UMKM binaan Pexita dengan Applicat
 2. **State Management:** Gunakan **Riverpod** (`flutter_riverpod` / `riverpod_annotation`) untuk mengelola keranjang belanja, status sinkronisasi, dan informasi saldo token merchant.
 3. **Offline-First Local Database (Drift / SQLite):**
    - Seluruh katalog produk, kategori, dan resep di-cache secara lokal.
-   - Saat kasir menekan **Bayar**, transaksi WAJIB disimpan ke tabel lokal dengan `sync_status = 0`, `client_uuid` (`{MC}-{OUT_2}-{UUID_V4}`), dan `order_no` (`{MC}-ORD-{YYMMDD}-{OUT_2}-{DEV_2}-{SEQ_4}`) sebelum menampilkan struk.
+   - Saat kasir menekan **Bayar**, transaksi WAJIB disimpan ke tabel lokal dengan `sync_status = 0`, `client_uuid` (`{MC}-{OUT_2}-{UUID_V4}`), dan `order_no` (`{MC}-ORD-{YYMMDDHHMMSS}-{OUT_2}-{DEV_2}-{SEQ_4}`) sebelum menampilkan struk.
 4. **30-Minute Periodic Batch Sync + Jitter:**
    - Gunakan `workmanager` untuk mengirim antrean transaksi (`sync_status = 0`, maks 50–100 item/batch) setiap **30 menit** ditambah *random jitter* `1–5 menit` per perangkat.
    - Sediakan tombol **Sync Sekarang** beserta indikator status antrean di AppBar menggunakan `connectivity_plus`.

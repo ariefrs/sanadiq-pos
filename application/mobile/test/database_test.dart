@@ -172,8 +172,8 @@ void main() {
         now: DateTime(2026, 11, 18, 10),
       );
 
-      expect(first.orderNo, 'KPKN-ORD-261118-01-D1-0001');
-      expect(second.orderNo, 'KPKN-ORD-261118-01-D1-0002');
+      expect(first.orderNo, 'KPKN-ORD-261118100000-01-D1-0001');
+      expect(second.orderNo, 'KPKN-ORD-261118100000-01-D1-0002');
       expect(first.clientUuid, startsWith('KPKN-01-'));
       expect(first.clientUuid.length, 'KPKN-01-'.length + 36);
       expect(first.clientUuid, isNot(second.clientUuid));
@@ -206,6 +206,31 @@ void main() {
         now: DateTime(2026, 11, 18),
       );
       expect(again.orderNo, endsWith('-0007'));
+    });
+  });
+
+  group('AppDatabase — clearAll mempertahankan last_sequence', () {
+    test('logout/sesi berakhir tidak me-reset counter nomor order', () async {
+      final generator = OrderNumberGenerator(db);
+
+      final before = await generator.next(
+        merchantCode: 'KPKN',
+        outletCode: 'KPKN-OUT-01',
+        deviceCode: 'D1',
+        now: DateTime(2026, 11, 18, 12, 0),
+      );
+      expect(before.orderNo, endsWith('-0001'));
+
+      await db.clearAll();
+
+      final after = await generator.next(
+        merchantCode: 'KPKN',
+        outletCode: 'KPKN-OUT-01',
+        deviceCode: 'D1',
+        now: DateTime(2026, 11, 18, 12, 0),
+      );
+      // Counter TIDAK kembali ke 0001 — kalau kembali, order_no bentrok di server.
+      expect(after.orderNo, endsWith('-0002'));
     });
   });
 }

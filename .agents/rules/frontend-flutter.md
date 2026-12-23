@@ -4,7 +4,7 @@
 - Gunakan **Drift (SQLite)** sebagai penyimpanan lokal utama untuk katalog produk, kategori, pengaturan fitur aktif, dan antrean transaksi (`local_orders`).
 - Simpan JWT, refresh token, dan *Signed Feature License Token* di `flutter_secure_storage`.
 - Saat kasir membuat order baru:
-  - Generate `client_uuid` (`{MC}-{OUT_2}-{UUID_V4}`) dan `order_no` (`{MC}-ORD-{YYMMDD}-{OUT_2}-{DEV_2}-{SEQ_4}`) menggunakan `last_sequence` lokal perangkat yang di-increment secara atomik.
+  - Generate `client_uuid` (`{MC}-{OUT_2}-{UUID_V4}`) dan `order_no` (`{MC}-ORD-{YYMMDDHHMMSS}-{OUT_2}-{DEV_2}-{SEQ_4}`) menggunakan `last_sequence` lokal perangkat yang di-increment secara atomik.
   - Simpan dengan `sync_status = 0`.
   - Kasir tetap dapat menyelesaikan order meskipun offline atau saldo token server sedang habis.
 

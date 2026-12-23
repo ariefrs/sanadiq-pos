@@ -24,7 +24,7 @@ Dokumen ini menjadi pedoman teknis utama bagi seluruh _agent_ (Backend Agent, Mo
 Seluruh entitas transaksional dan dokumen wajib menggunakan **Merchant Code (4 Karakter Konsonan)** yang dihasilkan otomatis saat pendaftaran _merchant_:
 
 - **Merchant Code (`tbl_merchants.code`):** 4 huruf kapital (Contoh: `KPKN` untuk Kopi Kenangan).
-- **Order / Struk POS (`tbl_orders.order_no`):** `{MC}-ORD-{YYMMDD}-{OUT_2}-{DEV_2}-{SEQ_4}` (Contoh: `KPKN-ORD-261203-01-D1-0042`).
+- **Order / Struk POS (`tbl_orders.order_no`):** `{MC}-ORD-{YYMMDDHHMMSS}-{OUT_2}-{DEV_2}-{SEQ_4}` (Contoh: `KPKN-ORD-261203101530-01-D1-0042`).
 - **Offline UUID (`tbl_orders.client_uuid`):** `{MC}-{OUT_2}-{UUID_V4}` (Contoh: `KPKN-01-550e8400-e29b-41d4-a716-446655440000`).
 - **Top-Up Token Invoice (`tbl_topup_invoices.order_id`):** `SNDQ-{MC}-TOP-{YYMMDD}-{RAND_4}` (Contoh: `SNDQ-KPKN-TOP-261203-8F2A`).
 - **Product SKU (`tbl_products.sku`):** `{MC}-PRD-{CAT_3}-{SEQ_4}` (Contoh: `KPKN-PRD-COF-0015`).
@@ -144,7 +144,7 @@ Karena aplikasi kasir mengirim transaksi secara _batch_ setiap 30 menit (dan bis
 3. **Connectivity Monitoring:**
    - Gunakan `connectivity_plus` untuk memantau status jaringan secara _real-time_ dan menampilkan indikator visual di _AppBar_ (`#0B1749`): hijau (`#15803D`) jika seluruh data tersinkronisasi, dan kuning (`#D97706`) beserta jumlah antrean jika masih ada transaksi `sync_status = 0`.
 4. **Local ID Generation:**
-   - Pastikan setiap perangkat kasir menyimpan kode outlet (`OUT_2`, misal `01`) dan kode perangkat (`DEV_2`, misal `D1`) di `FlutterSecureStorage` saat registrasi perangkat, sehingga nomor struk `{MC}-ORD-{YYMMDD}-{OUT_2}-{DEV_2}-{SEQ_4}` dijamin unik meski dua kasir beroperasi _offline_ bersamaan dalam satu toko.
+   - Pastikan setiap perangkat kasir menyimpan kode outlet (`OUT_2`, misal `01`) dan kode perangkat (`DEV_2`, misal `D1`) di `FlutterSecureStorage` saat registrasi perangkat, sehingga nomor struk `{MC}-ORD-{YYMMDDHHMMSS}-{OUT_2}-{DEV_2}-{SEQ_4}` dijamin unik meski dua kasir beroperasi _offline_ bersamaan dalam satu toko.
 
 ## 5. Strategi Optimasi Koneksi & Concurrency MySQL (Hostinger Shared Hosting)
 
