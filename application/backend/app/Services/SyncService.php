@@ -64,19 +64,44 @@ class SyncService
                 }
             }
 
+            // Lapis kedua idempotensi: `order_no` juga UNIQUE. Bila perangkat
+            // mengirim ulang order yang sama dengan client_uuid baru (mis.
+            // draft yang dibuat ulang setelah menambah item tanpa cetak struk),
+            // order itu HARUS dianggap sudah tersinkron — BUKAN memicu
+            // duplicate-key yang gagal diam-diam lalu tetap memotong token.
+            $incomingOrderNos = array_values(array_unique(array_filter(array_map(
+                static fn ($o) => trim((string) ($o['order_no'] ?? '')),
+                $orders
+            ))));
+            $existingOrderNos = [];
+            if ($incomingOrderNos !== []) {
+                $rows = $this->db->table('tbl_orders')
+                    ->select('order_no')
+                    ->whereIn('order_no', $incomingOrderNos)
+                    ->get()
+                    ->getResultArray();
+                foreach ($rows as $row) {
+                    $existingOrderNos[$row['order_no']] = true;
+                }
+            }
+
             // Klasifikasi: pisahkan order BARU dari yang sudah ada (idempotent).
             $newOrderRows = []; // baris header untuk insertBatch
             $newOrderMeta = []; // order baru (untuk detil + billing)
 
             foreach ($orders as $index => $order) {
                 $clientUuid = trim((string) ($order['client_uuid'] ?? ''));
+                $orderNo    = trim((string) ($order['order_no'] ?? ''));
 
                 if ($clientUuid === '') {
                     $failedItems[] = ['index' => $index, 'reason' => 'client_uuid wajib.'];
                     continue;
                 }
 
-                if (isset($existingUuids[$clientUuid])) {
+                if (
+                    isset($existingUuids[$clientUuid])
+                    || ($orderNo !== '' && isset($existingOrderNos[$orderNo]))
+                ) {
                     $syncedUuids[] = $clientUuid;
                     continue;
                 }
@@ -90,8 +115,20 @@ class SyncService
             // kontigu (auto-increment pada multi-row INSERT berurutan; insertID
             // mengembalikan ID baris pertama).
             if ($newOrderRows !== []) {
-                $this->db->table('tbl_orders')->insertBatch($newOrderRows);
+                // Di dalam transaksi, kegagalan query (mis. duplicate order_no)
+                // TIDAK melempar exception — ia hanya log & return false. Tanpa
+                // pengecekan ini, kode terus berjalan: stock ikut terpotong &
+                // token ikut dipotong lalu di-commit, padahal order gagal masuk.
+                // Maka gagal di titik ini harus memicu rollback total.
+                $inserted = $this->db->table('tbl_orders')->insertBatch($newOrderRows);
+                if ($inserted === false) {
+                    throw new \RuntimeException('Gagal menyimpan header order (duplikat order_no atau kondisi unik lain).');
+                }
+
                 $firstOrderId = (int) $this->db->insertID();
+                if ($firstOrderId <= 0) {
+                    throw new \RuntimeException('Gagal membaca ID order hasil sinkronisasi.');
+                }
 
                 $detailRows = [];
                 foreach ($newOrderMeta as $i => $order) {
@@ -116,7 +153,10 @@ class SyncService
                 }
 
                 if ($detailRows !== []) {
-                    $this->db->table('tbl_order_details')->insertBatch($detailRows);
+                    $inserted = $this->db->table('tbl_order_details')->insertBatch($detailRows);
+                    if ($inserted === false) {
+                        throw new \RuntimeException('Gagal menyimpan detail order.');
+                    }
                 }
             }
 
@@ -437,7 +477,7 @@ class SyncService
         $logId = (int) $this->db->insertID();
 
         foreach ($orderIds as $orderId) {
-            $this->db->table('tbl_order_billings')->insert([
+            $inserted = $this->db->table('tbl_order_billings')->insert([
                 'merchant_id'    => $merchantId,
                 'order_id'       => $orderId,
                 'base_tokens'    => $cost['base_tokens'],
@@ -445,6 +485,12 @@ class SyncService
                 'total_tokens'   => $cost['total_tokens'],
                 'log_id'         => $logId,
             ]);
+
+            // Gagal menulis baris billing = token sudah terpotong tanpa jejak
+            // per-order. Jangan biarkan kegagalan ini lewat diam-diam.
+            if ($inserted === false) {
+                throw new \RuntimeException('Gagal mencatat billing order.');
+            }
         }
 
         if ($balanceAfter <= 0) {
