@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -423,32 +421,6 @@ class ReceiptDetailScreen extends ConsumerWidget {
         },
       ),
     );
-  }
-
-  String _receiptText(Map<String, dynamic> data) {
-    final buffer = StringBuffer()
-      ..writeln((data['nama_outlet'] as String?) ?? 'SNDQ')
-      ..writeln('Kasir: ${(data['cashier_name'] as String?) ?? '-'}')
-      ..writeln('No: ${(data['order_no'] as String?) ?? '-'}')
-      ..writeln('--------------------------------');
-    for (final d in (data['details'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>()) {
-      buffer.writeln(
-        '${d['qty']}x ${d['nama_product']}  ${_currency.format((d['total_details'] as num?)?.toDouble() ?? 0)}',
-      );
-    }
-    buffer
-      ..writeln('--------------------------------')
-      ..writeln('TOTAL  ${_currency.format((data['total'] as num?)?.toDouble() ?? 0)}')
-      ..writeln('${(data['pembayaran_via'] as String?) ?? ''}')
-      ..writeln('Terima kasih!');
-    return buffer.toString();
-  }
-
-  List<int> _escPos(String text) {
-    final bytes = <int>[0x1B, 0x61, 0x01];
-    bytes.addAll(text.codeUnits);
-    bytes.addAll([0x0A, 0x0A, 0x0A, 0x1D, 0x56, 0x00]);
-    return bytes;
   }
 
   Future<void> _voidOrder(
