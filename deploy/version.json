@@ -1,16 +1,12 @@
 {
-  "versionName": "1.0.25",
-  "versionCode": 40,
+  "versionName": "1.0.26",
+  "versionCode": 41,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
-  "size": 70987899,
-  "sha256": "a7b4674ccccfd412a2d08276d678ac2da813ffac4f058e593d4572c6e58f11d0",
+  "size": 70930938,
+  "sha256": "02585413f69781d73c20c53b838ee8c879014975eb2a0843a322d07bf091b326",
   "changelog": [
-    "Template struk kini tersimpan di server (tidak hilang saat update/ganti perangkat)",
-    "Struk: atur tampilkan/sembunyikan nama kasir, nomor antrean, dan nama pelanggan",
-    "Keranjang: bisa isi nama pelanggan & nomor antrean sebelum bayar",
-    "E-struk kini mengikuti template struk di menu pengaturan",
-    "Unduh laporan lengkap (Excel + PDF) kini berfungsi"
+    "Dukungan Android 6.0 (Marshmallow): minimum SDK diturunkan dari Android 7 ke Android 6"
   ],
   "force": false
 }

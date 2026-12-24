@@ -33,7 +33,10 @@ android {
         applicationId = "org.pexita.sanadiq.pos"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // minSdk ditulis sebagai 0x17 (=23, Android 6.0) agar TIDAK ditimpa
+        // oleh migrasi otomatis flutter_tools yang mengganti literal desimal
+        // 16–23 menjadi flutter.minSdkVersion (24). Target: dukung Android 6.
+        minSdk = 0x17
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
