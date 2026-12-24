@@ -3686,16 +3686,7 @@ class $$LocalProductsTableTableManager
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$LocalProductsTable, LocalProduct>(table),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $LocalProductsTable,
-                    LocalProduct
-                  >(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -3832,27 +3823,24 @@ class $$LocalCategoriesTableTableManager
               $$LocalCategoriesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$LocalCategoriesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            Value<String> name = const Value.absent(),
-            Value<String> type = const Value.absent(),
-          }) => LocalCategoriesCompanion(id: id, name: name, type: type),
-          createCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            required String name,
-            Value<String> type = const Value.absent(),
-          }) => LocalCategoriesCompanion.insert(id: id, name: name, type: type),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> type = const Value.absent(),
+              }) => LocalCategoriesCompanion(id: id, name: name, type: type),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                Value<String> type = const Value.absent(),
+              }) => LocalCategoriesCompanion.insert(
+                id: id,
+                name: name,
+                type: type,
+              ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$LocalCategoriesTable, LocalCategory>(table),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $LocalCategoriesTable,
-                    LocalCategory
-                  >(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -3925,7 +3913,10 @@ final class $$LocalOrdersTableReferences
   _localOrderDetailsRefsTable(_$AppDatabase db) =>
       MultiTypedResultKey.fromTable(
         db.localOrderDetails,
-        aliasName: 'local_orders__id__local_order_details__order_id',
+        aliasName: $_aliasNameGenerator(
+          db.localOrders.id,
+          db.localOrderDetails.orderId,
+        ),
       );
 
   $$LocalOrderDetailsTableProcessedTableManager get localOrderDetailsRefs {
@@ -4366,7 +4357,7 @@ class $$LocalOrdersTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$LocalOrdersTable, LocalOrder>(table),
+                  e.readTable(table),
                   $$LocalOrdersTableReferences(db, table, e),
                 ),
               )
@@ -4381,11 +4372,10 @@ class $$LocalOrdersTableTableManager
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (localOrderDetailsRefs)
-                    await $_getPrefetchedDataByColumns<
+                    await $_getPrefetchedData<
                       LocalOrder,
                       $LocalOrdersTable,
-                      LocalOrderDetail,
-                      $LocalOrderDetailsTable
+                      LocalOrderDetail
                     >(
                       currentTable: table,
                       referencedTable: $$LocalOrdersTableReferences
@@ -4396,8 +4386,8 @@ class $$LocalOrdersTableTableManager
                             table,
                             p0,
                           ).localOrderDetailsRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'order_id',
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.orderId == item.id),
                       typedResults: items,
                     ),
                 ];
@@ -4458,8 +4448,10 @@ final class $$LocalOrderDetailsTableReferences
     super.$_typedResult,
   );
 
-  static $LocalOrdersTable _orderIdTable(_$AppDatabase db) => db.localOrders
-      .createAlias('local_order_details__order_id__local_orders__id');
+  static $LocalOrdersTable _orderIdTable(_$AppDatabase db) =>
+      db.localOrders.createAlias(
+        $_aliasNameGenerator(db.localOrderDetails.orderId, db.localOrders.id),
+      );
 
   $$LocalOrdersTableProcessedTableManager get orderId {
     final $_column = $_itemColumn<int>('order_id')!;
@@ -4744,7 +4736,7 @@ class $$LocalOrderDetailsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$LocalOrderDetailsTable, LocalOrderDetail>(table),
+                  e.readTable(table),
                   $$LocalOrderDetailsTableReferences(db, table, e),
                 ),
               )
@@ -4770,15 +4762,19 @@ class $$LocalOrderDetailsTableTableManager
                     >
                   >(state) {
                     if (orderId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.orderId,
-                        referencedTable: $$LocalOrderDetailsTableReferences
-                            ._orderIdTable(db),
-                        referencedColumn: $$LocalOrderDetailsTableReferences
-                            ._orderIdTable(db)
-                            .id,
-                      ) as T;
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.orderId,
+                                referencedTable:
+                                    $$LocalOrderDetailsTableReferences
+                                        ._orderIdTable(db),
+                                referencedColumn:
+                                    $$LocalOrderDetailsTableReferences
+                                        ._orderIdTable(db)
+                                        .id,
+                              )
+                              as T;
                     }
 
                     return state;
@@ -4967,16 +4963,7 @@ class $$LocalSettingsTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$LocalSettingsTable, LocalSetting>(table),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $LocalSettingsTable,
-                    LocalSetting
-                  >(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -5000,16 +4987,18 @@ typedef $$LocalSettingsTableProcessedTableManager =
       LocalSetting,
       PrefetchHooks Function()
     >;
-typedef $$LocalMetaTableCreateCompanionBuilder = LocalMetaCompanion Function({
-  required String key,
-  required String value,
-  Value<int> rowid,
-});
-typedef $$LocalMetaTableUpdateCompanionBuilder = LocalMetaCompanion Function({
-  Value<String> key,
-  Value<String> value,
-  Value<int> rowid,
-});
+typedef $$LocalMetaTableCreateCompanionBuilder =
+    LocalMetaCompanion Function({
+      required String key,
+      required String value,
+      Value<int> rowid,
+    });
+typedef $$LocalMetaTableUpdateCompanionBuilder =
+    LocalMetaCompanion Function({
+      Value<String> key,
+      Value<String> value,
+      Value<int> rowid,
+    });
 
 class $$LocalMetaTableFilterComposer
     extends Composer<_$AppDatabase, $LocalMetaTable> {
@@ -5096,27 +5085,24 @@ class $$LocalMetaTableTableManager
               $$LocalMetaTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$LocalMetaTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<String> key = const Value.absent(),
-            Value<String> value = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) => LocalMetaCompanion(key: key, value: value, rowid: rowid),
-          createCompanionCallback: ({
-            required String key,
-            required String value,
-            Value<int> rowid = const Value.absent(),
-          }) => LocalMetaCompanion.insert(key: key, value: value, rowid: rowid),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String> value = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalMetaCompanion(key: key, value: value, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String key,
+                required String value,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalMetaCompanion.insert(
+                key: key,
+                value: value,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$LocalMetaTable, LocalMetaData>(table),
-                  BaseReferences<_$AppDatabase, $LocalMetaTable, LocalMetaData>(
-                    db,
-                    table,
-                    e,
-                  ),
-                ),
-              )
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -5348,16 +5334,7 @@ class $$LocalPrintersTableTableManager
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$LocalPrintersTable, LocalPrinter>(table),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $LocalPrintersTable,
-                    LocalPrinter
-                  >(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
         ),
