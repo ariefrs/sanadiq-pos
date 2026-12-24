@@ -1,12 +1,13 @@
 {
-  "versionName": "1.0.26",
-  "versionCode": 41,
+  "versionName": "1.0.27",
+  "versionCode": 42,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
-  "size": 70930938,
-  "sha256": "02585413f69781d73c20c53b838ee8c879014975eb2a0843a322d07bf091b326",
+  "size": 70930972,
+  "sha256": "a4feae47f8fa785d71e9730835032af3d0e4969fa9423cb83315fc5455628a47",
   "changelog": [
-    "Dukungan Android 6.0 (Marshmallow): minimum SDK diturunkan dari Android 7 ke Android 6"
+    "Perbaikan crash saat membuka aplikasi di perangkat lama (Android 6, GPU tanpa Vulkan)",
+    "Nonaktifkan renderer Impeller, kembali ke Skia yang stabil di perangkat tua"
   ],
   "force": false
 }

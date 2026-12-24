@@ -25,6 +25,12 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="false">
+        <!-- Matikan Impeller: GPU lama tanpa Vulkan (mis. Adreno 306 di
+             Galaxy Tab A 8.0 SM-P355, Android 6.0.1) bisa crash saat
+             inisialisasi renderer. Skia adalah jalur yang sudah terbukti. -->
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableImpeller"
+            android:value="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
