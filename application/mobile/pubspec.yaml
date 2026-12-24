@@ -1,7 +1,7 @@
 name: sanadiq_pos
 description: "SNDQ — POS SaaS offline-first (Solusi Niaga & Qasir)."
 publish_to: 'none'
-version: 1.0.28+43
+version: 1.0.29+44
 
 environment:
   sdk: ^3.13.4
@@ -18,10 +18,7 @@ dependencies:
   dio: ^5.7.0
 
   # Local database (offline-first)
-  # drift dipin 2.31.0: versi TERAKHIR dengan sqlite3 ^2.6.0 (FFI murni,
-  # bundling libsqlite3.so). drift 2.32+ memakai sqlite3 3.x + jni/jni_flutter
-  # (dartjni) yang crash di ARM 32-bit (Galaxy Tab A 8.0 SM-P355, Android 6).
-  drift: 2.31.0
+  drift: ^2.22.1
   sqlite3_flutter_libs: ^0.5.28
   path_provider: ^2.1.5
   path: ^1.9.0
@@ -46,9 +43,7 @@ dependencies:
   permission_handler: ^11.3.1
 
   # Top-up: unggah bukti transfer
-  # image_picker dipin <1.2.0: 1.2.x menarik image_picker_android ^0.8.13
-  # yang menuntut minSdk 24 (Android 7). 1.1.x memakai ^0.8.7 (minSdk 21).
-  image_picker: ">=1.1.2 <1.2.0"
+  image_picker: ^1.1.2
   flutter_image_compress: ^2.3.0
 
   # Cetak logo struk: unduh & decode gambar jadi raster ESC/POS
@@ -61,22 +56,9 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  drift_dev: 2.31.0
+  drift_dev: ^2.22.1
   build_runner: ^2.4.13
   flutter_launcher_icons: ^0.14.3
-
-# url_launcher_android 6.3.21+ menuntut minSdk 24 (Android 7). Versi 6.3.20
-# memulihkan dukungan SDK 21-23, sehingga APK tetap bisa dipasang di Android 6
-# (minSdk 23). Pin di sini agar resolver tidak mengambil 6.3.35.
-# image_picker_android 0.8.13+ & flutter_plugin_android_lifecycle 2.0.27+ juga
-# menuntut minSdk 24 — pin ke versi yang masih minSdk 21/19.
-# path_provider_android 2.2.23 (Kotlin) menuntut minSdk 24; 2.3.x menarik
-# jni/dartjni (crash ARM 32-bit). 2.2.22 = versi terakhir Groovy (minSdk 21).
-dependency_overrides:
-  url_launcher_android: 6.3.20
-  image_picker_android: 0.8.12+25
-  flutter_plugin_android_lifecycle: 2.0.24
-  path_provider_android: 2.2.22
 
 flutter_launcher_icons:
   android: true

@@ -4,12 +4,8 @@ import 'package:sanadiq_pos/core/database/app_database.dart';
 import 'package:sanadiq_pos/core/utils/order_number_generator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'sqlite_test_override.dart';
-
 void main() {
   late AppDatabase db;
-
-  setUpAll(overrideSqliteLibraryForTests);
 
   setUp(() {
     db = AppDatabase.forTesting(NativeDatabase.memory());

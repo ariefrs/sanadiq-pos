@@ -5,8 +5,6 @@ import 'package:drift/native.dart';
 import 'package:sanadiq_pos/core/database/app_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'sqlite_test_override.dart';
-
 /// Skema v1 (sebelum tabel printer ditambahkan).
 const _v1Schema = <String>[
   '''
@@ -102,7 +100,6 @@ Future<File> buildV1Database({String? lastSequence}) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(overrideSqliteLibraryForTests);
 
   group('Migrasi skema lokal', () {
     test('database baru punya tabel local_printers', () async {

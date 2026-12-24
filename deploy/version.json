@@ -1,13 +1,13 @@
 {
-  "versionName": "1.0.28",
-  "versionCode": 43,
+  "versionName": "1.0.29",
+  "versionCode": 44,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
-  "size": 70033438,
-  "sha256": "d38467640d6c1b6bb22454d6dcc0aa13cbe88aa06644971917d49536462b7f1f",
+  "size": 71358571,
+  "sha256": "361288cb15fa568b69a1828d4da9217131ca5fac2bcb743d4990cb24b61e38e1",
   "changelog": [
-    "Perbaikan crash di perangkat Android 6 (32-bit): hapus dartjni dari jalur SQLite & path-provider",
-    "Kembali ke SQLite FFI murni (libsqlite3.so) yang stabil di arsitektur 32-bit"
+    "Syarat Android minimum kembali ke 7.0 (Nougat)",
+    "Perangkat Android 6 tidak lagi didukung (GPU/CPU lama tidak kompatibel)"
   ],
   "force": false
 }
