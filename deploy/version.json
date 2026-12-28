@@ -1,12 +1,12 @@
 {
-  "versionName": "1.0.32",
-  "versionCode": 47,
+  "versionName": "1.0.33",
+  "versionCode": 48,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
-  "size": 71538979,
-  "sha256": "d059d8014ec2dac3c9388090aab83d6a7f3db6a5b13978bf766745938220d151",
+  "size": 71539111,
+  "sha256": "517394b1f360d9b8511e9d3c96756d5d8ffaf4700e5116107e52242fc20cf535",
   "changelog": [
-    "Nama merchant kini tampil di Dashboard setelah aplikasi dibuka ulang"
+    "Keluar dari semua perangkat (cabut semua sesi) di menu Pengaturan"
   ],
   "force": false
 }
