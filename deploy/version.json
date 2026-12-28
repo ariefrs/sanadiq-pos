@@ -1,12 +1,12 @@
 {
-  "versionName": "1.0.33",
-  "versionCode": 48,
+  "versionName": "1.0.34",
+  "versionCode": 49,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
-  "size": 71539111,
-  "sha256": "517394b1f360d9b8511e9d3c96756d5d8ffaf4700e5116107e52242fc20cf535",
+  "size": 71539175,
+  "sha256": "34cb9810d56616481c8d941b11920c42d26611688dd4db6c1c9365579b5fe7fc",
   "changelog": [
-    "Keluar dari semua perangkat (cabut semua sesi) di menu Pengaturan"
+    "Laporan ekspor kini tersimpan di folder Download (Android)"
   ],
   "force": false
 }
