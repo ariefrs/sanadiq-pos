@@ -1028,6 +1028,18 @@ class $LocalOrdersTable extends LocalOrders
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _discountPctMeta = const VerificationMeta(
+    'discountPct',
+  );
+  @override
+  late final GeneratedColumn<int> discountPct = GeneratedColumn<int>(
+    'discount_pct',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _vatMeta = const VerificationMeta('vat');
   @override
   late final GeneratedColumn<double> vat = GeneratedColumn<double>(
@@ -1138,6 +1150,7 @@ class $LocalOrdersTable extends LocalOrders
     tglOrder,
     subTotal,
     discount,
+    discountPct,
     vat,
     total,
     pembayaranVia,
@@ -1213,6 +1226,15 @@ class $LocalOrdersTable extends LocalOrders
       context.handle(
         _discountMeta,
         discount.isAcceptableOrUnknown(data['discount']!, _discountMeta),
+      );
+    }
+    if (data.containsKey('discount_pct')) {
+      context.handle(
+        _discountPctMeta,
+        discountPct.isAcceptableOrUnknown(
+          data['discount_pct']!,
+          _discountPctMeta,
+        ),
       );
     }
     if (data.containsKey('vat')) {
@@ -1319,6 +1341,10 @@ class $LocalOrdersTable extends LocalOrders
         DriftSqlType.double,
         data['${effectivePrefix}discount'],
       )!,
+      discountPct: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}discount_pct'],
+      )!,
       vat: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}vat'],
@@ -1373,6 +1399,7 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
   final DateTime tglOrder;
   final double subTotal;
   final double discount;
+  final int discountPct;
   final double vat;
   final double total;
   final String pembayaranVia;
@@ -1391,6 +1418,7 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
     required this.tglOrder,
     required this.subTotal,
     required this.discount,
+    required this.discountPct,
     required this.vat,
     required this.total,
     required this.pembayaranVia,
@@ -1412,6 +1440,7 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
     map['tgl_order'] = Variable<DateTime>(tglOrder);
     map['sub_total'] = Variable<double>(subTotal);
     map['discount'] = Variable<double>(discount);
+    map['discount_pct'] = Variable<int>(discountPct);
     map['vat'] = Variable<double>(vat);
     map['total'] = Variable<double>(total);
     map['pembayaran_via'] = Variable<String>(pembayaranVia);
@@ -1438,6 +1467,7 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
       tglOrder: Value(tglOrder),
       subTotal: Value(subTotal),
       discount: Value(discount),
+      discountPct: Value(discountPct),
       vat: Value(vat),
       total: Value(total),
       pembayaranVia: Value(pembayaranVia),
@@ -1468,6 +1498,7 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
       tglOrder: serializer.fromJson<DateTime>(json['tglOrder']),
       subTotal: serializer.fromJson<double>(json['subTotal']),
       discount: serializer.fromJson<double>(json['discount']),
+      discountPct: serializer.fromJson<int>(json['discountPct']),
       vat: serializer.fromJson<double>(json['vat']),
       total: serializer.fromJson<double>(json['total']),
       pembayaranVia: serializer.fromJson<String>(json['pembayaranVia']),
@@ -1491,6 +1522,7 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
       'tglOrder': serializer.toJson<DateTime>(tglOrder),
       'subTotal': serializer.toJson<double>(subTotal),
       'discount': serializer.toJson<double>(discount),
+      'discountPct': serializer.toJson<int>(discountPct),
       'vat': serializer.toJson<double>(vat),
       'total': serializer.toJson<double>(total),
       'pembayaranVia': serializer.toJson<String>(pembayaranVia),
@@ -1512,6 +1544,7 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
     DateTime? tglOrder,
     double? subTotal,
     double? discount,
+    int? discountPct,
     double? vat,
     double? total,
     String? pembayaranVia,
@@ -1530,6 +1563,7 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
     tglOrder: tglOrder ?? this.tglOrder,
     subTotal: subTotal ?? this.subTotal,
     discount: discount ?? this.discount,
+    discountPct: discountPct ?? this.discountPct,
     vat: vat ?? this.vat,
     total: total ?? this.total,
     pembayaranVia: pembayaranVia ?? this.pembayaranVia,
@@ -1556,6 +1590,9 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
       tglOrder: data.tglOrder.present ? data.tglOrder.value : this.tglOrder,
       subTotal: data.subTotal.present ? data.subTotal.value : this.subTotal,
       discount: data.discount.present ? data.discount.value : this.discount,
+      discountPct: data.discountPct.present
+          ? data.discountPct.value
+          : this.discountPct,
       vat: data.vat.present ? data.vat.value : this.vat,
       total: data.total.present ? data.total.value : this.total,
       pembayaranVia: data.pembayaranVia.present
@@ -1589,6 +1626,7 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
           ..write('tglOrder: $tglOrder, ')
           ..write('subTotal: $subTotal, ')
           ..write('discount: $discount, ')
+          ..write('discountPct: $discountPct, ')
           ..write('vat: $vat, ')
           ..write('total: $total, ')
           ..write('pembayaranVia: $pembayaranVia, ')
@@ -1612,6 +1650,7 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
     tglOrder,
     subTotal,
     discount,
+    discountPct,
     vat,
     total,
     pembayaranVia,
@@ -1634,6 +1673,7 @@ class LocalOrder extends DataClass implements Insertable<LocalOrder> {
           other.tglOrder == this.tglOrder &&
           other.subTotal == this.subTotal &&
           other.discount == this.discount &&
+          other.discountPct == this.discountPct &&
           other.vat == this.vat &&
           other.total == this.total &&
           other.pembayaranVia == this.pembayaranVia &&
@@ -1654,6 +1694,7 @@ class LocalOrdersCompanion extends UpdateCompanion<LocalOrder> {
   final Value<DateTime> tglOrder;
   final Value<double> subTotal;
   final Value<double> discount;
+  final Value<int> discountPct;
   final Value<double> vat;
   final Value<double> total;
   final Value<String> pembayaranVia;
@@ -1672,6 +1713,7 @@ class LocalOrdersCompanion extends UpdateCompanion<LocalOrder> {
     this.tglOrder = const Value.absent(),
     this.subTotal = const Value.absent(),
     this.discount = const Value.absent(),
+    this.discountPct = const Value.absent(),
     this.vat = const Value.absent(),
     this.total = const Value.absent(),
     this.pembayaranVia = const Value.absent(),
@@ -1691,6 +1733,7 @@ class LocalOrdersCompanion extends UpdateCompanion<LocalOrder> {
     required DateTime tglOrder,
     this.subTotal = const Value.absent(),
     this.discount = const Value.absent(),
+    this.discountPct = const Value.absent(),
     this.vat = const Value.absent(),
     this.total = const Value.absent(),
     this.pembayaranVia = const Value.absent(),
@@ -1714,6 +1757,7 @@ class LocalOrdersCompanion extends UpdateCompanion<LocalOrder> {
     Expression<DateTime>? tglOrder,
     Expression<double>? subTotal,
     Expression<double>? discount,
+    Expression<int>? discountPct,
     Expression<double>? vat,
     Expression<double>? total,
     Expression<String>? pembayaranVia,
@@ -1733,6 +1777,7 @@ class LocalOrdersCompanion extends UpdateCompanion<LocalOrder> {
       if (tglOrder != null) 'tgl_order': tglOrder,
       if (subTotal != null) 'sub_total': subTotal,
       if (discount != null) 'discount': discount,
+      if (discountPct != null) 'discount_pct': discountPct,
       if (vat != null) 'vat': vat,
       if (total != null) 'total': total,
       if (pembayaranVia != null) 'pembayaran_via': pembayaranVia,
@@ -1754,6 +1799,7 @@ class LocalOrdersCompanion extends UpdateCompanion<LocalOrder> {
     Value<DateTime>? tglOrder,
     Value<double>? subTotal,
     Value<double>? discount,
+    Value<int>? discountPct,
     Value<double>? vat,
     Value<double>? total,
     Value<String>? pembayaranVia,
@@ -1773,6 +1819,7 @@ class LocalOrdersCompanion extends UpdateCompanion<LocalOrder> {
       tglOrder: tglOrder ?? this.tglOrder,
       subTotal: subTotal ?? this.subTotal,
       discount: discount ?? this.discount,
+      discountPct: discountPct ?? this.discountPct,
       vat: vat ?? this.vat,
       total: total ?? this.total,
       pembayaranVia: pembayaranVia ?? this.pembayaranVia,
@@ -1811,6 +1858,9 @@ class LocalOrdersCompanion extends UpdateCompanion<LocalOrder> {
     }
     if (discount.present) {
       map['discount'] = Variable<double>(discount.value);
+    }
+    if (discountPct.present) {
+      map['discount_pct'] = Variable<int>(discountPct.value);
     }
     if (vat.present) {
       map['vat'] = Variable<double>(vat.value);
@@ -1853,6 +1903,7 @@ class LocalOrdersCompanion extends UpdateCompanion<LocalOrder> {
           ..write('tglOrder: $tglOrder, ')
           ..write('subTotal: $subTotal, ')
           ..write('discount: $discount, ')
+          ..write('discountPct: $discountPct, ')
           ..write('vat: $vat, ')
           ..write('total: $total, ')
           ..write('pembayaranVia: $pembayaranVia, ')
@@ -3886,6 +3937,7 @@ typedef $$LocalOrdersTableCreateCompanionBuilder =
       required DateTime tglOrder,
       Value<double> subTotal,
       Value<double> discount,
+      Value<int> discountPct,
       Value<double> vat,
       Value<double> total,
       Value<String> pembayaranVia,
@@ -3906,6 +3958,7 @@ typedef $$LocalOrdersTableUpdateCompanionBuilder =
       Value<DateTime> tglOrder,
       Value<double> subTotal,
       Value<double> discount,
+      Value<int> discountPct,
       Value<double> vat,
       Value<double> total,
       Value<String> pembayaranVia,
@@ -3989,6 +4042,11 @@ class $$LocalOrdersTableFilterComposer
 
   ColumnFilters<double> get discount => $composableBuilder(
     column: $table.discount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get discountPct => $composableBuilder(
+    column: $table.discountPct,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4112,6 +4170,11 @@ class $$LocalOrdersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get discountPct => $composableBuilder(
+    column: $table.discountPct,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<double> get vat => $composableBuilder(
     column: $table.vat,
     builder: (column) => ColumnOrderings(column),
@@ -4196,6 +4259,11 @@ class $$LocalOrdersTableAnnotationComposer
 
   GeneratedColumn<double> get discount =>
       $composableBuilder(column: $table.discount, builder: (column) => column);
+
+  GeneratedColumn<int> get discountPct => $composableBuilder(
+    column: $table.discountPct,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get vat =>
       $composableBuilder(column: $table.vat, builder: (column) => column);
@@ -4297,6 +4365,7 @@ class $$LocalOrdersTableTableManager
                 Value<DateTime> tglOrder = const Value.absent(),
                 Value<double> subTotal = const Value.absent(),
                 Value<double> discount = const Value.absent(),
+                Value<int> discountPct = const Value.absent(),
                 Value<double> vat = const Value.absent(),
                 Value<double> total = const Value.absent(),
                 Value<String> pembayaranVia = const Value.absent(),
@@ -4315,6 +4384,7 @@ class $$LocalOrdersTableTableManager
                 tglOrder: tglOrder,
                 subTotal: subTotal,
                 discount: discount,
+                discountPct: discountPct,
                 vat: vat,
                 total: total,
                 pembayaranVia: pembayaranVia,
@@ -4335,6 +4405,7 @@ class $$LocalOrdersTableTableManager
                 required DateTime tglOrder,
                 Value<double> subTotal = const Value.absent(),
                 Value<double> discount = const Value.absent(),
+                Value<int> discountPct = const Value.absent(),
                 Value<double> vat = const Value.absent(),
                 Value<double> total = const Value.absent(),
                 Value<String> pembayaranVia = const Value.absent(),
@@ -4353,6 +4424,7 @@ class $$LocalOrdersTableTableManager
                 tglOrder: tglOrder,
                 subTotal: subTotal,
                 discount: discount,
+                discountPct: discountPct,
                 vat: vat,
                 total: total,
                 pembayaranVia: pembayaranVia,

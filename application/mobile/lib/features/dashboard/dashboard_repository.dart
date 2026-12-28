@@ -91,18 +91,21 @@ class HourlyPoint {
 
 class TopProduct {
   const TopProduct({
+    required this.productId,
     required this.name,
     required this.qtySold,
     required this.revenue,
     required this.percent,
   });
 
+  final int productId;
   final String name;
   final int qtySold;
   final double revenue;
   final double percent;
 
   factory TopProduct.fromJson(Map<String, dynamic> j) => TopProduct(
+        productId: (j['product_id'] as num?)?.toInt() ?? 0,
         name: j['name'] as String? ?? '-',
         qtySold: (j['qty_sold'] as num?)?.toInt() ?? 0,
         revenue: (j['revenue'] as num?)?.toDouble() ?? 0,

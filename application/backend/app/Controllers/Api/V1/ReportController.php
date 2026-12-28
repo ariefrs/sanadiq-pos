@@ -56,6 +56,33 @@ class ReportController extends ApiController
     }
 
     /**
+     * Detail performa produk: header + ringkasan penjualan + tren harian +
+     * rincian per outlet + kartu mutasi stok.
+     *
+     * GET /reports/products/{id}/performance?from=&to=
+     */
+    public function productPerformance($id = null)
+    {
+        $merchantId = (int) CurrentUser::merchantId();
+        $productId  = (int) $id;
+        $from       = (string) ($this->request->getGet('from') ?? '');
+        $to         = (string) ($this->request->getGet('to') ?? '');
+        $range      = (string) ($this->request->getGet('range') ?? '');
+
+        if ($productId <= 0) {
+            return $this->fail('ID produk tidak valid.', 422);
+        }
+
+        $data = $this->service->productPerformance($merchantId, $productId, $from, $to, $range);
+
+        if ($data['product'] === null) {
+            return $this->fail('Produk tidak ditemukan.', 404);
+        }
+
+        return $this->respondRaw($data, 'Detail performa produk.');
+    }
+
+    /**
      * Pratinjau laporan (ringkasan jumlah) untuk layar "Unduh Laporan".
      * Dipanggil mobile sebagai GET /reports/export/preview?from=&to=.
      */

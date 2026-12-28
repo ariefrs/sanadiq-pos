@@ -93,6 +93,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           tglOrder: DateTime.now(),
           subTotal: Value(cart.subTotal),
           discount: Value(cart.discount),
+          discountPct: Value(cart.discountPct),
           total: Value(cart.total),
           pembayaranVia: Value(method),
           status: const Value(2),
@@ -537,6 +538,8 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                     prefixIcon: Icon(Icons.numbers, size: 18),
                   ),
                 ),
+                const SizedBox(height: 8),
+                const _DiscountInput(),
                 const SizedBox(height: 12),
                 _TotalRow(label: 'Subtotal', value: _currency.format(cart.subTotal)),
                 if (cart.discount > 0)
@@ -1020,6 +1023,8 @@ class _CartSheetState extends ConsumerState<_CartSheet> {
                         prefixIcon: Icon(Icons.numbers, size: 18),
                       ),
                     ),
+                    const SizedBox(height: 8),
+                    const _DiscountInput(),
                   ],
                 ),
               ),
@@ -1120,6 +1125,49 @@ class _StepButton extends StatelessWidget {
           onTap: onTap,
           child: Icon(icon, size: 16, color: AppColors.midnight),
         ),
+      ),
+    );
+  }
+}
+
+class _DiscountInput extends ConsumerStatefulWidget {
+  const _DiscountInput();
+
+  @override
+  ConsumerState<_DiscountInput> createState() => _DiscountInputState();
+}
+
+class _DiscountInputState extends ConsumerState<_DiscountInput> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    final pct = ref.read(cartProvider).discountPct;
+    _controller = TextEditingController(text: pct > 0 ? '$pct' : '');
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: _controller,
+      keyboardType: TextInputType.number,
+      onChanged: (v) {
+        final parsed = int.tryParse(v.trim());
+        final pct = parsed == null ? 0 : (parsed < 0 ? 0 : (parsed > 100 ? 100 : parsed));
+        ref.read(cartProvider.notifier).setDiscount(pct);
+      },
+      decoration: const InputDecoration(
+        labelText: 'Diskon (%)',
+        hintText: '0',
+        prefixIcon: Icon(Icons.percent, size: 18),
+        suffixText: '%',
       ),
     );
   }

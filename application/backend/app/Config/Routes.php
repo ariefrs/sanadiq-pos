@@ -115,6 +115,7 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
 
         // Laporan
         $routes->get('reports/sales', 'Api\V1\ReportController::sales');
+        $routes->get('reports/products/(:num)/performance', 'Api\V1\ReportController::productPerformance/$1');
         $routes->get('reports/token-logs', 'Api\V1\ReportController::tokenLogs');
         $routes->get('reports/export/preview', 'Api\V1\ReportController::exportPreview');
         $routes->get('reports/export', 'Api\V1\ReportController::export');

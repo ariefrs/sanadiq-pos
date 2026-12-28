@@ -180,14 +180,14 @@ class DashboardService
     private function topProducts(int $merchantId, string $start, string $end): array
     {
         $rows = $this->db->table('tbl_order_details d')
-            ->select('d.nama_product AS name, SUM(d.qty) AS qty_sold, COALESCE(SUM(d.total_details),0) AS revenue', false)
+            ->select('d.product_id AS product_id, d.nama_product AS name, SUM(d.qty) AS qty_sold, COALESCE(SUM(d.total_details),0) AS revenue', false)
             ->join('tbl_orders o', 'o.order_id = d.id_order', 'inner')
             ->where('o.merchant_id', $merchantId)
             ->where('o.status', 2)
             ->where('o.tgl_order >=', $start)
             ->where('o.tgl_order <=', $end)
             ->where('d.is_void', 0)
-            ->groupBy('d.nama_product')
+            ->groupBy('d.product_id, d.nama_product')
             ->orderBy('qty_sold', 'DESC')
             ->limit(5)
             ->get()->getResultArray();
@@ -199,10 +199,11 @@ class DashboardService
         $maxQty = $maxQty ?: 1;
 
         return array_map(static fn ($r) => [
-            'name'     => (string) ($r['name'] ?? '-'),
-            'qty_sold' => (int) $r['qty_sold'],
-            'revenue'  => (float) $r['revenue'],
-            'percent'  => round((int) $r['qty_sold'] / $maxQty * 100, 1),
+            'product_id' => (int) $r['product_id'],
+            'name'       => (string) ($r['name'] ?? '-'),
+            'qty_sold'   => (int) $r['qty_sold'],
+            'revenue'    => (float) $r['revenue'],
+            'percent'    => round((int) $r['qty_sold'] / $maxQty * 100, 1),
         ], $rows);
     }
 

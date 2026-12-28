@@ -88,6 +88,7 @@ class SyncService {
           'tgl_order': order.tglOrder.toUtc().toIso8601String(),
           'sub_total': order.subTotal,
           'discount': order.discount,
+          'discount_pct': order.discountPct,
           'vat': order.vat,
           'total': order.total,
           'pembayaran_via': order.pembayaranVia,

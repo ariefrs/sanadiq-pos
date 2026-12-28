@@ -42,6 +42,7 @@ class LocalOrders extends Table {
   DateTimeColumn get tglOrder => dateTime()();
   RealColumn get subTotal => real().withDefault(const Constant(0))();
   RealColumn get discount => real().withDefault(const Constant(0))();
+  IntColumn get discountPct => integer().withDefault(const Constant(0))();
   RealColumn get vat => real().withDefault(const Constant(0))();
   RealColumn get total => real().withDefault(const Constant(0))();
   TextColumn get pembayaranVia => text().withDefault(const Constant('Tunai'))();
@@ -110,7 +111,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -128,6 +129,10 @@ class AppDatabase extends _$AppDatabase {
           // nomor antrean di keranjang kasir).
           if (from < 3) {
             await m.addColumn(localOrders, localOrders.queueNumber);
+          }
+          // v3 → v4: kolom discount_pct di local_orders (diskon persen).
+          if (from < 4) {
+            await m.addColumn(localOrders, localOrders.discountPct);
           }
         },
         beforeOpen: (details) async {
@@ -148,6 +153,10 @@ class AppDatabase extends _$AppDatabase {
           // migrasi onUpgrade terlewat pada DB lama).
           await customStatement(
             'ALTER TABLE local_orders ADD COLUMN queue_number INTEGER NULL',
+          ).catchError((_) {});
+          // v3 → v4: kolom discount_pct (cadangan, idem).
+          await customStatement(
+            'ALTER TABLE local_orders ADD COLUMN discount_pct INTEGER NOT NULL DEFAULT 0',
           ).catchError((_) {});
         },
       );

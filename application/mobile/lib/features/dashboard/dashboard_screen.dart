@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../history/transaction_history_screen.dart';
+import '../reports/product_performance_screen.dart';
 import '../tokens/token_stats_screen.dart';
 import 'dashboard_repository.dart';
 import 'report_export_screen.dart';
@@ -196,7 +197,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   : Column(
                       children: [
                         for (var i = 0; i < d.topProducts.length; i++)
-                          _ProductRow(index: i + 1, product: d.topProducts[i]),
+                          _ProductRow(
+                            index: i + 1,
+                            product: d.topProducts[i],
+                            onTap: d.topProducts[i].productId > 0
+                                ? () => Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => ProductPerformanceScreen(
+                                          productId: d.topProducts[i].productId,
+                                          initialRange: _range,
+                                        ),
+                                      ),
+                                    )
+                                : null,
+                          ),
                       ],
                     ),
             ),
@@ -765,61 +779,70 @@ class _HourlyChart extends StatelessWidget {
 }
 
 class _ProductRow extends StatelessWidget {
-  const _ProductRow({required this.index, required this.product});
+  const _ProductRow({required this.index, required this.product, this.onTap});
 
   final int index;
   final TopProduct product;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 11,
-            backgroundColor: AppColors.midnight,
-            child: Text(
-              '$index',
-              style: const TextStyle(
-                fontSize: 9,
-                fontWeight: FontWeight.w800,
-                color: AppColors.cloudWhite,
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 11,
+              backgroundColor: AppColors.midnight,
+              child: Text(
+                '$index',
+                style: const TextStyle(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.cloudWhite,
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+                  ),
+                  Text(
+                    '${product.qtySold} terjual',
+                    style: const TextStyle(fontSize: 9.5, color: AppColors.slate),
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  product.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+                  _currency.format(product.revenue),
+                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
                 ),
                 Text(
-                  '${product.qtySold} terjual',
-                  style: const TextStyle(fontSize: 9.5, color: AppColors.slate),
+                  '${product.percent.toStringAsFixed(1)}% omzet',
+                  style: const TextStyle(fontSize: 9, color: AppColors.slate),
                 ),
               ],
             ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                _currency.format(product.revenue),
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
-              ),
-              Text(
-                '${product.percent.toStringAsFixed(1)}% omzet',
-                style: const TextStyle(fontSize: 9, color: AppColors.slate),
-              ),
+            if (onTap != null) ...[
+              const SizedBox(width: 6),
+              const Icon(Icons.chevron_right, size: 18, color: AppColors.slate),
             ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
