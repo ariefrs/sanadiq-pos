@@ -104,13 +104,31 @@ class AuthController extends StateNotifier<AuthState> {
       }
 
       final user = _decode(await _store.userJson);
-      state = state.copyWith(status: AuthStatus.authenticated, user: user);
+      final merchant = _decode(await _store.merchantJson);
+      state = state.copyWith(
+        status: AuthStatus.authenticated,
+        user: user,
+        merchant: merchant,
+      );
 
       try {
         final me = await _api.get('/auth/me');
         final meUser = (me['data'] as Map<String, dynamic>?)?['user'] as Map<String, dynamic>? ?? const <String, dynamic>{};
         final merged = <String, dynamic>{...?user, ...meUser};
-        state = state.copyWith(user: merged);
+
+        // Segarkan profil merchant (nama gerai) — best effort, agar nama tetap
+        // tampil walau sesi dipulihkan dari versi sebelum fitur persist ini.
+        var merch = merchant;
+        try {
+          final m = await _api.get('/merchants/me');
+          if (m.isNotEmpty) {
+            merch = m;
+          }
+        } catch (_) {
+          // offline / tanpa akses: pakai merchant tersimpan
+        }
+
+        state = state.copyWith(user: merged, merchant: merch);
         await _store.saveSession(
           accessToken: token,
           refreshToken: (await _store.refreshToken) ?? '',
@@ -118,6 +136,7 @@ class AuthController extends StateNotifier<AuthState> {
           outletCode: (await _store.outletCode) ?? '',
           deviceCode: (await _store.deviceCode) ?? 'D1',
           userJson: jsonEncode(merged),
+          merchantJson: jsonEncode(merch ?? const <String, dynamic>{}),
         );
         _sync.start();
       } on ApiException catch (e) {
@@ -269,6 +288,7 @@ class AuthController extends StateNotifier<AuthState> {
       outletCode: outletCode,
       deviceCode: deviceCode,
       userJson: jsonEncode(user),
+      merchantJson: jsonEncode(merchant),
     );
 
     state = state.copyWith(user: user, merchant: merchant);
