@@ -629,7 +629,8 @@ INSERT INTO `tbl_settings` (`feature_key`, `name`, `cost`, `description`) VALUES
 ('USER_MANAGEMENT', 'Manajemen Pengguna',          3, 'Tambah dan kelola akun kasir. Biaya ditagih per order sukses.'),
 ('RECIPE_BOM',      'Resep / Bill of Materials',   2, 'Konversi pemotongan stok bahan baku saat produk terjual.'),
 ('PAYMENTS',        'Pembayaran Non-Tunai',        1, 'Pencatatan pembayaran non-tunai (QRIS mandiri merchant, transfer, dan e-wallet).'),
-('NOTIFICATIONS',   'Notifikasi & Inbox',          1, 'Push notification dan inbox owner/kasir.')
+('NOTIFICATIONS',   'Notifikasi & Inbox',          1, 'Push notification dan inbox owner/kasir.'),
+('DISCOUNT_MODE',   'Mode Diskon',                 0, 'Aktifkan input persentase diskon per transaksi. Nilai diskon dihitung sub_total * discount_pct dan disimpan di tbl_orders.discount.')
 ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `cost` = VALUES(`cost`), `description` = VALUES(`description`);
 
 INSERT INTO `tbl_permissions` (`feature`, `capability`) VALUES

@@ -107,6 +107,23 @@ class ReportExportService
         ];
     }
 
+    /** Format datetime MySQL (UTC) ke waktu WIB untuk dokumen ekspor. */
+    private function fmtWib(?string $value): string
+    {
+        if ($value === null || trim($value) === '') {
+            return '';
+        }
+
+        $ts = strtotime(trim($value) . ' UTC');
+        if ($ts === false) {
+            return (string) $value;
+        }
+
+        return (new \DateTime('@' . $ts))
+            ->setTimezone(new \DateTimeZone('Asia/Jakarta'))
+            ->format('Y-m-d H:i:s');
+    }
+
     /** @return array<int, array{name:string, rows:array<int, array<int, scalar|null>>}> */
     private function buildSheets(int $merchantId, string $from, string $to, array $sheets): array
     {
@@ -138,7 +155,7 @@ class ReportExportService
                 };
                 $rows[] = [
                     (string) $o['order_no'],
-                    (string) $o['tgl_order'],
+                    $this->fmtWib($o['tgl_order']),
                     (string) ($o['cashier_name'] ?? ''),
                     (string) ($o['pembayaran_via'] ?? ''),
                     (string) ($o['customer_name'] ?? ''),
@@ -157,7 +174,7 @@ class ReportExportService
             ];
             foreach ($d['tokens'] as $t) {
                 $rows[] = [
-                    (string) $t['created_at'],
+                    $this->fmtWib($t['created_at']),
                     (string) $t['type'],
                     (string) $t['description'],
                     (int) $t['amount'],

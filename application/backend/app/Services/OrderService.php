@@ -63,12 +63,12 @@ class OrderService
             ->limit($limit)
             ->get()->getResultArray();
 
-        return array_map(static fn ($r) => [
+        return array_map(fn ($r) => [
             'order_id'       => (int) $r['order_id'],
             'order_no'       => (string) $r['order_no'],
             'status'         => (int) $r['status'],
             'total'          => (float) $r['total'],
-            'tgl_order'      => $r['tgl_order'],
+            'tgl_order'      => $this->isoUtc($r['tgl_order']),
             'sync_status'    => (int) $r['sync_status'],
             'pembayaran_via' => $r['pembayaran_via'],
             'jumlah_item'    => (int) $r['jumlah_item'],
@@ -78,6 +78,25 @@ class OrderService
             'cashier_name'   => $r['cashier_name'],
             'nama_outlet'    => $r['nama_outlet'],
         ], $rows);
+    }
+
+    /**
+     * Format datetime MySQL (sudah UTC, karena sesi koneksi dipaksa +00:00)
+     * menjadi ISO-8601 berakhiran 'Z' agar klien Dart bisa
+     * `DateTime.parse(...).toLocal()` menampilkan waktu lokal yang benar.
+     */
+    private function isoUtc(?string $value): ?string
+    {
+        if ($value === null || trim($value) === '') {
+            return null;
+        }
+
+        $ts = strtotime(trim($value) . ' UTC');
+        if ($ts === false) {
+            return $value;
+        }
+
+        return gmdate('Y-m-d\TH:i:s\Z', $ts);
     }
 
     /**
@@ -112,7 +131,7 @@ class OrderService
             'order_id'       => (int) $header['order_id'],
             'order_no'       => (string) $header['order_no'],
             'status'         => (int) $header['status'],
-            'tgl_order'      => $header['tgl_order'],
+            'tgl_order'      => $this->isoUtc($header['tgl_order']),
             'sub_total'      => (float) $header['sub_total'],
             'discount_pct'   => (int) $header['discount_pct'],
             'discount'       => (float) $header['discount'],
