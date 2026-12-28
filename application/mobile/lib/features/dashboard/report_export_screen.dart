@@ -1,10 +1,14 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../core/network/api_exception.dart';
 import '../../core/providers.dart';
@@ -159,6 +163,13 @@ class _ReportExportScreenState extends ConsumerState<ReportExportScreen> {
         options: Options(responseType: ResponseType.bytes),
       );
 
+      // Salin juga ke folder Download publik (Android) agar bisa ditemukan
+      // pengguna; salinan di direktori privat tetap untuk membuka file.
+      String? downloadsPath;
+      if (Platform.isAndroid) {
+        downloadsPath = await _saveToDownloads(fileName, path);
+      }
+
       if (!mounted) return;
       final result = await OpenFilex.open(path);
       if (!mounted) return;
@@ -166,9 +177,11 @@ class _ReportExportScreenState extends ConsumerState<ReportExportScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            result.type == ResultType.done
-                ? 'Laporan tersimpan: $fileName'
-                : 'Laporan tersimpan di $path',
+            downloadsPath != null
+                ? 'Laporan tersimpan di Download: $fileName'
+                : (result.type == ResultType.done
+                    ? 'Laporan tersimpan: $fileName'
+                    : 'Laporan tersimpan di $path'),
           ),
         ),
       );
@@ -184,6 +197,31 @@ class _ReportExportScreenState extends ConsumerState<ReportExportScreen> {
       );
     } finally {
       if (mounted) setState(() => _downloading = false);
+    }
+  }
+
+  static const MethodChannel _downloadsChannel =
+      MethodChannel('org.pexita.sanadiq.pos/downloads');
+
+  /// Salin berkas laporan ke folder Download publik (Android).
+  /// Mengembalikan path/URI bila berhasil, `null` bila gagal (mis. perangkat
+  /// lama tanpa izin) sehingga ekspor tetap lanjut memakai salinan privat.
+  Future<String?> _saveToDownloads(String fileName, String sourcePath) async {
+    try {
+      final bytes = await File(sourcePath).readAsBytes();
+      // Izin penyimpanan hanya relevan di Android 7–9; Android 10+ memakai
+      // MediaStore (tanpa izin). Hasilnya diabaikan agar tidak menggagalkan.
+      try {
+        await Permission.storage.request();
+      } catch (_) {}
+      final saved = await _downloadsChannel
+          .invokeMethod<String>('saveToDownloads', {
+        'fileName': fileName,
+        'bytes': bytes,
+      });
+      return (saved == null || saved.isEmpty) ? null : saved;
+    } catch (_) {
+      return null;
     }
   }
 
