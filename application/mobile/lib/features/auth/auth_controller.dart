@@ -232,6 +232,21 @@ class AuthController extends StateNotifier<AuthState> {
     state = const AuthState(status: AuthStatus.unauthenticated);
   }
 
+  /// Akhiri SEMUA sesi (semua perangkat) di server, lalu bersihkan sesi lokal.
+  /// Mengembalikan `false` bila server tak terjangkau (sesi server belum dicabut).
+  Future<bool> logoutAll() async {
+    try {
+      await _api.post('/auth/logout-all');
+    } catch (_) {
+      return false;
+    }
+    await _store.clear();
+    await _db.clearAll();
+    _expiring = false;
+    state = const AuthState(status: AuthStatus.unauthenticated);
+    return true;
+  }
+
   Future<void> refreshBilling() async {
     try {
       final me = await _api.get('/auth/me');

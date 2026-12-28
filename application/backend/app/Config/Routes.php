@@ -39,6 +39,7 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         $routes->patch('auth/me', 'Api\V1\AuthController::updateMe');
         $routes->post('auth/me/password', 'Api\V1\AuthController::changePassword');
         $routes->post('auth/me/photo', 'Api\V1\AuthController::uploadPhoto');
+        $routes->post('auth/logout-all', 'Api\V1\AuthController::logoutAll');
 
         // Katalog
         $routes->get('categories', 'Api\V1\CatalogController::categories');

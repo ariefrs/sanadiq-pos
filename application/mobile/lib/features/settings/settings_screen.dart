@@ -588,15 +588,57 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 20),
           const _SectionTitle('Akun'),
           Card(
-            child: ListTile(
-              leading: const Icon(Icons.logout, color: AppColors.error),
-              title: const Text('Keluar', style: TextStyle(fontSize: 13)),
-              onTap: () => ref.read(authControllerProvider.notifier).logout(),
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.devices_other_outlined, color: AppColors.slate),
+                  title: const Text('Keluar dari semua perangkat',
+                      style: TextStyle(fontSize: 13)),
+                  subtitle: const Text('Akhiri sesi di semua perangkat lain',
+                      style: TextStyle(fontSize: 11, color: AppColors.slate)),
+                  onTap: _confirmLogoutAll,
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.logout, color: AppColors.error),
+                  title: const Text('Keluar', style: TextStyle(fontSize: 13)),
+                  onTap: () => ref.read(authControllerProvider.notifier).logout(),
+                ),
+              ],
             ),
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _confirmLogoutAll() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Keluar dari semua perangkat?'),
+        content: const Text(
+            'Sesi di semua perangkat (termasuk perangkat ini) akan diakhiri. '
+            'Anda perlu masuk kembali.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Ya, lanjutkan')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final ok = await ref.read(authControllerProvider.notifier).logoutAll();
+    if (!mounted) return;
+    if (!ok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Gagal menghubungi server. Periksa koneksi Anda.')),
+      );
+    }
   }
 }
 

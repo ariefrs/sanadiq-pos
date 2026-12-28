@@ -226,6 +226,25 @@ class AuthController extends ApiController
     }
 
     /**
+     * Akhiri SEMUA sesi pengguna aktif (semua perangkat): cabut refresh token.
+     * Access token yang sudah terbit tetap berlaku sampai masa berlakunya habis
+     * (paling lama beberapa menit), setelah itu perangkat dipaksa login ulang.
+     *
+     * POST /auth/logout-all
+     */
+    public function logoutAll()
+    {
+        $userId = (int) CurrentUser::id();
+
+        (new UserModel())->update($userId, [
+            'refresh_token_hash' => null,
+            'token_expired_at'   => null,
+        ]);
+
+        return $this->respond(null, 'Semua sesi perangkat telah diakhiri.');
+    }
+
+    /**
      * Unggah foto profil (multipart `photo`) → simpan ke /uploads/avatars dan
      * perbarui `tbl_users.user_image`. Mobile memakai POST /auth/me/photo.
      */
