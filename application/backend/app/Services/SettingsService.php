@@ -37,11 +37,20 @@ class SettingsService
             ->get()
             ->getResultArray();
 
+        $baseTokens = (int) env('BASE_TOKEN_PER_ORDER', 5);
+
         foreach ($rows as &$row) {
             $row['is_active']       = (int) $row['is_active'];
             $row['feature_enabled'] = (int) $row['feature_enabled'];
             $row['cost']            = (int) $row['cost'];
             $row['fee_per_order']   = (int) $row['fee_per_order'];
+
+            // Biaya inti POS (BASE_TOKEN_PER_ORDER) bersumber dari .env,
+            // bukan s.cost di tabel (cost tabel dipakai untuk konversi
+            // rupiah → token pada top-up nominal kustom).
+            if (($row['feature_key'] ?? '') === 'BASE_TOKEN_PER_ORDER') {
+                $row['fee_per_order'] = $baseTokens;
+            }
         }
 
         return $rows;
@@ -62,10 +71,18 @@ class SettingsService
             ->get()
             ->getResultArray();
 
+        // Biaya inti POS (Fungsi Utama Aplikasi POS) bersumber dari .env
+        // (BASE_TOKEN_PER_ORDER), bukan s.cost tabel.
+        $baseTokens = (int) env('BASE_TOKEN_PER_ORDER', 5);
+
         foreach ($rows as &$row) {
             $row['is_enabled']    = (int) $row['is_enabled'];
             $row['fee_per_order'] = (int) $row['fee_per_order'];
             $row['cost']          = (int) $row['cost'];
+
+            if (($row['feature_key'] ?? '') === 'BASE_TOKEN_PER_ORDER') {
+                $row['fee_per_order'] = $baseTokens;
+            }
         }
 
         return $rows;
