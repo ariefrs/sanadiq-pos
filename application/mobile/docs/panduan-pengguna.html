@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panduan Pengguna SNDQ</title>
+<style>
+  :root {
+    --navy: #0B1749;
+    --navy-soft: #16265A;
+    --crimson: #960807;
+    --crimson-soft: #FCEAEA;
+    --canvas: #F6F7FB;
+    --surface: #FFFFFF;
+    --surface-muted: #E8ECF7;
+    --border: #DCE1EE;
+    --slate: #475569;
+    --slate-2: #525F75;
+    --success: #15803D;
+    --warning: #D97706;
+  }
+
+  @font-face {
+    font-family: 'Plus Jakarta Sans';
+    src: url('../assets/fonts/PlusJakartaSans.ttf') format('truetype');
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Inter';
+    src: url('../assets/fonts/Inter.ttf') format('truetype');
+    font-display: swap;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--navy);
+    background: var(--canvas);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--navy);
+    color: #fff;
+    border-bottom: 1px solid var(--navy-soft);
+  }
+  .topbar-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .topbar .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: 0.2px;
+  }
+  .topbar .brand .mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--crimson);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .topbar .sub {
+    font-size: 12px;
+    color: rgba(255,255,255,0.65);
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  /* ---------- Layout ---------- */
+  .layout {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 32px 24px 72px;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+  @media (max-width: 820px) {
+    .layout { grid-template-columns: 1fr; gap: 24px; }
+  }
+
+  /* ---------- TOC ---------- */
+  .toc {
+    position: sticky;
+    top: 76px;
+    font-size: 14px;
+  }
+  .toc .toc-title {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--slate);
+    margin: 0 0 8px;
+  }
+  .toc a {
+    display: block;
+    color: var(--slate-2);
+    text-decoration: none;
+    padding: 5px 0;
+    border-radius: 6px;
+    transition: color .15s;
+  }
+  .toc a:hover { color: var(--navy); }
+  .toc a.active { color: var(--crimson); font-weight: 700; }
+  @media (max-width: 820px) {
+    .toc { position: static; }
+    .toc a { padding: 4px 0; }
+  }
+
+  /* ---------- Main ---------- */
+  main { min-width: 0; }
+
+  .doc-title {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin: 0 0 8px;
+    letter-spacing: -0.3px;
+  }
+  .doc-lead {
+    font-size: 16px;
+    color: var(--slate);
+    margin: 0 0 8px;
+    max-width: 62ch;
+  }
+  .doc-meta {
+    font-size: 13px;
+    color: var(--slate-2);
+    margin-bottom: 40px;
+  }
+
+  section { margin-bottom: 48px; }
+  section h2 {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    margin: 0 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    scroll-margin-top: 84px;
+  }
+
+  .step {
+    margin-bottom: 32px;
+    scroll-margin-top: 84px;
+  }
+  .step-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .step-num {
+    flex: none;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--crimson);
+    min-width: 28px;
+  }
+  .step h3 {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0;
+  }
+  .step p {
+    margin: 0 0 12px;
+    max-width: 68ch;
+    color: #1f2b52;
+  }
+  .step p .action {
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  /* ---------- Screenshot figure ---------- */
+  .shot {
+    position: relative;
+    margin: 16px 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .shot .ph {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 24px;
+    color: var(--slate);
+    font-size: 13px;
+    text-align: center;
+    background-image:
+      repeating-linear-gradient(45deg, transparent, transparent 12px, rgba(11,23,73,0.03) 12px, rgba(11,23,73,0.03) 24px);
+  }
+  .shot .ph strong {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    color: var(--navy);
+    font-size: 14px;
+  }
+  .shot .ph code {
+    background: var(--surface-muted);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+  .shot img {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-height: 560px;
+    object-fit: contain;
+    background: var(--surface);
+  }
+  .shot img.missing { display: none; }
+  .shot figcaption {
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: var(--slate);
+    border-top: 1px solid var(--border);
+    background: var(--canvas);
+  }
+
+  /* ---------- Notes ---------- */
+  .note {
+    margin: 16px 0;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .note .note-label {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .note.info { background: var(--surface-muted); }
+  .note.info .note-label { color: var(--navy); }
+  .note.warn { background: #FEF6E7; }
+  .note.warn .note-label { color: var(--warning); }
+
+  /* ---------- Menu table ---------- */
+  .menu-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin: 12px 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .menu-table th, .menu-table td {
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .menu-table th {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: var(--slate);
+    background: var(--canvas);
+  }
+  .menu-table tr:last-child td { border-bottom: none; }
+  .tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+  .tag.owner { background: var(--crimson-soft); color: var(--crimson); }
+  .tag.all { background: var(--surface-muted); color: var(--navy); }
+  .tag.feature { background: #FEF6E7; color: var(--warning); }
+
+  footer {
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 2px solid var(--border);
+    font-size: 12.5px;
+    color: var(--slate);
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  @media print {
+    .topbar, .toc { display: none; }
+    .layout { grid-template-columns: 1fr; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="brand"><span class="mark">S</span> SNDQ</span>
+    <span class="sub">Panduan Pengguna &middot; v1.0.18 (build 33)</span>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="Daftar isi">
+    <p class="toc-title">Daftar Isi</p>
+    <a href="#mulai">1. Memulai</a>
+    <a href="#navigasi">2. Menu Navigasi</a>
+    <a href="#kasir">3. Kasir</a>
+    <a href="#dashboard">4. Analitik Bisnis</a>
+    <a href="#topup">5. Top Up Token</a>
+    <a href="#pengaturan">6. Pengaturan</a>
+  </nav>
+
+  <main>
+    <h1 class="doc-title">Panduan Pengguna SNDQ</h1>
+    <p class="doc-lead">SNDQ (Sanadiq POS) adalah aplikasi point-of-sale offline-first untuk UMKM kuliner. Panduan ini memandu Anda dari masuk ke akun hingga menyelesaikan transaksi kasir.</p>
+    <p class="doc-meta">Dibuat dari kode sumber aplikasi &middot; Solusi Niaga &amp; Qasir</p>
+
+    <section id="mulai">
+      <h2>1. Memulai</h2>
+
+      <div class="step">
+        <div class="step-head"><span class="step-num">1.1</span><h3>Lewati atau baca tur pengenalan</h3></div>
+        <p>Saat pertama kali membuka aplikasi, SNDQ menampilkan <span class="action">tur 2 langkah</span> tentang ekosistem fitur dan model kredit token. Tekan <span class="action">Lanjut: Pelajari Sistem Kredit Token</span> untuk membaca, atau <span class="action">Lewati tur (langsung ke kasir)</span> untuk langsung menuju layar masuk.</p>
+        <figure class="shot">
+          <div class="ph"><strong>[SCREENSHOT DIPERLUKAN]</strong><span>Tangkapan layar onboarding</span><code>docs/images/01-onboarding.png</code></div>
+          <img src="images/01-onboarding.png" alt="Layar onboarding SNDQ" onerror="this.classList.add('missing')">
+          <figcaption>Simpan tangkapan layar onboarding sebagai <code>docs/images/01-onboarding.png</code>.</figcaption>
+        </figure>
+      </div>
+
+      <div class="step">
+        <div class="step-head"><span class="step-num">1.2</span><h3>Masuk ke akun Anda</h3></div>
+        <p>Pada layar masuk, isi <span class="action">Email</span> dan <span class="action">Password</span> (minimal 8 karakter), lalu tekan <span class="action">Masuk</span>. Jika lupa kata sandi, tekan <span class="action">Lupa password?</span> lalu masukkan email untuk menerima tautan reset.</p>
+        <figure class="shot">
+          <div class="ph"><strong>[SCREENSHOT DIPERLUKAN]</strong><span>Layar Masuk</span><code>docs/images/02-masuk.png</code></div>
+          <img src="images/02-masuk.png" alt="Layar masuk SNDQ" onerror="this.classList.add('missing')">
+          <figcaption>Simpan sebagai <code>docs/images/02-masuk.png</code>.</figcaption>
+        </figure>
+      </div>
+
+      <div class="step">
+        <div class="step-head"><span class="step-num">1.3</span><h3>Daftar merchant (pengguna baru)</h3></div>
+        <p>Belum punya akun? Tekan <span class="action">Belum punya akun? Daftar merchant</span>. Isi <span class="action">Nama Merchant</span>, <span class="action">Nama Anda</span>, <span class="action">Email</span>, dan <span class="action">Password</span>, lalu tekan <span class="action">Daftar Sekarang</span>.</p>
+        <figure class="shot">
+          <div class="ph"><strong>[SCREENSHOT DIPERLUKAN]</strong><span>Layar Daftar Merchant</span><code>docs/images/03-daftar-merchant.png</code></div>
+          <img src="images/03-daftar-merchant.png" alt="Layar daftar merchant SNDQ" onerror="this.classList.add('missing')">
+          <figcaption>Simpan sebagai <code>docs/images/03-daftar-merchant.png</code>.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="navigasi">
+      <h2>2. Menu Navigasi</h2>
+
+      <div class="step">
+        <div class="step-head"><span class="step-num">2.1</span><h3>Memahami bilah menu bawah</h3></div>
+        <p>Setelah masuk, menu utama berada di <span class="action">bilah bawah</span>. Menu yang tampil bergantung pada peran Anda (Owner atau Kasir) dan fitur yang aktif pada akun. Geser bilah ke samping jika menu tidak muat di layar.</p>
+        <table class="menu-table">
+          <thead>
+            <tr><th>Menu</th><th>Akses</th><th>Fungsi</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Dashboard</strong></td><td><span class="tag owner">Owner</span></td><td>Analitik bisnis dan omzet.</td></tr>
+            <tr><td><strong>Kasir</strong></td><td><span class="tag all">Semua</span></td><td>Transaksi penjualan.</td></tr>
+            <tr><td><strong>Produk</strong></td><td><span class="tag feature">Fitur Produk</span></td><td>Kelola produk dan stok.</td></tr>
+            <tr><td><strong>Penjualan</strong></td><td><span class="tag all">Semua</span></td><td>Riwayat transaksi.</td></tr>
+            <tr><td><strong>Shift</strong></td><td><span class="tag feature">Fitur Shift</span></td><td>Kelola shift kasir.</td></tr>
+            <tr><td><strong>Pengguna</strong></td><td><span class="tag owner">Owner</span></td><td>Kelola akun pengguna.</td></tr>
+            <tr><td><strong>Token</strong></td><td><span class="tag owner">Owner</span></td><td>Saldo dan riwayat token.</td></tr>
+            <tr><td><strong>Pengaturan</strong></td><td><span class="tag all">Semua</span></td><td>Profil, printer, dan pembaruan.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="step">
+        <div class="step-head"><span class="step-num">2.2</span><h3>Menu akun</h3></div>
+        <p>Pada tab Dashboard, tekan ikon <span class="action">akun</span> (di pojok bawah) untuk membuka menu akun. Di sini Anda melihat nama, email, peran, versi aplikasi, dan status server. Gunakan <span class="action">Sinkronkan sekarang</span> untuk sinkronisasi manual, atau <span class="action">Keluar</span> untuk berhenti.</p>
+        <figure class="shot">
+          <div class="ph"><strong>[SCREENSHOT DIPERLUKAN]</strong><span>Menu akun (bottom sheet)</span><code>docs/images/05-menu-akun.png</code></div>
+          <img src="images/05-menu-akun.png" alt="Menu akun SNDQ" onerror="this.classList.add('missing')">
+          <figcaption>Simpan sebagai <code>docs/images/05-menu-akun.png</code>.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="kasir">
+      <h2>3. Kasir</h2>
+
+      <div class="step">
+        <div class="step-head"><span class="step-num">3.1</span><h3>Cari dan pilih produk</h3></div>
+        <p>Buka tab <span class="action">Kasir</span>. Gunakan kolom <span class="action">cari</span> atau filter kategori untuk menemukan produk, lalu ketuk produk untuk menambahkannya ke keranjang.</p>
+        <figure class="shot">
+          <div class="ph"><strong>[SCREENSHOT DIPERLUKAN]</strong><span>Layar Kasir dengan daftar produk</span><code>docs/images/06-kasir.png</code></div>
+          <img src="images/06-kasir.png" alt="Layar kasir SNDQ" onerror="this.classList.add('missing')">
+          <figcaption>Simpan sebagai <code>docs/images/06-kasir.png</code>.</figcaption>
+        </figure>
+      </div>
+
+      <div class="step">
+        <div class="step-head"><span class="step-num">3.2</span><h3>Periksa keranjang dan checkout</h3></div>
+        <p>Keranjang menampilkan item, jumlah, dan total. Tekan <span class="action">Bayar</span> untuk menuju layar pembayaran.</p>
+        <figure class="shot">
+          <div class="ph"><strong>[SCREENSHOT DIPERLUKAN]</strong><span>Keranjang dengan total belanja</span><code>docs/images/07-keranjang.png</code></div>
+          <img src="images/07-keranjang.png" alt="Keranjang kasir SNDQ" onerror="this.classList.add('missing')">
+          <figcaption>Simpan sebagai <code>docs/images/07-keranjang.png</code>.</figcaption>
+        </figure>
+      </div>
+
+      <div class="step">
+        <div class="step-head"><span class="step-num">3.3</span><h3>Pilih metode pembayaran</h3></div>
+        <p>Pada layar pembayaran, pilih <span class="action">metode pembayaran</span>, lalu konfirmasi. Transaksi tersimpan secara lokal dan disinkronkan ke server — Anda tetap bisa berjualan saat offline.</p>
+        <figure class="shot">
+          <div class="ph"><strong>[SCREENSHOT DIPERLUKAN]</strong><span>Layar pembayaran</span><code>docs/images/08-pembayaran.png</code></div>
+          <img src="images/08-pembayaran.png" alt="Layar pembayaran SNDQ" onerror="this.classList.add('missing')">
+          <figcaption>Simpan sebagai <code>docs/images/08-pembayaran.png</code>.</figcaption>
+        </figure>
+      </div>
+
+      <div class="step">
+        <div class="step-head"><span class="step-num">3.4</span><h3>Cetak struk</h3></div>
+        <p>Setelah pembayaran, SNDQ menawarkan untuk <span class="action">mencetak struk</span> melalui printer Bluetooth yang sudah dipasang di Pengaturan.</p>
+        <figure class="shot">
+          <div class="ph"><strong>[SCREENSHOT DIPERLUKAN]</strong><span>Dialog cetak struk</span><code>docs/images/09-struk.png</code></div>
+          <img src="images/09-struk.png" alt="Dialog cetak struk SNDQ" onerror="this.classList.add('missing')">
+          <figcaption>Simpan sebagai <code>docs/images/09-struk.png</code>.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="dashboard">
+      <h2>4. Analitik Bisnis</h2>
+
+      <div class="step">
+        <div class="step-head"><span class="step-num">4.1</span><h3>Pilih rentang waktu</h3></div>
+        <p>Tab <span class="action">Dashboard</span> (khusus Owner) menampilkan <span class="action">Analitik Bisnis</span>. Pilih rentang <span class="action">Hari Ini</span>, <span class="action">7 Hari</span>, atau <span class="action">30 Hari</span> untuk menyaring data.</p>
+        <figure class="shot">
+          <div class="ph"><strong>[SCREENSHOT DIPERLUKAN]</strong><span>Dashboard dengan pemilih rentang</span><code>docs/images/10-dashboard.png</code></div>
+          <img src="images/10-dashboard.png" alt="Dashboard analitik bisnis SNDQ" onerror="this.classList.add('missing')">
+          <figcaption>Simpan sebagai <code>docs/images/10-dashboard.png</code>.</figcaption>
+        </figure>
+      </div>
+
+      <div class="step">
+        <div class="step-head"><span class="step-num">4.2</span><h3>Membaca indikator utama</h3></div>
+        <p>Kartu ringkasan menampilkan <span class="action">Total Omzet</span>, <span class="action">Transaksi</span> (dengan rata-rata keranjang), <span class="action">Omzet / Jam</span>, dan <span class="action">Rasio Void</span>. Tekan ikon <span class="action">muat ulang</span> di pojok atas untuk menyegarkan angka.</p>
+      </div>
+    </section>
+
+    <section id="topup">
+      <h2>5. Top Up Token</h2>
+
+      <div class="step">
+        <div class="step-head"><span class="step-num">5.1</span><h3>Pilih paket atau nominal</h3></div>
+        <p>Buka <span class="action">Top Up Token</span> (dari tab Token). Pilih <span class="action">paket</span> yang tersedia, atau <span class="action">geser slider</span> untuk nominal kustom (kelipatan Rp 5.000).</p>
+        <figure class="shot">
+          <div class="ph"><strong>[SCREENSHOT DIPERLUKAN]</strong><span>Layar Top Up Token</span><code>docs/images/11-topup.png</code></div>
+          <img src="images/11-topup.png" alt="Layar top up token SNDQ" onerror="this.classList.add('missing')">
+          <figcaption>Simpan sebagai <code>docs/images/11-topup.png</code>.</figcaption>
+        </figure>
+      </div>
+
+      <div class="step">
+        <div class="step-head"><span class="step-num">5.2</span><h3>Buat invoice pembayaran</h3></div>
+        <p>Pilih <span class="action">metode pembayaran</span> (bank), lalu buat invoice. SNDQ menampilkan instruksi pembayaran beserta tujuan transfer.</p>
+        <figure class="shot">
+          <div class="ph"><strong>[SCREENSHOT DIPERLUKAN]</strong><span>Instruksi pembayaran top-up</span><code>docs/images/12-topup-invoice.png</code></div>
+          <img src="images/12-topup-invoice.png" alt="Instruksi pembayaran top up" onerror="this.classList.add('missing')">
+          <figcaption>Simpan sebagai <code>docs/images/12-topup-invoice.png</code>.</figcaption>
+        </figure>
+      </div>
+
+      <div class="step">
+        <div class="step-head"><span class="step-num">5.3</span><h3>Unggah bukti transfer</h3></div>
+        <p>Setelah transfer, <span class="action">unggah bukti transfer</span> dari galeri. Saldo token akan bertambah setelah bukti diverifikasi.</p>
+        <figure class="shot">
+          <div class="ph"><strong>[SCREENSHOT DIPERLUKAN]</strong><span>Formulir unggah bukti transfer</span><code>docs/images/13-bukti-transfer.png</code></div>
+          <img src="images/13-bukti-transfer.png" alt="Unggah bukti transfer" onerror="this.classList.add('missing')">
+          <figcaption>Simpan sebagai <code>docs/images/13-bukti-transfer.png</code>.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="pengaturan">
+      <h2>6. Pengaturan</h2>
+
+      <div class="step">
+        <div class="step-head"><span class="step-num">6.1</span><h3>Kelola profil dan merchant</h3></div>
+        <p>Buka tab <span class="action">Pengaturan</span> untuk mengelola profil Anda dan pengaturan merchant (logo, identitas toko).</p>
+        <figure class="shot">
+          <div class="ph"><strong>[SCREENSHOT DIPERLUKAN]</strong><span>Layar Pengaturan</span><code>docs/images/14-pengaturan.png</code></div>
+          <img src="images/14-pengaturan.png" alt="Layar pengaturan SNDQ" onerror="this.classList.add('missing')">
+          <figcaption>Simpan sebagai <code>docs/images/14-pengaturan.png</code>.</figcaption>
+        </figure>
+      </div>
+
+      <div class="step">
+        <div class="step-head"><span class="step-num">6.2</span><h3>Hubungkan printer Bluetooth</h3></div>
+        <p>Untuk mencetak struk, tambahkan printer Bluetooth di Pengaturan. Pilih printer dari hasil pemindaian, lalu simpan.</p>
+        <figure class="shot">
+          <div class="ph"><strong>[SCREENSHOT DIPERLUKAN]</strong><span>Pemindaian printer Bluetooth</span><code>docs/images/15-printer.png</code></div>
+          <img src="images/15-printer.png" alt="Pemindaian printer Bluetooth" onerror="this.classList.add('missing')">
+          <figcaption>Simpan sebagai <code>docs/images/15-printer.png</code>.</figcaption>
+        </figure>
+      </div>
+
+      <div class="step">
+        <div class="step-head"><span class="step-num">6.3</span><h3>Periksa pembaruan aplikasi</h3></div>
+        <p>Dari Pengaturan, jalankan <span class="action">cek pembaruan</span>. Jika versi baru tersedia, SNDQ memandu Anda mengunduh dan memasangnya.</p>
+      </div>
+    </section>
+
+    <footer>
+      <span>SNDQ &middot; Sanadiq POS &mdash; Solusi Niaga &amp; Qasir</span>
+      <span>Dokumen dibuat dari kode sumber aplikasi &middot; v1.0.18 (build 33)</span>
+    </footer>
+  </main>
+</div>
+
+<script>
+  // Sorot entri daftar isi sesuai posisi scroll.
+  const links = Array.from(document.querySelectorAll('.toc a'));
+  const map = new Map(links.map(a => [a.getAttribute('href'), a]));
+  const sections = Array.from(document.querySelectorAll('section[id]'));
+  const spy = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) {
+        links.forEach(a => a.classList.remove('active'));
+        const link = map.get('#' + e.target.id);
+        if (link) link.classList.add('active');
+      }
+    }
+  }, {rootMargin: '-20% 0px -70% 0px'});
+  sections.forEach(s => spy.observe(s));
+</script>
+</body>
+</html>
