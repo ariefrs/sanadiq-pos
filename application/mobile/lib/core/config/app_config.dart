@@ -21,8 +21,8 @@ class AppConfig {
   static const Duration receiveTimeout = Duration(seconds: 30);
 
   /// Versi aplikasi — samakan dengan `version:` di pubspec.yaml.
-  static const String appVersion = '1.0.34';
-  static const int buildNumber = 49;
+  static const String appVersion = '1.0.35';
+  static const int buildNumber = 50;
 
   /// Host yang dipakai, untuk ditampilkan di layar login (diagnosa).
   static String get apiHost {

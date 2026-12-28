@@ -4,11 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/database/app_database.dart';
+import '../../core/providers.dart';
 import '../../core/theme/app_colors.dart';
 import 'product_performance_repository.dart';
 
 final _currency = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
 final _dateFormat = DateFormat('d MMM', 'id_ID');
+final _fullDate = DateFormat('d MMM yyyy', 'id_ID');
 final _timeFormat = DateFormat('d MMM yyyy, HH:mm', 'id_ID');
 
 const _ranges = <String, String>{
@@ -37,20 +40,37 @@ class ProductPerformanceScreen extends ConsumerStatefulWidget {
 class _ProductPerformanceScreenState
     extends ConsumerState<ProductPerformanceScreen> {
   late String _range = widget.initialRange;
+  late int _productId = widget.productId;
+
+  Future<void> _openProductPicker() async {
+    final selected = await showModalBottomSheet<LocalProduct>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => const _ProductPickerSheet(),
+    );
+    if (selected != null && selected.id > 0) {
+      setState(() => _productId = selected.id);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final data = ref.watch(productPerformanceProvider(
-        (productId: widget.productId, range: _range)));
+    final data = ref.watch(
+        productPerformanceProvider((productId: _productId, range: _range)));
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Performa Produk'),
         actions: [
           IconButton(
+            tooltip: 'Pilih produk',
+            onPressed: _openProductPicker,
+            icon: const Icon(Icons.search),
+          ),
+          IconButton(
             tooltip: 'Muat ulang',
-            onPressed: () => ref.invalidate(productPerformanceProvider(
-                (productId: widget.productId, range: _range))),
+            onPressed: () => ref.invalidate(
+                productPerformanceProvider((productId: _productId, range: _range))),
             icon: const Icon(Icons.refresh),
           ),
         ],
@@ -64,11 +84,16 @@ class _ProductPerformanceScreenState
           ),
         ),
         data: (perf) => RefreshIndicator(
-          onRefresh: () async => ref.invalidate(productPerformanceProvider(
-              (productId: widget.productId, range: _range))),
+          onRefresh: () async => ref.invalidate(
+              productPerformanceProvider((productId: _productId, range: _range))),
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              _ProductSelectorBar(
+                name: perf.header.namaProduct,
+                onTap: _openProductPicker,
+              ),
+              const SizedBox(height: 12),
               _HeaderCard(header: perf.header),
               const SizedBox(height: 12),
               _RangeSelector(
@@ -82,10 +107,7 @@ class _ProductPerformanceScreenState
                 title: 'Tren Harian',
                 child: perf.trend.isEmpty
                     ? const _Empty('Belum ada penjualan pada periode ini.')
-                    : SizedBox(
-                        height: 150,
-                        child: _TrendChart(points: perf.trend),
-                      ),
+                    : _TrendSection(points: perf.trend),
               ),
               const SizedBox(height: 12),
               _SectionCard(
@@ -112,6 +134,116 @@ class _ProductPerformanceScreenState
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ProductSelectorBar extends StatelessWidget {
+  const _ProductSelectorBar({required this.name, required this.onTap});
+
+  final String name;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surfaceMuted,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              const Icon(Icons.search, size: 20, color: AppColors.slate),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                ),
+              ),
+              const Icon(Icons.arrow_drop_down, size: 22, color: AppColors.slate),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProductPickerSheet extends ConsumerStatefulWidget {
+  const _ProductPickerSheet();
+
+  @override
+  ConsumerState<_ProductPickerSheet> createState() => _ProductPickerSheetState();
+}
+
+class _ProductPickerSheetState extends ConsumerState<_ProductPickerSheet> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final products =
+        ref.watch(productsProvider((query: _query, categoryId: null)));
+
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.7,
+      minChildSize: 0.4,
+      maxChildSize: 0.95,
+      builder: (ctx, scrollController) => Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: TextField(
+              autofocus: true,
+              onChanged: (v) => setState(() => _query = v),
+              decoration: InputDecoration(
+                hintText: 'Cari produk…',
+                prefixIcon: const Icon(Icons.search, size: 20),
+                suffixIcon: _query.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () => setState(() => _query = ''),
+                      )
+                    : null,
+              ),
+            ),
+          ),
+          Expanded(
+            child: products.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, __) =>
+                  Center(child: Text('$e', textAlign: TextAlign.center)),
+              data: (list) {
+                final items = list.where((p) => p.id > 0 && p.isActive).toList();
+                if (items.isEmpty) {
+                  return const Center(child: Text('Tidak ada produk.'));
+                }
+                return ListView.separated(
+                  controller: scrollController,
+                  itemCount: items.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (ctx, i) {
+                    final p = items[i];
+                    return ListTile(
+                      leading: const Icon(Icons.inventory_2_outlined, size: 20),
+                      title: Text(p.namaProduct,
+                          maxLines: 1, overflow: TextOverflow.ellipsis),
+                      subtitle: Text(_currency.format(p.harga)),
+                      onTap: () => Navigator.pop(context, p),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -339,6 +471,139 @@ class _SectionCard extends StatelessWidget {
   }
 }
 
+class _TrendSection extends StatelessWidget {
+  const _TrendSection({required this.points});
+
+  final List<ProductTrendPoint> points;
+
+  @override
+  Widget build(BuildContext context) {
+    final totalQty = points.fold<double>(0, (s, p) => s + p.qtySold);
+    final totalRevenue = points.fold<double>(0, (s, p) => s + p.revenue);
+    final avgQty = points.isEmpty ? 0.0 : totalQty / points.length;
+    final peak = points.reduce((a, b) => a.qtySold >= b.qtySold ? a : b);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Kesimpulan periode.
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.cyan,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _InsightRow(
+                label: 'Puncak penjualan',
+                value:
+                    '${_fullDate.format(DateTime.parse(peak.date))} — ${peak.qtySold.toStringAsFixed(0)} terjual',
+              ),
+              _InsightRow(
+                label: 'Rata-rata harian',
+                value: '${avgQty.toStringAsFixed(1)} terjual / hari',
+              ),
+              _InsightRow(
+                label: 'Total periode',
+                value:
+                    '${totalQty.toStringAsFixed(0)} terjual • ${_currency.format(totalRevenue)}',
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        SizedBox(height: 150, child: _TrendChart(points: points)),
+        const SizedBox(height: 8),
+        const Divider(),
+        const SizedBox(height: 4),
+        // Rincian kuantitas & omzet per hari.
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text('Tanggal',
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: AppColors.slate)),
+              ),
+              Text('Terjual',
+                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: AppColors.slate)),
+              SizedBox(width: 20),
+              Text('Omzet',
+                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: AppColors.slate)),
+            ],
+          ),
+        ),
+        for (final p in points) _TrendDayRow(point: p),
+      ],
+    );
+  }
+}
+
+class _InsightRow extends StatelessWidget {
+  const _InsightRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 110,
+            child: Text(label,
+                style: const TextStyle(fontSize: 11, color: AppColors.cyanDark)),
+          ),
+          Expanded(
+            child: Text(value,
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TrendDayRow extends StatelessWidget {
+  const _TrendDayRow({required this.point});
+
+  final ProductTrendPoint point;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(_fullDate.format(DateTime.parse(point.date)),
+                style: const TextStyle(fontSize: 11)),
+          ),
+          Text('${point.qtySold.toStringAsFixed(0)}×',
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+          const SizedBox(width: 20),
+          SizedBox(
+            width: 88,
+            child: Text(
+              _currency.format(point.revenue),
+              textAlign: TextAlign.right,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _TrendChart extends StatelessWidget {
   const _TrendChart({required this.points});
 
@@ -358,11 +623,17 @@ class _TrendChart extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
+                  Text(
+                    p.qtySold >= 10 ? p.qtySold.toStringAsFixed(0) : p.qtySold.toStringAsFixed(1),
+                    maxLines: 1,
+                    style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w700, color: AppColors.slate),
+                  ),
+                  const SizedBox(height: 2),
                   Flexible(
                     child: Align(
                       alignment: Alignment.bottomCenter,
                       child: Container(
-                        height: 40 + ((p.qtySold / maxQty) * 70),
+                        height: 40 + ((p.qtySold / maxQty) * 60),
                         decoration: BoxDecoration(
                           color: p.qtySold == maxQty
                               ? AppColors.mintDark
