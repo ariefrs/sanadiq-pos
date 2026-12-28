@@ -162,6 +162,15 @@ class CatalogService
                 $fields[$k] = (float) $data[$k];
             }
         }
+
+        // Bila fitur Manajemen Stok (INVENTORY_MGMT) aktif, stok tidak boleh
+        // diubah lewat edit produk — stok hanya boleh bergerak lewat mutasi
+        // (penjualan/pembelian/opname). Jadi field ini diabaikan.
+        if (array_key_exists('stok_saat_ini', $fields)
+            && (new SettingsService())->isFeatureActive($merchantId, 'INVENTORY_MGMT')) {
+            unset($fields['stok_saat_ini']);
+        }
+
         if (isset($fields['nama_product'])) {
             $fields['slug'] = $this->slugify((string) $fields['nama_product']);
         }
