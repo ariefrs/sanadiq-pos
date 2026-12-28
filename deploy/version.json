@@ -1,13 +1,14 @@
 {
-  "versionName": "1.0.29",
-  "versionCode": 44,
+  "versionName": "1.0.30",
+  "versionCode": 45,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
-  "size": 71358571,
-  "sha256": "361288cb15fa568b69a1828d4da9217131ca5fac2bcb743d4990cb24b61e38e1",
+  "size": 71473403,
+  "sha256": "f12d39ce18a48e9d2824830e42f749cb725d6225ab2df1165e7ce3bfd5adc920",
   "changelog": [
-    "Syarat Android minimum kembali ke 7.0 (Nougat)",
-    "Perangkat Android 6 tidak lagi didukung (GPU/CPU lama tidak kompatibel)"
+    "Detail Performa Produk: header, tren harian, rincian outlet, dan kartu mutasi stok",
+    "Diskon (%) di keranjang kasir",
+    "Performa Produk di dashboard kini bisa dibuka ke halaman detail"
   ],
   "force": false
 }
