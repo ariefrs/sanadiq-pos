@@ -64,7 +64,7 @@ class ReportExportService
         [$start, $end] = DateRange::normalize($from !== '' ? $from : null, $to !== '' ? $to : null, 30);
 
         $orders = $this->db->table('tbl_orders o')
-            ->select('o.order_no, o.tgl_order, o.status, o.total, o.pembayaran_via, o.sumber, '
+            ->select('o.order_id, o.order_no, o.tgl_order, o.status, o.total, o.pembayaran_via, o.sumber, '
                 . 'o.queue_number, o.customer_name, o.jumlah_item, u.name AS cashier_name')
             ->join('tbl_users u', 'u.id = o.created_by', 'left')
             ->where('o.merchant_id', $merchantId)
@@ -73,6 +73,40 @@ class ReportExportService
             ->orderBy('o.tgl_order', 'ASC')
             ->limit((int) env('EXPORT_MAX_ROWS', 5000))
             ->get()->getResultArray();
+
+        // Nama produk per order (diagregasi per nama, jumlah dijumlahkan) untuk
+        // kolom "Produk" di sheet Transaksi.
+        $productsByOrder = [];
+        if ($orders !== []) {
+            $orderIds = array_values(array_filter(
+                array_map('intval', array_column($orders, 'order_id')),
+                static fn ($id) => $id > 0
+            ));
+            if ($orderIds !== []) {
+                $detRows = $this->db->table('tbl_order_details')
+                    ->select('id_order, nama_product, qty')
+                    ->whereIn('id_order', $orderIds)
+                    ->where('is_void', 0)
+                    ->orderBy('id_order', 'ASC')
+                    ->get()->getResultArray();
+
+                foreach ($detRows as $det) {
+                    $oid  = (int) $det['id_order'];
+                    $name = trim((string) ($det['nama_product'] ?? ''));
+                    if ($name === '') {
+                        $name = 'Produk';
+                    }
+                    $qty = (int) ($det['qty'] ?? 0);
+                    $key = strtolower($name);
+                    $productsByOrder[$oid] ??= [];
+                    if (isset($productsByOrder[$oid][$key])) {
+                        $productsByOrder[$oid][$key]['qty'] += $qty;
+                    } else {
+                        $productsByOrder[$oid][$key] = ['nama' => $name, 'qty' => $qty];
+                    }
+                }
+            }
+        }
 
         $items = [];
         $sumRow = $this->db->table('tbl_orders')
@@ -101,6 +135,7 @@ class ReportExportService
 
         return [
             'orders'   => $orders,
+            'products' => $productsByOrder,
             'summary'  => $sumRow,
             'tokens'   => $tokens,
             'closings' => $closings,
@@ -144,7 +179,7 @@ class ReportExportService
 
         if (in_array('transactions', $sheets, true)) {
             $rows = [
-                ['No. Struk', 'Waktu', 'Kasir', 'Metode', 'Pelanggan', 'Antrean', 'Item', 'Total (Rp)', 'Status'],
+                ['No. Struk', 'Waktu', 'Kasir', 'Metode', 'Pelanggan', 'Antrean', 'Item', 'Produk', 'Total (Rp)', 'Status'],
             ];
             foreach ($d['orders'] as $o) {
                 $statusLabel = match ((int) ($o['status'] ?? 0)) {
@@ -153,6 +188,13 @@ class ReportExportService
                     1 => 'Proses',
                     default => 'Pending',
                 };
+                $items  = $d['products'][(int) ($o['order_id'] ?? 0)] ?? [];
+                $produk = implode(', ', array_map(
+                    static fn ($it) => $it['qty'] > 0
+                        ? ($it['nama'] . ' ×' . $it['qty'])
+                        : $it['nama'],
+                    array_values($items)
+                ));
                 $rows[] = [
                     (string) $o['order_no'],
                     $this->fmtWib($o['tgl_order']),
@@ -161,6 +203,7 @@ class ReportExportService
                     (string) ($o['customer_name'] ?? ''),
                     $o['queue_number'] !== null ? (int) $o['queue_number'] : '',
                     (int) ($o['jumlah_item'] ?? 0),
+                    $produk,
                     (float) ($o['total'] ?? 0),
                     $statusLabel,
                 ];
