@@ -194,6 +194,92 @@ class CatalogService
             ->update();
     }
 
+    /**
+     * Tambah stok produk (mutasi IN) — dipakai saat INVENTORY_MGMT aktif.
+     * Menulis baris tbl_stock_mutations (type=0 IN, source=2 purchase /
+     * source=3 opname) dan menaikkan tbl_products.stok_saat_ini secara atomik.
+     *
+     * @return array<string,mixed>|null produk terbaru, atau null bila tak ditemukan
+     */
+    public function stockIn(int $merchantId, int $productId, float $qty, int $source, ?int $outletId): ?array
+    {
+        if ($this->getProduct($merchantId, $productId) === null) {
+            return null;
+        }
+
+        $resolvedOutlet = $this->resolveStockOutlet($merchantId, $outletId);
+        if ($resolvedOutlet === null) {
+            throw new \RuntimeException('Merchant belum memiliki outlet aktif.');
+        }
+
+        $this->db->transBegin();
+
+        try {
+            $current = (float) ($this->db->table('tbl_products')
+                ->select('stok_saat_ini')
+                ->where('id', $productId)
+                ->where('merchant_id', $merchantId)
+                ->get()
+                ->getRowArray()['stok_saat_ini'] ?? 0);
+
+            $newStock = $current + $qty;
+
+            $this->db->table('tbl_stock_mutations')->insert([
+                'merchant_id'   => $merchantId,
+                'outlet_id'     => $resolvedOutlet,
+                'product_id'    => $productId,
+                'inventory_id'  => null,
+                'type'          => 0,
+                'source'        => $source,
+                'reference_id'  => 0,
+                'qty'           => $qty,
+                'balance_after' => $newStock,
+            ]);
+
+            $this->db->table('tbl_products')
+                ->where('id', $productId)
+                ->where('merchant_id', $merchantId)
+                ->update(['stok_saat_ini' => $newStock]);
+
+            $this->db->transCommit();
+        } catch (\Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
+
+        return $this->getProduct($merchantId, $productId);
+    }
+
+    /**
+     * Resolusi outlet untuk mutasi stok: id eksplisit valid milik merchant,
+     * atau fallback ke outlet aktif pertama.
+     */
+    private function resolveStockOutlet(int $merchantId, ?int $outletId): ?int
+    {
+        if ($outletId !== null && $outletId > 0) {
+            $row = $this->db->table('tbl_outlets')
+                ->select('id')
+                ->where('id', $outletId)
+                ->where('merchant_id', $merchantId)
+                ->where('is_active', 1)
+                ->get()->getRowArray();
+
+            if ($row !== null) {
+                return (int) $row['id'];
+            }
+        }
+
+        $fallback = $this->db->table('tbl_outlets')
+            ->select('id')
+            ->where('merchant_id', $merchantId)
+            ->where('is_active', 1)
+            ->orderBy('id', 'ASC')
+            ->get(1)
+            ->getRowArray();
+
+        return $fallback !== null ? (int) $fallback['id'] : null;
+    }
+
     // ---------------------------------------------------------------------
     // Inventori
     // ---------------------------------------------------------------------

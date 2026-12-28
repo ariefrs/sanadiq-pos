@@ -6,6 +6,7 @@ namespace App\Controllers\Api\V1;
 
 use App\Services\CatalogService;
 use App\Services\CurrentUser;
+use App\Services\SettingsService;
 
 /**
  * Katalog: kategori, produk, inventori (tenant-scoped).
@@ -212,6 +213,46 @@ class CatalogController extends ApiController
         $this->service->updateProduct($merchantId, (int) CurrentUser::id(), $id, ['foto' => $path]);
 
         return $this->respondRaw(['foto' => $path], 'Foto produk diperbarui.');
+    }
+
+    /**
+     * Tambah stok produk (mutasi IN: pembelian/opname). Hanya saat fitur
+     * Manajemen Stok (INVENTORY_MGMT) aktif — stok tak boleh diedit langsung.
+     *
+     * POST /products/{id}/stock-in  {qty, source: purchase|opname, outlet_id?}
+     */
+    public function stockIn(int $id)
+    {
+        $merchantId = (int) CurrentUser::merchantId();
+
+        if (! (new SettingsService())->isFeatureActive($merchantId, 'INVENTORY_MGMT')) {
+            return $this->fail('Fitur Manajemen Stok belum diaktifkan.', 403);
+        }
+
+        if (! $this->validate([
+            'qty'       => 'required|numeric|greater_than[0]',
+            'source'    => 'required|in_list[purchase,opname]',
+            'outlet_id' => 'permit_empty|integer',
+        ])) {
+            return $this->fail(implode(' ', $this->validator->getErrors()), 422);
+        }
+
+        $input    = $this->jsonBody();
+        $qty      = (float) $input['qty'];
+        $source   = $input['source'] === 'opname' ? 3 : 2;
+        $outletId = isset($input['outlet_id']) && $input['outlet_id'] !== null
+            ? (int) $input['outlet_id']
+            : null;
+
+        try {
+            $updated = $this->service->stockIn($merchantId, $id, $qty, $source, $outletId);
+        } catch (\RuntimeException $e) {
+            return $this->fail($e->getMessage(), 422);
+        }
+
+        return $updated === null
+            ? $this->fail('Produk tidak ditemukan.', 404)
+            : $this->respond($updated, 'Stok bertambah.');
     }
 
     // -----------------------------------------------------------------

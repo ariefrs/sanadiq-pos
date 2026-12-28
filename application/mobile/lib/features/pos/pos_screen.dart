@@ -538,8 +538,10 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                     prefixIcon: Icon(Icons.numbers, size: 18),
                   ),
                 ),
-                const SizedBox(height: 8),
-                const _DiscountInput(),
+                if (ref.watch(hasFeatureProvider('DISCOUNT_MODE'))) ...[
+                  const SizedBox(height: 8),
+                  const _DiscountInput(),
+                ],
                 const SizedBox(height: 12),
                 _TotalRow(label: 'Subtotal', value: _currency.format(cart.subTotal)),
                 if (cart.discount > 0)
@@ -1023,8 +1025,10 @@ class _CartSheetState extends ConsumerState<_CartSheet> {
                         prefixIcon: Icon(Icons.numbers, size: 18),
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    const _DiscountInput(),
+                    if (ref.watch(hasFeatureProvider('DISCOUNT_MODE'))) ...[
+                      const SizedBox(height: 8),
+                      const _DiscountInput(),
+                    ],
                   ],
                 ),
               ),

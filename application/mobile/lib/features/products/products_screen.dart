@@ -124,6 +124,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   Widget build(BuildContext context) {
     final products = ref.watch(productCatalogProvider);
     final categories = ref.watch(categoriesProvider);
+    final stockMgmt = ref.watch(hasFeatureProvider('INVENTORY_MGMT'));
 
     return Scaffold(
       appBar: AppBar(
@@ -239,6 +240,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                             onEdit: () => _openProductForm(context, p, cats),
                             onDelete: () => _confirmDeactivate(p),
                             onToggle: () => _toggleActive(p),
+                            onStockIn: stockMgmt ? () => _openStockIn(p) : null,
                           );
                         },
                       ),
@@ -337,6 +339,106 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       ref.invalidate(productCatalogProvider);
       ref.read(syncServiceProvider).pullCatalog().catchError((_) {});
     }
+  }
+
+  /// Tambah stok masuk (pembelian/opname) — hanya tampil saat INVENTORY_MGMT aktif.
+  Future<void> _openStockIn(ProductItem p) async {
+    final result = await showDialog<({double qty, String source})>(
+      context: context,
+      builder: (ctx) => _StockInDialog(product: p),
+    );
+    if (result == null || !mounted) return;
+
+    final api = ref.read(apiClientProvider);
+    try {
+      await api.post('/products/${p.id}/stock-in', data: {
+        'qty': result.qty,
+        'source': result.source,
+      });
+      if (!mounted) return;
+      ref.invalidate(productCatalogProvider);
+      ref.read(syncServiceProvider).pullCatalog().catchError((_) {});
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Stok "${p.namaProduct}" bertambah ${result.qty.toStringAsFixed(0)}.')),
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal: $e')));
+    }
+  }
+}
+
+class _StockInDialog extends StatefulWidget {
+  const _StockInDialog({required this.product});
+
+  final ProductItem product;
+
+  @override
+  State<_StockInDialog> createState() => _StockInDialogState();
+}
+
+class _StockInDialogState extends State<_StockInDialog> {
+  final _qtyController = TextEditingController();
+  String _source = 'purchase';
+
+  @override
+  void dispose() {
+    _qtyController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final current = widget.product.stok;
+
+    return AlertDialog(
+      title: Text('Tambah Stok: ${widget.product.namaProduct}'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'Stok saat ini: ${current.toStringAsFixed(0)} ${widget.product.satuan}',
+            style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _qtyController,
+            autofocus: true,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(
+              labelText: 'Jumlah masuk',
+              hintText: 'Mis. 10',
+              prefixIcon: Icon(Icons.add_box_outlined, size: 18),
+            ),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            initialValue: _source,
+            decoration: const InputDecoration(labelText: 'Jenis mutasi'),
+            items: const [
+              DropdownMenuItem(value: 'purchase', child: Text('Pembelian')),
+              DropdownMenuItem(value: 'opname', child: Text('Stok Opname')),
+            ],
+            onChanged: (v) => setState(() => _source = v ?? 'purchase'),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+        FilledButton(
+          onPressed: () {
+            final qty = double.tryParse(_qtyController.text.trim().replaceAll(',', '.'));
+            if (qty == null || qty <= 0) return;
+            Navigator.pop(context, (qty: qty, source: _source));
+          },
+          child: const Text('Simpan'),
+        ),
+      ],
+    );
   }
 }
 
@@ -483,12 +585,14 @@ class _ProductCard extends StatelessWidget {
     required this.onEdit,
     required this.onDelete,
     required this.onToggle,
+    this.onStockIn,
   });
 
   final ProductItem product;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback onToggle;
+  final VoidCallback? onStockIn;
 
   @override
   Widget build(BuildContext context) {
@@ -622,6 +726,15 @@ class _ProductCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(
                   children: [
+                    if (onStockIn != null) ...[
+                      _MiniAction(
+                        icon: Icons.add_box_outlined,
+                        label: 'Tambah Stok',
+                        color: AppColors.success,
+                        onTap: onStockIn!,
+                      ),
+                      const SizedBox(width: 8),
+                    ],
                     _MiniAction(
                       icon: Icons.edit_outlined,
                       label: 'Edit',

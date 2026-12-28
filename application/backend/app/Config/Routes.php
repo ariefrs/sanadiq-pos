@@ -55,6 +55,7 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         $routes->patch('products/(:num)', 'Api\V1\CatalogController::updateProduct/$1');
         $routes->delete('products/(:num)', 'Api\V1\CatalogController::deleteProduct/$1');
         $routes->post('products/(:num)/photo', 'Api\V1\CatalogController::uploadPhoto/$1');
+        $routes->post('products/(:num)/stock-in', 'Api\V1\CatalogController::stockIn/$1');
 
         $routes->get('inventories', 'Api\V1\CatalogController::inventories');
         $routes->post('inventories', 'Api\V1\CatalogController::createInventory');
