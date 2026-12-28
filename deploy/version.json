@@ -1,13 +1,12 @@
 {
-  "versionName": "1.0.31",
-  "versionCode": 46,
+  "versionName": "1.0.32",
+  "versionCode": 47,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
-  "size": 71473443,
-  "sha256": "8d9ff35701468a46b1a6b1df80a1013336e09b2bc650080f6245045d8748ceae",
+  "size": 71538979,
+  "sha256": "d059d8014ec2dac3c9388090aab83d6a7f3db6a5b13978bf766745938220d151",
   "changelog": [
-    "Tambah Stok masuk (pembelian/opname) saat fitur Manajemen Stok aktif",
-    "Diskon di keranjang hanya tampil saat fitur Diskon diaktifkan"
+    "Nama merchant kini tampil di Dashboard setelah aplikasi dibuka ulang"
   ],
   "force": false
 }
