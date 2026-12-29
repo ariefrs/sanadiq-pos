@@ -93,7 +93,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
           tglOrder: DateTime.now(),
           subTotal: Value(cart.subTotal),
           discount: Value(cart.discount),
-          discountPct: Value(cart.discountPct),
+          discountPct: Value(cart.effectiveDiscountPct),
           total: Value(cart.total),
           pembayaranVia: Value(method),
           status: const Value(2),
@@ -1142,37 +1142,62 @@ class _DiscountInput extends ConsumerStatefulWidget {
 }
 
 class _DiscountInputState extends ConsumerState<_DiscountInput> {
-  late final TextEditingController _controller;
+  late final TextEditingController _pctController;
+  late final TextEditingController _amountController;
 
   @override
   void initState() {
     super.initState();
-    final pct = ref.read(cartProvider).discountPct;
-    _controller = TextEditingController(text: pct > 0 ? '$pct' : '');
+    final cart = ref.read(cartProvider);
+    _pctController = TextEditingController(
+        text: cart.discountPct > 0 ? '${cart.discountPct}' : '');
+    _amountController = TextEditingController(
+        text: cart.discountAmount > 0 ? cart.discountAmount.toStringAsFixed(0) : '');
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _pctController.dispose();
+    _amountController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
-      controller: _controller,
-      keyboardType: TextInputType.number,
-      onChanged: (v) {
-        final parsed = int.tryParse(v.trim());
-        final pct = parsed == null ? 0 : (parsed < 0 ? 0 : (parsed > 100 ? 100 : parsed));
-        ref.read(cartProvider.notifier).setDiscount(pct);
-      },
-      decoration: const InputDecoration(
-        labelText: 'Diskon (%)',
-        hintText: '0',
-        prefixIcon: Icon(Icons.percent, size: 18),
-        suffixText: '%',
-      ),
+    return Column(
+      children: [
+        TextField(
+          controller: _pctController,
+          keyboardType: TextInputType.number,
+          onChanged: (v) {
+            final parsed = int.tryParse(v.trim());
+            final pct = parsed == null ? 0 : (parsed < 0 ? 0 : (parsed > 100 ? 100 : parsed));
+            if (_amountController.text.isNotEmpty) _amountController.clear();
+            ref.read(cartProvider.notifier).setDiscount(pct);
+          },
+          decoration: const InputDecoration(
+            labelText: 'Diskon (%)',
+            hintText: '0',
+            prefixIcon: Icon(Icons.percent, size: 18),
+            suffixText: '%',
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: _amountController,
+          keyboardType: const TextInputType.numberWithOptions(decimal: false),
+          onChanged: (v) {
+            final parsed = double.tryParse(v.trim().replaceAll(',', '.'));
+            if (_pctController.text.isNotEmpty) _pctController.clear();
+            ref.read(cartProvider.notifier).setDiscountAmount(parsed ?? 0);
+          },
+          decoration: const InputDecoration(
+            labelText: 'Diskon (Rp) — nilai bulat',
+            hintText: '0',
+            prefixIcon: Icon(Icons.payments_outlined, size: 18),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -45,17 +45,30 @@ class CartState {
   const CartState({
     this.items = const [],
     this.discountPct = 0,
+    this.discountAmount = 0,
     this.customerName = '',
     this.queueNumber = '',
   });
 
   final List<CartItem> items;
   final int discountPct;
+  final double discountAmount;
   final String customerName;
   final String queueNumber;
 
   double get subTotal => items.fold(0, (sum, i) => sum + i.lineTotal);
-  double get discount => subTotal * discountPct / 100;
+
+  /// Nilai potongan: prioritas ke input nominal; bila kosong, pakai persen.
+  double get discount {
+    final raw = discountAmount > 0 ? discountAmount : (subTotal * discountPct / 100);
+    return raw.clamp(0.0, subTotal);
+  }
+
+  /// Persen efektif (turunan) agar kolom `discount_pct` tetap bermakna di
+  /// laporan meski diskon dimasukkan sebagai nominal bulat.
+  int get effectiveDiscountPct =>
+      discount <= 0 || subTotal <= 0 ? 0 : ((discount / subTotal) * 100).round();
+
   double get total => subTotal - discount;
   int get itemCount => items.fold(0, (sum, i) => sum + i.qty);
   bool get isEmpty => items.isEmpty;
@@ -63,12 +76,14 @@ class CartState {
   CartState copyWith({
     List<CartItem>? items,
     int? discountPct,
+    double? discountAmount,
     String? customerName,
     String? queueNumber,
   }) =>
       CartState(
         items: items ?? this.items,
         discountPct: discountPct ?? this.discountPct,
+        discountAmount: discountAmount ?? this.discountAmount,
         customerName: customerName ?? this.customerName,
         queueNumber: queueNumber ?? this.queueNumber,
       );
@@ -122,7 +137,13 @@ class CartController extends StateNotifier<CartState> {
   }
 
   void setDiscount(int pct) {
-    state = state.copyWith(discountPct: pct.clamp(0, 100));
+    state = state.copyWith(discountPct: pct.clamp(0, 100), discountAmount: 0);
+  }
+
+  /// Diskon nominal bulat (Rp). Mengosongkan mode persen.
+  void setDiscountAmount(double amount) {
+    final value = amount < 0 ? 0.0 : amount.roundToDouble();
+    state = state.copyWith(discountPct: 0, discountAmount: value);
   }
 
   void setCustomerName(String name) {
