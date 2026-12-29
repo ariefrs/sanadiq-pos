@@ -1,13 +1,12 @@
 {
-  "versionName": "1.0.35",
-  "versionCode": 50,
+  "versionName": "1.0.36",
+  "versionCode": 51,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
   "size": 71719399,
-  "sha256": "d0b6539c59e87e2e3ca2641f8d02c2c79f4cba97451db8c54d2f5c678245f677",
+  "sha256": "2fd10c9b591a6a60ed82f76e89308107cb7e70f4e17a29a905d6eb316b3ad35c",
   "changelog": [
-    "Performa Produk: pencarian produk + kesimpulan Tren Harian",
-    "Laporan ekspor: kolom Produk di sheet Transaksi"
+    "Diskon nominal (Rp) bulat di keranjang kasir"
   ],
   "force": false
 }
