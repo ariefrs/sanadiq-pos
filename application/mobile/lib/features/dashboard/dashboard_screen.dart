@@ -214,6 +214,59 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       ],
                     ),
             ),
+            'categories': _SectionCard(
+              title: 'Performa per Kategori',
+              child: d.categoryPerformance.isEmpty
+                  ? const _Empty('Belum ada penjualan per kategori.')
+                  : Column(
+                      children: [
+                        for (final c in d.categoryPerformance)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        c.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+                                      ),
+                                    ),
+                                    Text(
+                                      '${_currency.format(c.revenue)} · ${c.percent.toStringAsFixed(0)}%',
+                                      style: const TextStyle(
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${c.qtySold} terjual · ${c.productCount} produk',
+                                  style: const TextStyle(fontSize: 10, color: AppColors.slate),
+                                ),
+                                const SizedBox(height: 4),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(999),
+                                  child: LinearProgressIndicator(
+                                    value: (c.percent / 100).clamp(0, 1),
+                                    minHeight: 6,
+                                    backgroundColor: AppColors.surfaceMuted,
+                                    valueColor:
+                                        const AlwaysStoppedAnimation<Color>(AppColors.mintDark),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+            ),
             'stock': _SectionCard(
               title: 'Stok & Inventori',
               trailing: d.lowStock.isEmpty

@@ -40,6 +40,7 @@ class DashboardService
             'channels'        => $this->channels($merchantId, $start, $end),
             'hourly'          => $this->hourly($merchantId, $start, $end),
             'top_products'    => $this->topProducts($merchantId, $start, $end),
+            'category_performance' => $this->categoryPerformance($merchantId, $start, $end),
             'low_stock'       => $this->lowStock($merchantId),
             'stock_mutations' => $this->stockMutations($merchantId, $start, $end),
             'branches'        => $this->branches($merchantId, $start, $end),
@@ -204,6 +205,43 @@ class DashboardService
             'qty_sold'   => (int) $r['qty_sold'],
             'revenue'    => (float) $r['revenue'],
             'percent'    => round((int) $r['qty_sold'] / $maxQty * 100, 1),
+        ], $rows);
+    }
+
+    /**
+     * Ringkasan agregat performa produk per kategori (dipakai dashboard).
+     * Bergabung order_details → products → categories melalui `product_id`,
+     * sehingga produk tanpa kategori masuk "Tanpa Kategori".
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function categoryPerformance(int $merchantId, string $start, string $end): array
+    {
+        $rows = $this->db->table('tbl_order_details d')
+            ->select('COALESCE(c.category_name, \'Tanpa Kategori\') AS name, '
+                . 'COUNT(DISTINCT d.product_id) AS product_count, '
+                . 'SUM(d.qty) AS qty_sold, '
+                . 'COALESCE(SUM(d.total_details),0) AS revenue', false)
+            ->join('tbl_orders o', 'o.order_id = d.id_order', 'inner')
+            ->join('tbl_products p', 'p.id = d.product_id', 'left')
+            ->join('tbl_categories c', 'c.id = p.category_id', 'left')
+            ->where('o.merchant_id', $merchantId)
+            ->where('o.status', 2)
+            ->where('o.tgl_order >=', $start)
+            ->where('o.tgl_order <=', $end)
+            ->where('d.is_void', 0)
+            ->groupBy('c.id, c.category_name')
+            ->orderBy('revenue', 'DESC')
+            ->get()->getResultArray();
+
+        $sum = array_sum(array_map(static fn ($r) => (float) $r['revenue'], $rows)) ?: 1;
+
+        return array_map(static fn ($r) => [
+            'name'          => (string) $r['name'],
+            'product_count' => (int) $r['product_count'],
+            'qty_sold'      => (int) $r['qty_sold'],
+            'revenue'       => (float) $r['revenue'],
+            'percent'       => round((float) $r['revenue'] / $sum * 100, 1),
         ], $rows);
     }
 

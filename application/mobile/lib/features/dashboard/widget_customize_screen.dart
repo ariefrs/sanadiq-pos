@@ -56,6 +56,13 @@ const kDashboardWidgets = <DashboardWidget>[
     icon: Icons.local_cafe_outlined,
   ),
   DashboardWidget(
+    id: 'categories',
+    title: 'Performa per Kategori',
+    description: 'Ringkasan penjualan teragregasi per kategori produk',
+    badge: 'Menu',
+    icon: Icons.category_outlined,
+  ),
+  DashboardWidget(
     id: 'stock',
     title: 'Stok Kritis & Mutasi',
     description: 'Item di bawah minimum & ringkasan mutasi',
@@ -89,7 +96,7 @@ const kDashboardWidgets = <DashboardWidget>[
 class DashboardLayout {
   const DashboardLayout({
     this.order = const [
-      'kpi', 'payments', 'hourly', 'products', 'stock', 'branches', 'audit', 'tokens',
+      'kpi', 'payments', 'hourly', 'products', 'categories', 'stock', 'branches', 'audit', 'tokens',
     ],
     this.hidden = const {'tokens'},
     this.density = 'standard',

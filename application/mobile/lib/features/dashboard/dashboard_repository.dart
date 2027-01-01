@@ -113,6 +113,31 @@ class TopProduct {
       );
 }
 
+class CategoryPerformance {
+  const CategoryPerformance({
+    required this.name,
+    required this.productCount,
+    required this.qtySold,
+    required this.revenue,
+    required this.percent,
+  });
+
+  final String name;
+  final int productCount;
+  final int qtySold;
+  final double revenue;
+  final double percent;
+
+  factory CategoryPerformance.fromJson(Map<String, dynamic> j) =>
+      CategoryPerformance(
+        name: j['name'] as String? ?? '-',
+        productCount: (j['product_count'] as num?)?.toInt() ?? 0,
+        qtySold: (j['qty_sold'] as num?)?.toInt() ?? 0,
+        revenue: (j['revenue'] as num?)?.toDouble() ?? 0,
+        percent: (j['percent'] as num?)?.toDouble() ?? 0,
+      );
+}
+
 class LowStockItem {
   const LowStockItem({
     required this.name,
@@ -183,6 +208,7 @@ class DashboardData {
     required this.channels,
     required this.hourly,
     required this.topProducts,
+    required this.categoryPerformance,
     required this.lowStock,
     required this.stockIn,
     required this.stockOut,
@@ -197,6 +223,7 @@ class DashboardData {
   final List<ChannelMix> channels;
   final List<HourlyPoint> hourly;
   final List<TopProduct> topProducts;
+  final List<CategoryPerformance> categoryPerformance;
   final List<LowStockItem> lowStock;
   final double stockIn;
   final double stockOut;
@@ -226,6 +253,10 @@ class DashboardData {
       topProducts: (j['top_products'] as List<dynamic>? ?? const [])
           .cast<Map<String, dynamic>>()
           .map(TopProduct.fromJson)
+          .toList(),
+      categoryPerformance: (j['category_performance'] as List<dynamic>? ?? const [])
+          .cast<Map<String, dynamic>>()
+          .map(CategoryPerformance.fromJson)
           .toList(),
       lowStock: (j['low_stock'] as List<dynamic>? ?? const [])
           .cast<Map<String, dynamic>>()
