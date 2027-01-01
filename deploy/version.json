@@ -1,12 +1,14 @@
 {
-  "versionName": "1.0.36",
-  "versionCode": 51,
+  "versionName": "1.0.37",
+  "versionCode": 52,
   "minVersionCode": 8,
   "url": "https://sndq.pexita.org/apk/sndq.apk",
-  "size": 71719399,
-  "sha256": "2fd10c9b591a6a60ed82f76e89308107cb7e70f4e17a29a905d6eb316b3ad35c",
+  "size": 71817771,
+  "sha256": "29393e5a67f7a623fab28c1dce0f353e095af38fadf7b3305a55ef7ac6e85267",
   "changelog": [
-    "Diskon nominal (Rp) bulat di keranjang kasir"
+    "Pilih perangkat saat login (identitas gawai unik, cegah nomor order ganda)",
+    "Tambah perangkat kasir dari menu Pengaturan",
+    "Dashboard: performa produk per kategori"
   ],
   "force": false
 }
