@@ -12,6 +12,7 @@ import '../../core/update/app_update_service.dart';
 import 'bluetooth_scanner.dart';
 import 'printer_service.dart';
 import 'merchant_settings_screen.dart';
+import 'devices_screen.dart';
 import 'profile_screen.dart';
 import 'receipt_template_screen.dart';
 import '../reports/reports_screen.dart';
@@ -366,39 +367,57 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const _SectionTitle('Merchant'),
             const SizedBox(height: 8),
             Card(
-              child: ListTile(
-                leading: Container(
-                  height: 40,
-                  width: 40,
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceMuted,
-                    borderRadius: BorderRadius.circular(10),
-                    image: _logoUrl == null
-                        ? null
-                        : DecorationImage(
-                            image: NetworkImage(_absoluteUrl(_logoUrl!)),
-                            fit: BoxFit.cover,
-                          ),
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: Container(
+                      height: 40,
+                      width: 40,
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceMuted,
+                        borderRadius: BorderRadius.circular(10),
+                        image: _logoUrl == null
+                            ? null
+                            : DecorationImage(
+                                image: NetworkImage(_absoluteUrl(_logoUrl!)),
+                                fit: BoxFit.cover,
+                              ),
+                      ),
+                      child: _logoUrl == null
+                          ? const Icon(Icons.storefront, size: 20, color: AppColors.slate)
+                          : null,
+                    ),
+                    title: Text(
+                      (auth.merchant?['name'] as String?) ?? 'Merchant',
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: const Text(
+                      'Nama, logo, alamat & kontak',
+                      style: TextStyle(fontSize: 10.5),
+                    ),
+                    trailing: const Icon(Icons.chevron_right, size: 18),
+                    onTap: () async {
+                      await Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => const MerchantSettingsScreen()),
+                      );
+                      _loadAvatar();
+                    },
                   ),
-                  child: _logoUrl == null
-                      ? const Icon(Icons.storefront, size: 20, color: AppColors.slate)
-                      : null,
-                ),
-                title: Text(
-                  (auth.merchant?['name'] as String?) ?? 'Merchant',
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-                ),
-                subtitle: const Text(
-                  'Nama, logo, alamat & kontak',
-                  style: TextStyle(fontSize: 10.5),
-                ),
-                trailing: const Icon(Icons.chevron_right, size: 18),
-                onTap: () async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const MerchantSettingsScreen()),
-                  );
-                  _loadAvatar();
-                },
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.devices, color: AppColors.midnight),
+                    title: const Text('Perangkat Kasir',
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                    subtitle: const Text(
+                      'Kelola gawai kasir (tambah perangkat)',
+                      style: TextStyle(fontSize: 10.5),
+                    ),
+                    trailing: const Icon(Icons.chevron_right, size: 18),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => const DevicesScreen()),
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 20),

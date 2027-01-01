@@ -16,6 +16,7 @@ class AuthState {
     this.error,
     this.notice,
     this.loading = false,
+    this.pendingDevices = const [],
   });
 
   final AuthStatus status;
@@ -27,6 +28,10 @@ class AuthState {
   final String? notice;
   final bool loading;
 
+  /// Kandidat perangkat saat login (bila merchant punya >1 device) — dipakai
+  /// layar pemilihan perangkat sebelum sesi difinalkan.
+  final List<DeviceOption> pendingDevices;
+
   bool get isAuthenticated => status == AuthStatus.authenticated;
 
   AuthState copyWith({
@@ -36,6 +41,7 @@ class AuthState {
     String? error,
     String? notice,
     bool? loading,
+    List<DeviceOption>? pendingDevices,
     bool clearError = false,
     bool clearNotice = false,
   }) {
@@ -46,11 +52,31 @@ class AuthState {
       error: clearError ? null : (error ?? this.error),
       notice: clearNotice ? null : (notice ?? this.notice),
       loading: loading ?? this.loading,
+      pendingDevices: pendingDevices ?? this.pendingDevices,
     );
   }
 }
 
-enum AuthStatus { unknown, authenticated, unauthenticated }
+enum AuthStatus { unknown, authenticated, unauthenticated, selectingDevice }
+
+/// Satu perangkat (gawai kasir) milik outlet, untuk dipilih saat login.
+class DeviceOption {
+  const DeviceOption({
+    required this.outletId,
+    required this.outletCode,
+    required this.outletName,
+    required this.deviceId,
+    required this.deviceCode,
+    required this.deviceName,
+  });
+
+  final int outletId;
+  final String outletCode;
+  final String outletName;
+  final int deviceId;
+  final String deviceCode;
+  final String deviceName;
+}
 
 class AuthController extends StateNotifier<AuthState> {
   AuthController({
@@ -160,21 +186,17 @@ class AuthController extends StateNotifier<AuthState> {
     }
   }
 
+  Map<String, dynamic>? _pendingBody;
+
   Future<bool> login({required String email, required String password}) async {
     state = state.copyWith(loading: true, clearError: true);
     try {
       final res = await _api.post('/auth/login', data: {'email': email, 'password': password});
-      await _persistSession(res);
-      _expiring = false;
-      state = state.copyWith(status: AuthStatus.authenticated, loading: false);
-      _sync.start();
-      await _bootstrapLocalData();
-      return true;
+      return await _finalizeAfterAuth(res);
     } on ApiException catch (e) {
       state = state.copyWith(loading: false, error: e.message);
       return false;
     } catch (_) {
-      // Pertahankan tombol tidak macet pada error tak terduga (mis. parsing respons).
       state = state.copyWith(loading: false, error: 'Terjadi kesalahan tak terduga. Coba lagi.');
       return false;
     }
@@ -204,12 +226,7 @@ class AuthController extends StateNotifier<AuthState> {
         'email': email,
         'password': password,
       });
-      await _persistSession(res);
-      _expiring = false;
-      state = state.copyWith(status: AuthStatus.authenticated, loading: false);
-      _sync.start();
-      await _bootstrapLocalData();
-      return true;
+      return await _finalizeAfterAuth(res);
     } on ApiException catch (e) {
       state = state.copyWith(loading: false, error: e.message);
       return false;
@@ -259,54 +276,131 @@ class AuthController extends StateNotifier<AuthState> {
     }
   }
 
-  Future<void> _persistSession(Map<String, dynamic> res) async {
-    // Backend membungkus hasil di `data` (envelope `{status, message, data}`):
-    //   data.user, data.merchant, data.tokens.{access_token, refresh_token}.
+  /// Setelah login/register sukses: simpan token dulu, ambil daftar outlet +
+  /// perangkat, lalu finalkan sesi. Bila merchant punya >1 perangkat, minta
+  /// pengguna memilih (status `selectingDevice`).
+  Future<bool> _finalizeAfterAuth(Map<String, dynamic> res) async {
     final body = res['data'] as Map<String, dynamic>? ?? const {};
+    final tokens = body['tokens'] as Map<String, dynamic>? ?? const {};
+    final accessToken = (tokens['access_token'] as String?) ?? '';
+    final refreshToken = (tokens['refresh_token'] as String?) ?? '';
+
+    if (accessToken.isEmpty) {
+      state = state.copyWith(loading: false, error: 'Respons login tidak valid.');
+      return false;
+    }
+
+    // Simpan token SEKARANG agar panggilan /outlets & /devices berikutnya lolos
+    // auth (sebelumnya fetch terjadi sebelum token tersimpan → selalu gagal &
+    // jatuh ke 'D1').
+    await _store.updateTokens(accessToken: accessToken, refreshToken: refreshToken);
+
+    final options = await _fetchDeviceOptions();
+
+    if (options.length > 1) {
+      _pendingBody = body;
+      state = state.copyWith(
+        status: AuthStatus.selectingDevice,
+        loading: false,
+        pendingDevices: options,
+      );
+      return true;
+    }
+
+    final chosen = options.isEmpty ? null : options.first;
+    await _finalizeSession(body, [if (chosen != null) chosen]);
+    return true;
+  }
+
+  /// Ambil outlet + perangkat milik merchant, digabung jadi opsi pilihan.
+  Future<List<DeviceOption>> _fetchDeviceOptions() async {
+    final options = <DeviceOption>[];
+    try {
+      final outletsRes = await _api.get('/outlets');
+      final outlets = (outletsRes['data'] as List<dynamic>? ?? const [])
+          .cast<Map<String, dynamic>>();
+      final devicesRes = await _api.get('/devices');
+      final devices = (devicesRes['data'] as List<dynamic>? ?? const [])
+          .cast<Map<String, dynamic>>();
+
+      for (final d in devices) {
+        final outletId = (d['outlet_id'] as num?)?.toInt() ?? 0;
+        Map<String, dynamic>? outlet;
+        for (final o in outlets) {
+          if ((o['id'] as num?)?.toInt() == outletId) {
+            outlet = o;
+            break;
+          }
+        }
+        options.add(DeviceOption(
+          outletId: outletId,
+          outletCode: (outlet?['outlet_code'] as String?) ?? '',
+          outletName: (outlet?['nama_outlet'] as String?) ?? '',
+          deviceId: (d['id'] as num?)?.toInt() ?? 0,
+          deviceCode: (d['device_code'] as String?) ?? '',
+          deviceName: (d['device_name'] as String?) ?? '',
+        ));
+      }
+    } catch (_) {
+      // offline / role tanpa akses: tidak ada opsi
+    }
+    return options;
+  }
+
+  /// Pengguna memilih perangkat → finalkan sesi dengan identitas perangkat tsb.
+  Future<bool> completeDeviceSelection(DeviceOption option) async {
+    final body = _pendingBody;
+    _pendingBody = null;
+    if (body == null) {
+      state = state.copyWith(status: AuthStatus.unauthenticated);
+      return false;
+    }
+    await _finalizeSession(body, [option]);
+    return true;
+  }
+
+  /// Batal pilih perangkat → bersihkan token dan kembali ke login.
+  Future<void> cancelDeviceSelection() async {
+    _pendingBody = null;
+    await _store.clear();
+    state = state.copyWith(
+      status: AuthStatus.unauthenticated,
+      loading: false,
+      pendingDevices: const [],
+    );
+  }
+
+  /// Simpan sesi penuh (dengan outlet/device terpilih) & tandai terautentikasi.
+  Future<void> _finalizeSession(
+      Map<String, dynamic> body, List<DeviceOption> chosen) async {
     final user = body['user'] as Map<String, dynamic>? ?? const {};
     final merchant = body['merchant'] as Map<String, dynamic>? ?? const {};
     final tokens = body['tokens'] as Map<String, dynamic>? ?? const {};
     final accessToken = (tokens['access_token'] as String?) ?? '';
     final refreshToken = (tokens['refresh_token'] as String?) ?? '';
 
-    if (accessToken.isEmpty) {
-      throw ApiException(
-        statusCode: 500,
-        code: 'AUTH_ERROR',
-        message: 'Respons login tidak valid.',
-      );
-    }
-
-    // Ambil outlet & device default dari server.
-    String outletCode = '';
-    String deviceCode = 'D1';
-    try {
-      final outlets = await _api.get('/outlets');
-      final list = (outlets['data'] as List<dynamic>? ?? const []);
-      if (list.isNotEmpty) {
-        final first = list.first as Map<String, dynamic>;
-        outletCode = (first['outlet_code'] as String?) ?? '';
-        final devices = await _api.get('/devices', query: {'outlet_id': first['id']});
-        final deviceList = (devices['data'] as List<dynamic>? ?? const []);
-        if (deviceList.isNotEmpty) {
-          deviceCode = ((deviceList.first as Map<String, dynamic>)['device_code'] as String?) ?? 'D1';
-        }
-      }
-    } catch (_) {
-      // offline / role tanpa akses outlet
-    }
+    final opt = chosen.isNotEmpty ? chosen.first : null;
 
     await _store.saveSession(
       accessToken: accessToken,
       refreshToken: refreshToken,
       merchantCode: (merchant['code'] as String?) ?? (user['merchant_code'] as String?) ?? '',
-      outletCode: outletCode,
-      deviceCode: deviceCode,
+      outletCode: opt?.outletCode ?? '',
+      deviceCode: opt?.deviceCode ?? 'D1',
       userJson: jsonEncode(user),
       merchantJson: jsonEncode(merchant),
     );
 
-    state = state.copyWith(user: user, merchant: merchant);
+    _expiring = false;
+    state = state.copyWith(
+      status: AuthStatus.authenticated,
+      loading: false,
+      user: user,
+      merchant: merchant,
+      pendingDevices: const [],
+    );
+    _sync.start();
+    await _bootstrapLocalData();
   }
 
   Future<void> _bootstrapLocalData() async {

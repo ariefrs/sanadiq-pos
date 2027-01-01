@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers\Api\V1;
 
+use App\Models\DeviceModel;
 use App\Services\CurrentUser;
 
 /**
@@ -59,5 +60,83 @@ class OutletController extends ApiController
         }
 
         return $this->respond($builder->orderBy('device_code', 'ASC')->get()->getResultArray(), 'Daftar perangkat.');
+    }
+
+    /**
+     * Tambah perangkat kasir (mis. gawai kedua) untuk sebuah outlet.
+     * Owner-only. `device_code` dibuat otomatis D1, D2, ... per outlet sehingga
+     * tiap gawai fisik punya identitas unik — ini yang memutus tabrakan nomor
+     * order antar gawai dengan akun yang sama.
+     *
+     * POST /devices  {outlet_id, device_name}
+     */
+    public function createDevice()
+    {
+        if ((int) (CurrentUser::roleId() ?? 0) !== 2 || CurrentUser::merchantId() === null) {
+            return $this->fail('Akses hanya untuk Owner merchant.', 403);
+        }
+
+        if (! $this->validate([
+            'outlet_id'   => 'required|integer',
+            'device_name' => 'required|max_length[100]',
+        ])) {
+            return $this->fail(implode(' ', $this->validator->getErrors()), 422);
+        }
+
+        $merchantId = (int) CurrentUser::merchantId();
+        $input      = $this->jsonBody();
+        $outletId   = (int) $input['outlet_id'];
+        $deviceName = trim((string) $input['device_name']);
+        $db         = db_connect();
+
+        $outlet = $db->table('tbl_outlets')
+            ->where('id', $outletId)
+            ->where('merchant_id', $merchantId)
+            ->get()->getRowArray();
+
+        if ($outlet === null) {
+            return $this->fail('Outlet tidak ditemukan.', 404);
+        }
+
+        // Cari device_code berikutnya (D1, D2, ...) untuk outlet ini.
+        $existing = $db->table('tbl_devices')
+            ->select('device_code')
+            ->where('merchant_id', $merchantId)
+            ->where('outlet_id', $outletId)
+            ->get()->getResultArray();
+
+        $used = [];
+        foreach ($existing as $d) {
+            if (preg_match('/^D(\d+)$/', (string) $d['device_code'], $m) === 1) {
+                $used[(int) $m[1]] = true;
+            }
+        }
+        $next = 1;
+        while (isset($used[$next])) {
+            $next++;
+        }
+        $deviceCode = 'D' . $next;
+
+        try {
+            $id = (new DeviceModel())->insert([
+                'merchant_id'   => $merchantId,
+                'outlet_id'     => $outletId,
+                'device_code'   => $deviceCode,
+                'device_name'   => $deviceName,
+                'last_sequence' => 0,
+                'is_active'     => 1,
+            ]);
+        } catch (\Throwable $e) {
+            // Race condition unik (outlet_id, device_code): coba ulang sekali.
+            return $this->fail('Gagal membuat perangkat. Coba lagi.', 409);
+        }
+
+        return $this->respond([
+            'id'          => $id,
+            'outlet_id'   => $outletId,
+            'device_code' => $deviceCode,
+            'device_name' => $deviceName,
+            'is_active'   => 1,
+        ], 'Perangkat ditambahkan.', 201);
     }
 }

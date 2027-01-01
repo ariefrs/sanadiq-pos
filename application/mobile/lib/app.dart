@@ -7,6 +7,7 @@ import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/brand_logo.dart';
 import 'features/auth/auth_controller.dart';
+import 'features/auth/device_selection_screen.dart';
 import 'features/auth/login_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/shell/app_shell.dart';
@@ -33,6 +34,7 @@ class SanadiqPosApp extends ConsumerWidget {
         AuthStatus.unknown => const _Splash(),
         AuthStatus.authenticated => const AppShell(),
         AuthStatus.unauthenticated => const _UnauthenticatedGate(),
+        AuthStatus.selectingDevice => const DeviceSelectionScreen(),
       },
     );
   }

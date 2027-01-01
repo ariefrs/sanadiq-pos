@@ -100,6 +100,7 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
         // Outlet & perangkat (bootstrap sesi mobile)
         $routes->get('outlets', 'Api\V1\OutletController::index');
         $routes->get('devices', 'Api\V1\OutletController::devices');
+        $routes->post('devices', 'Api\V1\OutletController::createDevice');
 
         // Manajemen pengguna (kasir) — owner-only
         $routes->get('users', 'Api\V1\UserController::index');
